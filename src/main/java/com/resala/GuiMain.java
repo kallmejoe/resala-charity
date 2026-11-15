@@ -12,8 +12,6 @@ import com.resala.donation.DonationPaymentSettlement;
 import com.resala.donation.DonationService;
 import com.resala.event.EventService;
 import com.resala.event.EventTypeService;
-import com.resala.persistence.sqlite.SqliteBeneficiaryRepository;
-import com.resala.persistence.sqlite.SqliteEventTypeRepository;
 import com.resala.model.EventType;
 import com.resala.gui.AppShell;
 import com.resala.notification.EmailStrategy;
@@ -23,12 +21,6 @@ import com.resala.notification.ThankYouNotificationObserver;
 import com.resala.payment.FakePaymentGatewayAdapter;
 import com.resala.payment.FakePaymentProvider;
 import com.resala.payment.PaymentService;
-import com.resala.persistence.sqlite.SqliteDonationRepository;
-import com.resala.persistence.sqlite.SqliteDonorRepository;
-import com.resala.persistence.sqlite.SqliteEventRegistrationRepository;
-import com.resala.persistence.sqlite.SqliteEventRepository;
-import com.resala.persistence.sqlite.SqlitePaymentRepository;
-import com.resala.persistence.sqlite.SqliteVolunteerRepository;
 import com.resala.volunteer.VolunteerService;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -43,36 +35,23 @@ public class GuiMain extends Application {
 
         Notifier notifier = new Notifier(new EmailStrategy());
 
-        SqlitePaymentRepository paymentRepository = new SqlitePaymentRepository(conn);
-        DonationService donationService = new DonationService(
-            new SqliteDonorRepository(conn),
-            new SqliteDonationRepository(conn),
-            paymentRepository
-        );
+        DonationService donationService = new DonationService(conn, conn, conn);
         donationService.addObserver(new ThankYouNotificationObserver(notifier));
         DonationController donationController = new DonationController(donationService);
 
         PaymentService paymentService = new PaymentService(
-            paymentRepository,
+            conn,
             new FakePaymentGatewayAdapter(new FakePaymentProvider()),
             new TransactionManager(conn),
             new DonationPaymentSettlement(donationService)
         );
         PaymentController paymentController = new PaymentController(paymentService);
 
-        SqliteEventRegistrationRepository eventRegistrationRepo = new SqliteEventRegistrationRepository(conn);
-        EventService eventService = new EventService(
-            new SqliteEventRepository(conn),
-            eventRegistrationRepo
-        );
-        eventService.addObserver(new EventNotificationObserver(eventRegistrationRepo, notifier));
-        EventTypeService eventTypeService = new EventTypeService(new SqliteEventTypeRepository(conn));
+        EventService eventService = new EventService(conn, conn);
+        eventService.addObserver(new EventNotificationObserver(conn, notifier));
+        EventTypeService eventTypeService = new EventTypeService(conn);
 
-        VolunteerService volunteerService = new VolunteerService(
-            new SqliteVolunteerRepository(conn),
-            new SqliteEventRepository(conn),
-            eventRegistrationRepo
-        );
+        VolunteerService volunteerService = new VolunteerService(conn);
         VolunteerController volunteerController = new VolunteerController(volunteerService);
         EventController eventController = new EventController(
             eventService,
@@ -80,7 +59,7 @@ public class GuiMain extends Application {
             volunteerService
         );
 
-        BeneficiaryService beneficiaryService = new BeneficiaryService(new SqliteBeneficiaryRepository(conn));
+        BeneficiaryService beneficiaryService = new BeneficiaryService(conn);
         BeneficiaryController beneficiaryController = new BeneficiaryController(beneficiaryService);
 
         new AppShell(stage,

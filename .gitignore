@@ -35,3 +35,9 @@ bin/
 target/
 out/
 *.iml
+
+### Project plans (local drafts only) ###
+plans/
+
+### Agent instructions (local only) ###
+AGENTS.md

@@ -26,7 +26,7 @@ Team of 5. Java 17+, Maven, JUnit 5, SQLite (via `sqlite-jdbc`) or in-memory lis
 ## 3. Architecture
 
 - **MVC, console UI first.** Models are plain POJOs, controllers hold logic, views are console menus (later replaceable by JavaFX).
-- **Layers:** `view` -> `controller` -> `service` -> `repository` -> `db`.
+- **Layers:** `view` -> `controller` -> `service` -> `db`.
 - **Rule for the GUI plan:** controllers and services must never print or read from `System.in`. Only `view` classes do I/O. This keeps the JavaFX swap cheap.
 - **Interfaces between modules:** each module exposes one `*Service` interface. Other modules depend on the interface, never the implementation.
 

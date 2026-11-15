@@ -29,8 +29,14 @@ public class DatabaseManager {
     try {
       connection = DriverManager.getConnection(url);
 
-      try (Statement st = connection.createStatement()) {
+      Statement st = null;
+      try {
+        st = connection.createStatement();
         st.execute("PRAGMA foreign_keys = ON"); // SQLite foreign keys must be enabled for each connection.
+      } catch (SQLException e) {
+        throw new IllegalStateException("Failed to open database: " + url, e);
+      } finally {
+        try { if (st != null) st.close(); } catch (SQLException ignored) {}
       }
 
       runScript("/schema.sql");
@@ -67,42 +73,69 @@ public class DatabaseManager {
       if (statement.isEmpty()) {
         continue;
       }
-      try (Statement st = connection.createStatement()) {
+      Statement st = null;
+      try {
+        st = connection.createStatement();
         st.execute(statement);
       } catch (SQLException e) {
         throw new IllegalStateException("Failed to run " + resourcePath + " -> " + statement, e);
+      } finally {
+        try { if (st != null) st.close(); } catch (SQLException ignored) {}
       }
     }
   }
 
   private void migrate(Connection connection) {
-    try (Statement st = connection.createStatement()) {
-      st.execute("ALTER TABLE payments ADD COLUMN fee_minor INTEGER NOT NULL DEFAULT 0");
+    Statement st1 = null;
+    try {
+      st1 = connection.createStatement();
+      st1.execute("ALTER TABLE payments ADD COLUMN fee_minor INTEGER NOT NULL DEFAULT 0");
     } catch (SQLException ignored) {
       // The column may already exist in a new database.
+    } finally {
+      try { if (st1 != null) st1.close(); } catch (SQLException ignored) {}
     }
 
-    try (Statement st = connection.createStatement()) {
-      st.execute("ALTER TABLE event_registrations ADD COLUMN volunteer_id INTEGER REFERENCES volunteers(id)");
+    Statement st2 = null;
+    try {
+      st2 = connection.createStatement();
+      st2.execute("ALTER TABLE event_registrations ADD COLUMN volunteer_id INTEGER REFERENCES volunteers(id)");
     } catch (SQLException ignored) {}
+    finally {
+      try { if (st2 != null) st2.close(); } catch (SQLException ignored) {}
+    }
 
-    try (Statement st = connection.createStatement()) {
-      st.execute("ALTER TABLE event_registrations ADD COLUMN skill_id INTEGER REFERENCES skills(id)");
+    Statement st3 = null;
+    try {
+      st3 = connection.createStatement();
+      st3.execute("ALTER TABLE event_registrations ADD COLUMN skill_id INTEGER REFERENCES skills(id)");
     } catch (SQLException ignored) {}
+    finally {
+      try { if (st3 != null) st3.close(); } catch (SQLException ignored) {}
+    }
 
-    try (Statement st = connection.createStatement()) {
-      st.execute("ALTER TABLE events ADD COLUMN hours INTEGER NOT NULL DEFAULT 0");
+    Statement st4 = null;
+    try {
+      st4 = connection.createStatement();
+      st4.execute("ALTER TABLE events ADD COLUMN hours INTEGER NOT NULL DEFAULT 0");
     } catch (SQLException ignored) {}
+    finally {
+      try { if (st4 != null) st4.close(); } catch (SQLException ignored) {}
+    }
   }
 
   private String readResource(String resourcePath) {
-    try (InputStream in = DatabaseManager.class.getResourceAsStream(resourcePath)) {
+    InputStream in = null;
+    try {
+      in = DatabaseManager.class.getResourceAsStream(resourcePath);
       if (in == null) {
         throw new IllegalStateException(resourcePath + " not found on classpath");
       }
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
       throw new IllegalStateException("Failed to read " + resourcePath, e);
+    } finally {
+      try { if (in != null) in.close(); } catch (IOException ignored) {}
     }
   }
 
