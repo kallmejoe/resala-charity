@@ -68,12 +68,6 @@ namespace DonationModule {
   class ThankYouReceiptDecorator
   class DonationService
   class DonationController
-  class DonorRepository {
-    <<interface>>
-  }
-  class DonationRepository {
-    <<interface>>
-  }
   class DonationPaymentSettlement
 }
 
@@ -83,26 +77,11 @@ namespace EventAndVolunteer {
   class VolunteerService
   class EventController
   class VolunteerController
-  class EventRepository {
-    <<interface>>
-  }
-  class EventRegistrationRepository {
-    <<interface>>
-  }
-  class EventTypeRepository {
-    <<interface>>
-  }
-  class VolunteerRepository {
-    <<interface>>
-  }
 }
 
 namespace BeneficiaryModule {
   class BeneficiaryService
   class BeneficiaryController
-  class BeneficiaryRepository {
-    <<interface>>
-  }
   class DistributionPolicy {
     <<interface>>
     allocate()
@@ -143,9 +122,6 @@ namespace Notification {
 namespace PaymentSimulation {
   class PaymentService
   class PaymentController
-  class PaymentRepository {
-    <<interface>>
-  }
   class PaymentGateway {
     <<interface>>
     charge(PaymentCommand) GatewayResult
@@ -189,17 +165,6 @@ namespace Shared {
     <<singleton>>
     getInstance()
   }
-  class JdbcRepository {
-    <<abstract>>
-  }
-  class SqliteDonationRepository
-  class SqliteDonorRepository
-  class SqliteEventRepository
-  class SqliteEventRegistrationRepository
-  class SqliteEventTypeRepository
-  class SqliteVolunteerRepository
-  class SqliteBeneficiaryRepository
-  class SqlitePaymentRepository
 }
 
 Donor "1" --> "*" Donation : donorId
@@ -213,8 +178,6 @@ ReceiptDecorator o-- Receipt : wraps
 ReceiptDecorator <|-- TaxReceiptDecorator
 ReceiptDecorator <|-- ThankYouReceiptDecorator
 DonationController --> DonationService
-DonationService --> DonorRepository
-DonationService --> DonationRepository
 DonationService ..> DonationFactory
 DonationService ..|> DonationSubject
 DonationSubject --> DonationObserver : notifies
@@ -227,17 +190,12 @@ Event --> EventType : eventTypeId
 EventController --> EventService
 EventController --> EventTypeService
 EventController --> VolunteerService
-EventService --> EventRepository
-EventService --> EventRegistrationRepository
 EventService ..|> EventSubject
 EventSubject --> EventObserver : notifies
 EventNotificationObserver ..|> EventObserver
 FeedObserver ..|> DonationObserver
 FeedObserver ..|> EventObserver
 VolunteerController --> VolunteerService
-VolunteerService --> VolunteerRepository
-VolunteerService --> EventRepository
-VolunteerService --> EventRegistrationRepository
 Volunteer "*" -- "*" Skill
 VolunteerEventAssignment --> Volunteer : volunteerId
 VolunteerEventAssignment --> Event : eventId
@@ -245,7 +203,6 @@ VolunteerEventAssignment --> Skill : skillId
 
 Beneficiary --> NeedType : needTypeId
 Distribution --> Beneficiary : beneficiaryId
-BeneficiaryService --> BeneficiaryRepository
 BeneficiaryController --> BeneficiaryService
 BeneficiaryService --> DistributionPolicy
 ByNeedDistributionPolicy ..|> DistributionPolicy
@@ -257,7 +214,6 @@ EmailStrategy ..|> NotificationStrategy
 SmsStrategy ..|> NotificationStrategy
 SocialStrategy ..|> NotificationStrategy
 
-PaymentService --> PaymentRepository
 PaymentService --> PaymentGateway
 PaymentService --> PaymentSettlement
 PaymentService ..> Payment : creates and updates
@@ -285,21 +241,4 @@ LookupView --> VolunteerController
 DashboardView ..|> DonationObserver
 DashboardView ..|> EventObserver
 
-JdbcRepository --> DatabaseManager
 DatabaseManager --> ConfigManager
-SqliteDonationRepository --|> JdbcRepository
-SqliteDonationRepository ..|> DonationRepository
-SqliteDonorRepository --|> JdbcRepository
-SqliteDonorRepository ..|> DonorRepository
-SqliteEventRepository --|> JdbcRepository
-SqliteEventRepository ..|> EventRepository
-SqliteEventRegistrationRepository --|> JdbcRepository
-SqliteEventRegistrationRepository ..|> EventRegistrationRepository
-SqliteEventTypeRepository --|> JdbcRepository
-SqliteEventTypeRepository ..|> EventTypeRepository
-SqliteVolunteerRepository --|> JdbcRepository
-SqliteVolunteerRepository ..|> VolunteerRepository
-SqliteBeneficiaryRepository --|> JdbcRepository
-SqliteBeneficiaryRepository ..|> BeneficiaryRepository
-SqlitePaymentRepository --|> JdbcRepository
-SqlitePaymentRepository ..|> PaymentRepository

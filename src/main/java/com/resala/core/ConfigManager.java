@@ -12,13 +12,17 @@ public class ConfigManager {
     private ConfigManager() {
         props = new Properties();
 
-        try (InputStream in = ConfigManager.class.getResourceAsStream("/config.properties")) {
+        InputStream in = null;
+        try {
+            in = ConfigManager.class.getResourceAsStream("/config.properties");
             if (in == null) {
                 throw new IllegalStateException("config.properties not found on classpath");
             }
             props.load(in);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to read config.properties", e);
+        } finally {
+            try { if (in != null) in.close(); } catch (IOException ignored) {}
         }
     }
     public static synchronized ConfigManager getInstance(){
