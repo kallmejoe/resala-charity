@@ -16,14 +16,8 @@ import com.resala.gui.components.Toast;
 import com.resala.model.Donor;
 import com.resala.model.DonationType;
 import com.resala.donation.DonationStatus;
-import com.resala.payment.CardDetails;
-import com.resala.payment.CardPaymentMethod;
-import com.resala.payment.PaymentInstrument;
 import com.resala.payment.PaymentMethod;
 import com.resala.payment.PaymentOutcome;
-import com.resala.payment.PaymentStatus;
-import com.resala.payment.WalletDetails;
-import com.resala.payment.WalletPaymentMethod;
 import com.resala.notification.DonationObserver;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -43,7 +37,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 public class DonationView extends BaseView implements DonationObserver {
 
@@ -132,7 +125,7 @@ public class DonationView extends BaseView implements DonationObserver {
                 String notes = blankToNull((String) map.get("notes"));
 
                 if (type == DonationType.ONLINE) {
-                    payOnline(donorId, amountMinor, notes);
+                    payOnline(donorId, amountMinor / 100.0, notes);
                     return;
                 }
 
@@ -172,41 +165,23 @@ public class DonationView extends BaseView implements DonationObserver {
         });
     }
 
-    private void payOnline(long donorId, long amountMinor, String notes) {
+    private void payOnline(long donorId, double amount, String notes) {
         PaymentMethod method = choosePaymentMethod();
         if (method == null) {
             appShell.getToast().show(appShell.getStage(), "Payment cancelled.", Toast.Type.INFO);
             return;
         }
 
-        PaymentInstrument instrument = (method instanceof CardPaymentMethod)
-            ? cardDetails()
-            : (method instanceof WalletPaymentMethod)
-                ? walletDetails()
-                : null;
-        boolean needsDetails = method.requiresToken();
-        if (needsDetails && instrument == null) {
-            appShell.getToast().show(appShell.getStage(), "Payment cancelled.", Toast.Type.INFO);
-            return;
-        }
-        // This method checks the entered details and creates a demo token.
-        String token = method.tokenize(instrument);
-
-        String reference = UUID.randomUUID().toString();
-        PaymentOutcome outcome = paymentController.payDonation(
-            donorId, amountMinor, method, token, reference, notes);
-
-        while (outcome.status() == PaymentStatus.PENDING && outcome.canRetry()) {
-            boolean retry = appShell.getConfirmDialog().ask(appShell.getStage(),
-                "Payment is pending:\n" + outcome.message() + "\n\nRetry with the same reference?");
-            if (!retry) {
-                appShell.getToast().show(appShell.getStage(),
-                    "Payment pending. Reference: " + reference, Toast.Type.WARNING);
+        String token = null;
+        if (method.requiresToken()) {
+            token = collectPaymentToken(method);
+            if (token == null) {
+                appShell.getToast().show(appShell.getStage(), "Payment cancelled.", Toast.Type.INFO);
                 return;
             }
-            outcome = paymentController.payDonation(donorId, amountMinor, method, token, reference, notes);
         }
 
+        PaymentOutcome outcome = paymentController.payDonation(donorId, amount, method, token, notes);
         if (!outcome.isPaid()) {
             appShell.getToast().show(appShell.getStage(),
                 "Payment failed: " + outcome.message(), Toast.Type.ERROR);
@@ -214,8 +189,8 @@ public class DonationView extends BaseView implements DonationObserver {
         }
 
         refresh();
-        long feeMinor = paymentController.getPayment(outcome.paymentId()).getFeeMinor();
-        String feeText = feeMinor > 0 ? " (fee " + String.format("%.2f", feeMinor / 100.0) + " EGP)" : "";
+        double fee = paymentController.getPayment(outcome.paymentId()).getFee();
+        String feeText = fee > 0 ? String.format(" (fee %.2f EGP)", fee) : "";
         appShell.getToast().show(appShell.getStage(),
             "Payment approved. Donation #" + outcome.referenceId() + " recorded." + feeText, Toast.Type.SUCCESS);
     }
@@ -233,32 +208,16 @@ public class DonationView extends BaseView implements DonationObserver {
         return methods.stream().filter(m -> m.displayName().equals(chosen)).findFirst().orElse(null);
     }
 
-    private CardDetails cardDetails() {
+    private String collectPaymentToken(PaymentMethod method) {
+        String sampleToken = "tok_" + method.code().toLowerCase() + "_4242";
         var fields = List.of(
-            new FormDialog.Field("holder", "Card holder", FormDialog.Type.TEXT, true),
-            new FormDialog.Field("number", "Card number", FormDialog.Type.TEXT, true, "4242 4242 4242 4242"),
-            new FormDialog.Field("expiry", "Expiry (MM/YY)", FormDialog.Type.TEXT, true, "12/30"),
-            new FormDialog.Field("cvv", "CVV", FormDialog.Type.TEXT, true, "123")
+            new FormDialog.Field("token",
+                method.displayName() + " payment token (dummy data)",
+                FormDialog.Type.TEXT, true, sampleToken)
         );
         Optional<Map<String, Object>> result = FormDialog.show(
-            appShell.getStage(), "Card Details (dummy data - nothing is charged)", fields);
-        if (result.isEmpty()) return null;
-        Map<String, Object> values = result.get();
-        return new CardDetails(
-            (String) values.get("holder"),
-            (String) values.get("number"),
-            (String) values.get("expiry"),
-            (String) values.get("cvv"));
-    }
-
-    private WalletDetails walletDetails() {
-        var fields = List.of(
-            new FormDialog.Field("phone", "Wallet phone", FormDialog.Type.TEXT, true, "01012345678")
-        );
-        Optional<Map<String, Object>> result = FormDialog.show(
-            appShell.getStage(), "Wallet Details (dummy data)", fields);
-        if (result.isEmpty()) return null;
-        return new WalletDetails((String) result.get().get("phone"));
+            appShell.getStage(), method.displayName() + " Payment", fields);
+        return result.map(values -> (String) values.get("token")).orElse(null);
     }
 
     private static long parseMinorUnits(Object value) {

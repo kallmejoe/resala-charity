@@ -1,9 +1,9 @@
 package com.resala.controller;
 
 import com.resala.payment.Payment;
+import com.resala.payment.PaymentCommand;
 import com.resala.payment.PaymentMethod;
 import com.resala.payment.PaymentOutcome;
-import com.resala.payment.PaymentRequest;
 import com.resala.payment.PaymentService;
 import java.util.List;
 
@@ -20,11 +20,12 @@ public class PaymentController {
   }
 
   public PaymentOutcome payDonation(
-      long donorId, long amountMinor, PaymentMethod method, String paymentToken,
-      String idempotencyKey, String notes) {
-    return payments.pay(new PaymentRequest(
-        idempotencyKey, "DONOR", donorId, amountMinor, "EGP", method, paymentToken,
-        "Online donation", notes));
+      long donorId, double amount, PaymentMethod method, String paymentToken, String notes) {
+    return payments.pay(
+        "DONOR",
+        donorId,
+        new PaymentCommand(amount, "EGP", method, paymentToken, "Online donation"),
+        notes);
   }
 
   public Payment getPayment(long paymentId) {

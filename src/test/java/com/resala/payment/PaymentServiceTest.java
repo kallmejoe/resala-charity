@@ -1,19 +1,15 @@
 package com.resala.payment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.resala.core.TransactionManager;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
-import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.AfterEach;
@@ -23,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class PaymentServiceTest {
 
   private Connection conn;
-  private StubGateway gateway = new StubGateway();
+  private StubGateway gateway;
   private PaymentService service;
 
   @BeforeEach
@@ -31,7 +27,7 @@ class PaymentServiceTest {
     conn = DriverManager.getConnection("jdbc:sqlite::memory:");
     runSchema(conn);
     gateway = new StubGateway();
-    service = new PaymentService(conn, gateway, new TransactionManager(conn), null);
+    service = new PaymentService(conn, gateway, null);
   }
 
   @AfterEach
@@ -42,147 +38,140 @@ class PaymentServiceTest {
   }
 
   @Test
-  void retryableProviderFailureLeavesPaymentPending() throws Exception {
-    gateway.result = GatewayResult.failed(PaymentError.PROVIDER_TIMEOUT, "timeout", 5_000L, "EGP");
+  void gatewayTimeoutMarksPaymentFailed() {
+    gateway.result = GatewayResult.failed(PaymentError.PROVIDER_TIMEOUT, "timeout", 50.0, "EGP");
 
-    PaymentOutcome outcome = service.pay(request("key-1", 5_000L));
-
-    assertEquals(PaymentStatus.PENDING, outcome.status());
-    assertTrue(outcome.canRetry());
-    assertEquals(PaymentStatus.PENDING, findPaymentByKey("key-1").getStatus());
-  }
-
-  @Test
-  void definitiveDeclineMarksPaymentFailed() throws Exception {
-    gateway.result = GatewayResult.failed(PaymentError.PROVIDER_DECLINED, "declined", 5_000L, "EGP");
-
-    PaymentOutcome outcome = service.pay(request("key-1", 5_000L));
+    PaymentOutcome outcome = service.pay("DONOR", 7L, cashCommand(50.0), null);
 
     assertEquals(PaymentStatus.FAILED, outcome.status());
-    assertEquals(PaymentStatus.FAILED, findPaymentByKey("key-1").getStatus());
+    assertEquals(PaymentError.PROVIDER_TIMEOUT, outcome.error());
+    assertEquals(PaymentStatus.FAILED, service.get(outcome.paymentId()).getStatus());
   }
 
   @Test
-  void reusingAKeyWithDifferentDetailsIsRejected() throws Exception {
-    gateway.result = GatewayResult.approved(5_000L, "EGP", "ok");
-    service.pay(request("key-1", 5_000L));
+  void definitiveDeclineMarksPaymentFailed() {
+    gateway.result = GatewayResult.failed(PaymentError.PROVIDER_DECLINED, "declined", 50.0, "EGP");
 
-    PaymentOutcome outcome = service.pay(request("key-1", 6_000L));
+    PaymentOutcome outcome = service.pay("DONOR", 7L, cashCommand(50.0), null);
 
-    assertEquals(PaymentError.IDEMPOTENCY_CONFLICT, outcome.error());
+    assertEquals(PaymentStatus.FAILED, outcome.status());
+    assertEquals(PaymentError.PROVIDER_DECLINED, outcome.error());
+    assertEquals(PaymentStatus.FAILED, service.get(outcome.paymentId()).getStatus());
   }
 
   @Test
-  void cardPaymentWithoutATokenIsRejectedBeforeTheGateway() throws Exception {
-    PaymentOutcome outcome = service.pay(new PaymentRequest(
-        "key-1", "DONOR", 7L, 5_000L, "EGP", new CardPaymentMethod(), null, "test", null));
+  void gatewayAmountMismatchMarksPaymentFailed() {
+    gateway.result = GatewayResult.approved(40.0, "EGP", "ok");
 
+    PaymentOutcome outcome = service.pay("DONOR", 7L, cashCommand(50.0), null);
+
+    assertEquals(PaymentStatus.FAILED, outcome.status());
+    assertEquals(PaymentError.AMOUNT_MISMATCH, outcome.error());
+  }
+
+  @Test
+  void cardPaymentWithoutATokenIsRejectedBeforeTheGateway() {
+    PaymentOutcome outcome = service.pay(
+        "DONOR", 7L, new PaymentCommand(50.0, "EGP", new CardPaymentMethod(), null, "test"), null);
+
+    assertNull(outcome.status());
     assertEquals(PaymentError.INVALID_STATE, outcome.error());
     assertEquals(0, gateway.calls);
   }
 
   @Test
-  void forwardsTheCardTokenToTheGateway() throws Exception {
-    gateway.result = GatewayResult.approved(5_000L, "EGP", "ok");
-    String token = new CardPaymentMethod().tokenize(
-        new CardDetails("Test User", "4242 4242 4242 4242", "12/30", "123"));
+  void rejectsInvalidAmountAndCurrencyBeforeTheGateway() {
+    PaymentOutcome badAmount = service.pay(
+        "DONOR", 7L, cashCommand(0.0), null);
+    PaymentOutcome badCurrency = service.pay(
+        "DONOR", 7L, new PaymentCommand(50.0, "USD", new CashPaymentMethod(), null, "test"), null);
 
-    service.pay(new PaymentRequest("key-1", "DONOR", 7L, 5_000L, "EGP",
-        new CardPaymentMethod(), token, "test", null));
-
-    assertEquals(token, gateway.lastCommand.token());
+    assertEquals(PaymentError.INVALID_AMOUNT, badAmount.error());
+    assertEquals(PaymentError.INVALID_CURRENCY, badCurrency.error());
+    assertEquals(0, gateway.calls);
   }
 
   @Test
-  void pendingPaymentIsRetriedDirectlyInsteadOfRecursing() throws Exception {
-    Payment pending = Payment.createPending(
-        "DONOR", 7L, 5_000L, "EGP", new CashPaymentMethod(), "key-1", null);
-    pending.setId(1L);
-    savePayment(pending);
-    gateway.result = GatewayResult.approved(5_000L, "EGP", "ok");
+  void forwardsTheCardTokenToTheGatewayAndComputesFee() {
+    gateway.result = GatewayResult.approved(100.0, "EGP", "ok");
 
-    PaymentOutcome outcome = service.pay(request("key-1", 5_000L));
+    PaymentOutcome outcome = service.pay(
+        "DONOR",
+        7L,
+        new PaymentCommand(100.0, "EGP", new CardPaymentMethod(), "tok_card_4242", "test"),
+        "Online gift");
 
-    assertEquals(PaymentStatus.PAID, outcome.status());
-    assertEquals(1, gateway.calls);
+    assertEquals("tok_card_4242", gateway.lastCommand.token());
+    Payment stored = service.get(outcome.paymentId());
+    assertEquals(PaymentStatus.PAID, stored.getStatus());
+    assertEquals(100.0, stored.getAmount(), 0.0001);
+    assertEquals(2.75, stored.getFee(), 0.0001);
+    assertEquals("CARD", stored.getPaymentMethod().code());
   }
 
   @Test
-  void settlementSeesPaidPaymentAndReferenceIsAttached() throws Exception {
-    gateway.result = GatewayResult.approved(5_000L, "EGP", "ok");
+  void settlementSeesPaidPaymentAndReferenceIsAttached() {
+    gateway.result = GatewayResult.approved(50.0, "EGP", "ok");
     AtomicBoolean sawPaid = new AtomicBoolean();
-    AtomicBoolean afterCommit = new AtomicBoolean();
     PaymentSettlement settlement = new PaymentSettlement() {
       @Override public String referenceType() { return "DONATION"; }
       @Override public long settle(Payment payment) {
         sawPaid.set(payment.isPaid());
         return 42L;
       }
-      @Override public void afterCommit(Payment payment, long recordId) {
-        afterCommit.set(recordId == 42L);
-      }
     };
 
-    PaymentService settling = new PaymentService(
-        conn, gateway, new TransactionManager(conn), settlement);
+    PaymentService settling = new PaymentService(conn, gateway, settlement);
 
-    PaymentOutcome outcome = settling.pay(request("key-1", 5_000L));
+    PaymentOutcome outcome = settling.pay("DONOR", 7L, cashCommand(50.0), null);
 
     assertTrue(sawPaid.get());
-    assertTrue(afterCommit.get());
     assertEquals(42L, outcome.referenceId());
-    assertEquals("DONATION", findPaymentByKey("key-1").getReferenceType());
+    Payment stored = settling.get(outcome.paymentId());
+    assertEquals("DONATION", stored.getReferenceType());
+    assertEquals(42L, stored.getReferenceId());
   }
 
-  private PaymentRequest request(String key, long amountMinor) {
-    return new PaymentRequest(key, "DONOR", 7L, amountMinor, "EGP",
-        new CashPaymentMethod(), null, "test", null);
+  @Test
+  void settlementFailureMarksStoredPaymentFailed() {
+    gateway.result = GatewayResult.approved(50.0, "EGP", "ok");
+    PaymentSettlement failingSettlement = new PaymentSettlement() {
+      @Override public String referenceType() { return "DONATION"; }
+      @Override public long settle(Payment payment) {
+        throw new IllegalArgumentException("Donor not found");
+      }
+    };
+    PaymentService settling = new PaymentService(conn, gateway, failingSettlement);
+
+    PaymentOutcome outcome = settling.pay("DONOR", 7L, cashCommand(50.0), null);
+
+    assertEquals(PaymentStatus.FAILED, outcome.status());
+    assertEquals(PaymentError.PERSISTENCE_FAILURE, outcome.error());
+    Payment stored = settling.get(outcome.paymentId());
+    assertEquals(PaymentStatus.FAILED, stored.getStatus());
+    assertEquals(PaymentError.PERSISTENCE_FAILURE, stored.getFailureReason());
+    assertNull(stored.getReferenceId());
   }
 
-  private void savePayment(Payment payment) throws SQLException {
-    PreparedStatement ps = conn.prepareStatement(
-        "INSERT INTO payments (payer_type, payer_id, amount_minor, fee_minor, currency, payment_method_id, status, idempotency_key, failure_code, failure_message, notes, reference_type, reference_id, created_at, updated_at, paid_at) " +
-        "VALUES (?, ?, ?, ?, ?, (SELECT id FROM payment_methods WHERE name=?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        new String[]{"id"});
-    ps.setString(1, payment.getPayerType());
-    ps.setLong(2, payment.getPayerId());
-    ps.setLong(3, payment.getAmountMinor());
-    ps.setLong(4, payment.getFeeMinor());
-    ps.setString(5, payment.getCurrency());
-    ps.setString(6, payment.getPaymentMethod().code());
-    ps.setString(7, payment.getStatus().name());
-    ps.setString(8, payment.getIdempotencyKey());
-    ps.setString(9, payment.getFailureReason() == null ? null : payment.getFailureReason().name());
-    ps.setString(10, payment.getFailureMessage());
-    ps.setString(11, payment.getNotes());
-    ps.setString(12, payment.getReferenceType());
-    if (payment.getReferenceId() == null) {
-      ps.setNull(13, java.sql.Types.BIGINT);
-    } else {
-      ps.setLong(13, payment.getReferenceId());
-    }
-    ps.setString(14, payment.getCreatedAt().toString());
-    ps.setString(15, payment.getUpdatedAt().toString());
-    if (payment.getPaidAt() == null) {
-      ps.setNull(16, java.sql.Types.TIMESTAMP);
-    } else {
-      ps.setString(16, payment.getPaidAt().toString());
-    }
-    ps.executeUpdate();
+  @Test
+  void historyReturnsPaymentsForPayerNewestFirst() {
+    gateway.result = GatewayResult.approved(25.0, "EGP", "ok");
+    PaymentOutcome first = service.pay("DONOR", 7L, cashCommand(25.0), null);
+    gateway.result = GatewayResult.approved(75.0, "EGP", "ok");
+    PaymentOutcome second = service.pay("DONOR", 7L, cashCommand(75.0), null);
+    gateway.result = GatewayResult.approved(10.0, "EGP", "ok");
+    service.pay("DONOR", 99L, cashCommand(10.0), null);
+
+    List<Payment> donorHistory = service.history("DONOR", 7L);
+
+    assertEquals(2, donorHistory.size());
+    assertEquals(second.paymentId(), donorHistory.get(0).getId());
+    assertEquals(first.paymentId(), donorHistory.get(1).getId());
+    assertThrows(IllegalArgumentException.class, () -> service.get(9999L));
   }
 
-  private Payment findPaymentByKey(String key) throws SQLException {
-    PreparedStatement ps = conn.prepareStatement(
-        "SELECT p.*, pm.name AS method_name FROM payments p JOIN payment_methods pm ON p.payment_method_id = pm.id WHERE p.idempotency_key=?");
-    ps.setString(1, key);
-    ResultSet rs = ps.executeQuery();
-    Payment payment = null;
-    if (rs.next()) {
-      payment = mapPayment(rs);
-    }
-    rs.close();
-    ps.close();
-    return payment;
+  private static PaymentCommand cashCommand(double amount) {
+    return new PaymentCommand(amount, "EGP", new CashPaymentMethod(), null, "test");
   }
 
   private static class StubGateway implements PaymentGateway {
@@ -192,7 +181,7 @@ class PaymentServiceTest {
 
     @Override
     public List<PaymentMethod> getAvailableMethods() {
-      return List.of(new CashPaymentMethod());
+      return List.of(new CashPaymentMethod(), new CardPaymentMethod(), new WalletPaymentMethod());
     }
 
     @Override
@@ -210,48 +199,9 @@ class PaymentServiceTest {
     }
     for (String sql : script.replaceAll("(?m)--.*$", "").split(";")) {
       if (sql.isBlank()) continue;
-      Statement st = conn.createStatement();
-      try {
+      try (Statement st = conn.createStatement()) {
         st.execute(sql.trim());
-      } finally {
-        st.close();
       }
     }
-  }
-
-  private Payment mapPayment(ResultSet rs) throws SQLException {
-    Instant createdAt = Instant.parse(rs.getString("created_at"));
-    Instant updatedAt = Instant.parse(rs.getString("updated_at"));
-    Instant paidAt = null;
-    String paidAtStr = rs.getString("paid_at");
-    if (paidAtStr != null) {
-      paidAt = Instant.parse(paidAtStr);
-    }
-    PaymentError failure = null;
-    String failureCode = rs.getString("failure_code");
-    if (failureCode != null) {
-      failure = PaymentError.valueOf(failureCode);
-    }
-    long referenceIdVal = rs.getLong("reference_id");
-    Long referenceId = rs.wasNull() ? null : referenceIdVal;
-    return Payment.restore(
-      rs.getLong("id"),
-      rs.getString("payer_type"),
-      rs.getLong("payer_id"),
-      referenceId,
-      rs.getString("reference_type"),
-      rs.getLong("amount_minor"),
-      rs.getLong("fee_minor"),
-      rs.getString("currency"),
-      rs.getString("method_name"),
-      rs.getString("idempotency_key"),
-      PaymentStatus.valueOf(rs.getString("status")),
-      failure,
-      rs.getString("failure_message"),
-      rs.getString("notes"),
-      createdAt,
-      updatedAt,
-      paidAt
-    );
   }
 }

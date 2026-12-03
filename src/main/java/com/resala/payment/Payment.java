@@ -8,11 +8,10 @@ public final class Payment {
   private long id;
   private final String payerType;
   private final long payerId;
-  private final long amountMinor;
-  private final long feeMinor;
+  private final double amount;
+  private final double fee;
   private final String currency;
-  private final String paymentMethodCode;
-  private final String idempotencyKey;
+  private final PaymentMethod paymentMethod;
 
   private PaymentStatus status;
   private String referenceType;
@@ -25,48 +24,45 @@ public final class Payment {
   private Instant updatedAt;
   private Instant paidAt;
 
-  private Payment(String payerType, long payerId, long amountMinor, long feeMinor, String currency,
-                  String paymentMethodCode, String idempotencyKey, String notes, Instant now) {
+  private Payment(String payerType, long payerId, double amount, double fee, String currency,
+                  PaymentMethod paymentMethod, String notes, Instant now) {
     this.payerType = payerType;
     this.payerId = payerId;
-    this.amountMinor = amountMinor;
-    this.feeMinor = feeMinor;
+    this.amount = amount;
+    this.fee = fee;
     this.currency = currency;
-    this.paymentMethodCode = paymentMethodCode;
-    this.idempotencyKey = idempotencyKey;
+    this.paymentMethod = paymentMethod;
     this.notes = notes;
     this.status = PaymentStatus.PENDING;
     this.createdAt = Objects.requireNonNull(now, "now");
     this.updatedAt = now;
   }
 
-  public static Payment createPending(String payerType, long payerId, long amountMinor, String currency,
-                                      PaymentMethod paymentMethod, String idempotencyKey, String notes) {
+  public static Payment createPending(String payerType, long payerId, double amount, String currency,
+                                      PaymentMethod paymentMethod, String notes) {
     if (payerType == null || payerType.isBlank()) throw new IllegalArgumentException("payerType is required");
     if (payerId <= 0) throw new IllegalArgumentException("payerId must be positive");
-    if (amountMinor <= 0) throw new PaymentException(PaymentError.INVALID_AMOUNT, null,
-        "amountMinor=" + amountMinor, null);
-    if (!"EGP".equals(currency)) throw new PaymentException(PaymentError.INVALID_CURRENCY, null,
-        "currency=" + currency, null);
-    if (paymentMethod == null) throw new IllegalArgumentException("paymentMethod is required");
-    if (idempotencyKey == null || idempotencyKey.isBlank()) {
-      throw new IllegalArgumentException("idempotencyKey is required");
+    if (!Double.isFinite(amount) || amount <= 0) {
+      throw new IllegalArgumentException("Enter an amount greater than zero.");
     }
-    long feeMinor = Math.round(amountMinor * paymentMethod.feeRate());
-    Payment p = new Payment(payerType, payerId, amountMinor, feeMinor, currency, paymentMethod.code(),
-        idempotencyKey, notes, Instant.now());
-    p.validate();
-    return p;
+    if (!"EGP".equals(currency)) {
+      throw new IllegalArgumentException("Only EGP is supported.");
+    }
+    if (paymentMethod == null) throw new IllegalArgumentException("paymentMethod is required");
+
+    double fee = Math.round(amount * paymentMethod.feeRate() * 100.0) / 100.0;
+    Payment payment = new Payment(payerType, payerId, amount, fee, currency, paymentMethod, notes, Instant.now());
+    payment.validate();
+    return payment;
   }
 
   public static Payment restore(
       long id, String payerType, long payerId, Long referenceId, String referenceType,
-      long amountMinor, long feeMinor, String currency, String paymentMethodCode, String idempotencyKey,
+      double amount, double fee, String currency, PaymentMethod paymentMethod,
       PaymentStatus status, PaymentError failureReason, String failureMessage, String notes,
       Instant createdAt, Instant updatedAt, Instant paidAt) {
 
-    Payment payment = new Payment(payerType, payerId, amountMinor, feeMinor, currency, paymentMethodCode,
-        idempotencyKey, notes, createdAt);
+    Payment payment = new Payment(payerType, payerId, amount, fee, currency, paymentMethod, notes, createdAt);
     payment.id = id;
     payment.status = Objects.requireNonNull(status, "status");
     payment.referenceType = referenceType;
@@ -81,11 +77,7 @@ public final class Payment {
 
   public void markPaid(String referenceType, long referenceId) {
     require(PaymentStatus.PAID);
-    if (referenceType == null || referenceType.isBlank()) throw new IllegalArgumentException("referenceType is required");
-    if (referenceId < 0) throw new IllegalArgumentException("referenceId must be non-negative");
-    if (referenceId == 0 && !"NONE".equals(referenceType)) {
-      throw new IllegalArgumentException("referenceId 0 is only allowed with referenceType NONE");
-    }
+    validateReference(referenceType, referenceId);
     this.status = PaymentStatus.PAID;
     this.referenceType = referenceType;
     this.referenceId = referenceId;
@@ -96,16 +88,9 @@ public final class Payment {
 
   public void attachReference(String referenceType, long referenceId) {
     if (status != PaymentStatus.PAID) {
-      throw new PaymentException(PaymentError.INVALID_STATE, id > 0 ? Long.valueOf(id) : null,
-          "cannot attach a reference to a " + status + " payment", null);
+      throw new IllegalStateException("cannot attach a reference to a " + status + " payment");
     }
-    if (referenceType == null || referenceType.isBlank()) {
-      throw new IllegalArgumentException("referenceType is required");
-    }
-    if (referenceId < 0) throw new IllegalArgumentException("referenceId must be non-negative");
-    if (referenceId == 0 && !"NONE".equals(referenceType)) {
-      throw new IllegalArgumentException("referenceId 0 is only allowed with referenceType NONE");
-    }
+    validateReference(referenceType, referenceId);
     this.referenceType = referenceType;
     this.referenceId = referenceId;
     this.updatedAt = Instant.now();
@@ -122,11 +107,21 @@ public final class Payment {
     validate();
   }
 
+  private static void validateReference(String referenceType, long referenceId) {
+    if (referenceType == null || referenceType.isBlank()) {
+      throw new IllegalArgumentException("referenceType is required");
+    }
+    if (referenceId < 0) {
+      throw new IllegalArgumentException("referenceId must be non-negative");
+    }
+    if (referenceId == 0 && !"NONE".equals(referenceType)) {
+      throw new IllegalArgumentException("referenceId 0 is only allowed with referenceType NONE");
+    }
+  }
+
   private void require(PaymentStatus target) {
     if (!status.canTransitionTo(target)) {
-      throw new PaymentException(PaymentError.INVALID_STATE,
-          id > 0 ? id : null,
-          "cannot transition from " + status + " to " + target, null);
+      throw new IllegalStateException("cannot transition from " + status + " to " + target);
     }
   }
 
@@ -134,13 +129,14 @@ public final class Payment {
     if (id < 0) throw new IllegalStateException("Payment id cannot be negative");
     if (payerType == null || payerType.isBlank()) throw new IllegalStateException("Missing payer type");
     if (payerId <= 0) throw new IllegalStateException("Persisted payment must have a payer");
-    if (amountMinor <= 0) throw new IllegalStateException("Persisted payment must have a positive amount");
-    if (feeMinor < 0) throw new IllegalStateException("Persisted payment cannot have a negative fee");
-    if (currency == null || currency.isBlank()) throw new IllegalStateException("Missing currency");
-    if (paymentMethodCode == null || paymentMethodCode.isBlank()) throw new IllegalStateException("Missing payment method");
-    if (idempotencyKey == null || idempotencyKey.isBlank()) {
-      throw new IllegalStateException("Missing idempotency key");
+    if (!Double.isFinite(amount) || amount <= 0) {
+      throw new IllegalStateException("Persisted payment must have a positive amount");
     }
+    if (!Double.isFinite(fee) || fee < 0) {
+      throw new IllegalStateException("Persisted payment cannot have a negative fee");
+    }
+    if (currency == null || currency.isBlank()) throw new IllegalStateException("Missing currency");
+    if (paymentMethod == null) throw new IllegalStateException("Missing payment method");
     if (status != PaymentStatus.FAILED && failureReason != null) {
       throw new IllegalStateException("Only FAILED payments carry a failure reason");
     }
@@ -154,12 +150,10 @@ public final class Payment {
   }
   public String getPayerType() { return payerType; }
   public long getPayerId() { return payerId; }
-  public long getAmountMinor() { return amountMinor; }
-  public long getFeeMinor() { return feeMinor; }
+  public double getAmount() { return amount; }
+  public double getFee() { return fee; }
   public String getCurrency() { return currency; }
-  public String getPaymentMethodCode() { return paymentMethodCode; }
-  public PaymentMethod getPaymentMethod() { return PaymentMethods.fromCode(paymentMethodCode); }
-  public String getIdempotencyKey() { return idempotencyKey; }
+  public PaymentMethod getPaymentMethod() { return paymentMethod; }
   public PaymentStatus getStatus() { return status; }
   public String getReferenceType() { return referenceType; }
   public Long getReferenceId() { return referenceId; }

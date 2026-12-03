@@ -1,8 +1,7 @@
 package com.resala.payment;
 
 public record PaymentCommand(
-    String idempotencyKey,
-    long amountMinor,
+    double amount,
     String currency,
     PaymentMethod paymentMethod,
     String token,

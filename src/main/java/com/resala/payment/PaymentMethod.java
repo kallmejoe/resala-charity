@@ -5,9 +5,7 @@ public interface PaymentMethod {
   String displayName();
   double feeRate();
 
-  void validate(PaymentCommand cmd);
-
   default boolean requiresToken() { return false; }
 
-  String tokenize(PaymentInstrument instrument);
+  void validate(PaymentCommand cmd);
 }

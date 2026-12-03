@@ -7,7 +7,6 @@ import com.resala.controller.EventController;
 import com.resala.controller.PaymentController;
 import com.resala.controller.VolunteerController;
 import com.resala.core.DatabaseManager;
-import com.resala.core.TransactionManager;
 import com.resala.donation.DonationPaymentSettlement;
 import com.resala.donation.DonationService;
 import com.resala.event.EventService;
@@ -42,7 +41,6 @@ public class GuiMain extends Application {
         PaymentService paymentService = new PaymentService(
             conn,
             new FakePaymentGatewayAdapter(new FakePaymentProvider()),
-            new TransactionManager(conn),
             new DonationPaymentSettlement(donationService)
         );
         PaymentController paymentController = new PaymentController(paymentService);

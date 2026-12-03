@@ -66,11 +66,10 @@ public class PaymentView extends BaseView {
         return DataTable.<Payment>builder()
             .column("ID", 60, (java.util.function.Function<Payment, String>) p -> String.valueOf(p.getId()))
             .column("Payer", 120, p -> p.getPayerType() + " #" + p.getPayerId())
-            .column("Amount", 120, p -> String.format("%.2f %s", p.getAmountMinor() / 100.0, p.getCurrency()))
-            .column("Fee", 90, p -> String.format("%.2f %s", p.getFeeMinor() / 100.0, p.getCurrency()))
-            .column("Method", 100, Payment::getPaymentMethodCode)
+            .column("Amount", 120, p -> String.format("%.2f %s", p.getAmount(), p.getCurrency()))
+            .column("Fee", 90, p -> String.format("%.2f %s", p.getFee(), p.getCurrency()))
+            .column("Method", 100, p -> p.getPaymentMethod().code())
             .column("Status", 90, p -> p.getStatus().name())
-            .column("Reference Key", 200, Payment::getIdempotencyKey)
             .column("Created At", 140, p -> DATE_TIME_FORMATTER.format(p.getCreatedAt()))
             .column("Settled Ref", 120, p -> p.getReferenceType() != null ? p.getReferenceType() + " #" + p.getReferenceId() : "-")
             .items(FXCollections.observableArrayList())
@@ -91,11 +90,10 @@ public class PaymentView extends BaseView {
         sb.append(String.format("Payment ID:       %d\n", selected.getId()));
         sb.append(String.format("Status:           %s\n", selected.getStatus()));
         sb.append(String.format("Payer:            %s #%d\n", selected.getPayerType(), selected.getPayerId()));
-        sb.append(String.format("Amount:           %.2f %s\n", selected.getAmountMinor() / 100.0, selected.getCurrency()));
-        sb.append(String.format("Gateway Fee:      %.2f %s\n", selected.getFeeMinor() / 100.0, selected.getCurrency()));
-        sb.append(String.format("Net Amount:       %.2f %s\n", (selected.getAmountMinor() - selected.getFeeMinor()) / 100.0, selected.getCurrency()));
-        sb.append(String.format("Payment Method:   %s\n", selected.getPaymentMethodCode()));
-        sb.append(String.format("Idempotency Key:  %s\n", selected.getIdempotencyKey()));
+        sb.append(String.format("Amount:           %.2f %s\n", selected.getAmount(), selected.getCurrency()));
+        sb.append(String.format("Gateway Fee:      %.2f %s\n", selected.getFee(), selected.getCurrency()));
+        sb.append(String.format("Net Amount:       %.2f %s\n", selected.getAmount() - selected.getFee(), selected.getCurrency()));
+        sb.append(String.format("Payment Method:   %s\n", selected.getPaymentMethod().code()));
         sb.append(String.format("Created At:       %s\n", DATE_TIME_FORMATTER.format(selected.getCreatedAt())));
         sb.append(String.format("Updated At:       %s\n", DATE_TIME_FORMATTER.format(selected.getUpdatedAt())));
         if (selected.getPaidAt() != null) {

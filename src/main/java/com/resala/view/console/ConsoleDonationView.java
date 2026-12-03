@@ -7,20 +7,13 @@ import com.resala.donation.DonationFilter;
 import com.resala.donation.DonationRequest;
 import com.resala.model.DonationType;
 import com.resala.model.Donor;
-import com.resala.payment.CardDetails;
-import com.resala.payment.CardPaymentMethod;
-import com.resala.payment.PaymentInstrument;
 import com.resala.payment.PaymentMethod;
 import com.resala.payment.PaymentOutcome;
-import com.resala.payment.PaymentStatus;
-import com.resala.payment.WalletDetails;
-import com.resala.payment.WalletPaymentMethod;
 import com.resala.view.DonationView;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
-import java.util.UUID;
 
 public class ConsoleDonationView extends AbstractConsoleView implements DonationView {
 
@@ -147,7 +140,7 @@ public class ConsoleDonationView extends AbstractConsoleView implements Donation
     String cleanNotes = notes.isBlank() ? null : notes;
 
     if (type == DonationType.ONLINE) {
-      recordOnlineDonation(donorId, amountMinor, cleanNotes);
+      recordOnlineDonation(donorId, amountMinor / 100.0, cleanNotes);
       return;
     }
 
@@ -165,22 +158,10 @@ public class ConsoleDonationView extends AbstractConsoleView implements Donation
     System.out.println(controller.receipt(donation.getId()));
   }
 
-  private void recordOnlineDonation(long donorId, long amountMinor, String notes) {
+  private void recordOnlineDonation(long donorId, double amount, String notes) {
     PaymentMethod method = choosePaymentMethod();
-    PaymentInstrument instrument = collectInstrument(method);
-    String token = method.tokenize(instrument);
-    if (token != null) System.out.println("Payment token: " + token);
-    String reference = UUID.randomUUID().toString();
-    PaymentOutcome outcome = payments.payDonation(donorId, amountMinor, method, token, reference, notes);
-    while (outcome.status() == PaymentStatus.PENDING && outcome.canRetry()) {
-      printError("Payment is pending: " + outcome.message());
-      String retry = readLine("Retry with the same payment reference? (y/N): ");
-      if (!retry.equalsIgnoreCase("y")) {
-        System.out.println("Payment reference: " + reference);
-        return;
-      }
-      outcome = payments.payDonation(donorId, amountMinor, method, token, reference, notes);
-    }
+    String token = collectPaymentToken(method);
+    PaymentOutcome outcome = payments.payDonation(donorId, amount, method, token, notes);
     if (!outcome.isPaid()) {
       printError("Payment failed: " + outcome.message());
       return;
@@ -191,9 +172,9 @@ public class ConsoleDonationView extends AbstractConsoleView implements Donation
       return;
     }
     printSuccess("Donation saved: #" + donationId);
-    long fee = payments.getPayment(outcome.paymentId()).getFeeMinor();
+    double fee = payments.getPayment(outcome.paymentId()).getFee();
     if (fee > 0) {
-      System.out.println("Processing fee: " + String.format("%.2f EGP", fee / 100.0));
+      System.out.println(String.format("Processing fee: %.2f EGP", fee));
     }
     System.out.println("\nReceipt:");
     System.out.println(controller.receipt(donationId));
@@ -212,22 +193,14 @@ public class ConsoleDonationView extends AbstractConsoleView implements Donation
     return methods.get(choice - 1);
   }
 
-  private PaymentInstrument collectInstrument(PaymentMethod method) {
-    if (method instanceof CardPaymentMethod) {
-      System.out.println("\n--- Card details (dummy data only, nothing is charged) ---");
-      String holder = requiredLine("Card holder name: ");
-      String number = requiredLine("Card number (e.g. 4242 4242 4242 4242): ");
-      String expiry = requiredLine("Expiry date (MM/YY): ");
-      String cvv = requiredLine("CVV: ");
-      return new CardDetails(holder, number, expiry, cvv);
+  private String collectPaymentToken(PaymentMethod method) {
+    if (!method.requiresToken()) {
+      System.out.println("Cash is collected at the counter; no token needed.");
+      return null;
     }
-    if (method instanceof WalletPaymentMethod) {
-      System.out.println("\n--- Wallet details (dummy data only) ---");
-      String phone = requiredLine("Wallet phone number (e.g. 01012345678): ");
-      return new WalletDetails(phone);
-    }
-    System.out.println("Cash is collected at the counter; no card details needed.");
-    return null;
+    String example = "tok_" + method.code().toLowerCase() + "_4242";
+    System.out.println("\n--- " + method.displayName() + " token (dummy data only, nothing is charged) ---");
+    return requiredLine("Payment token (e.g. " + example + "): ");
   }
 
   private void listDonations() {
