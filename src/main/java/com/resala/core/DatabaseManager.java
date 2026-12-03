@@ -86,15 +86,7 @@ public class DatabaseManager {
   }
 
   private void migrate(Connection connection) {
-    Statement st1 = null;
-    try {
-      st1 = connection.createStatement();
-      st1.execute("ALTER TABLE payments ADD COLUMN fee_minor INTEGER NOT NULL DEFAULT 0");
-    } catch (SQLException ignored) {
-      // The column may already exist in a new database.
-    } finally {
-      try { if (st1 != null) st1.close(); } catch (SQLException ignored) {}
-    }
+    migratePaymentsTable(connection);
 
     Statement st2 = null;
     try {
@@ -121,6 +113,60 @@ public class DatabaseManager {
     } catch (SQLException ignored) {}
     finally {
       try { if (st4 != null) st4.close(); } catch (SQLException ignored) {}
+    }
+  }
+
+  private void migratePaymentsTable(Connection connection) {
+    boolean hasMinorColumn = false;
+    try (Statement st = connection.createStatement();
+         java.sql.ResultSet rs = st.executeQuery("PRAGMA table_info(payments)")) {
+      while (rs.next()) {
+        if ("amount_minor".equalsIgnoreCase(rs.getString("name"))) {
+          hasMinorColumn = true;
+          break;
+        }
+      }
+    } catch (SQLException ignored) {
+      return;
+    }
+
+    if (!hasMinorColumn) {
+      return;
+    }
+
+    try (Statement st = connection.createStatement()) {
+      st.execute(
+          "CREATE TABLE payments_migrated (" +
+          "id INTEGER PRIMARY KEY," +
+          "payer_type TEXT NOT NULL," +
+          "payer_id INTEGER NOT NULL," +
+          "amount REAL NOT NULL CHECK (amount > 0)," +
+          "fee REAL NOT NULL DEFAULT 0 CHECK (fee >= 0)," +
+          "currency TEXT NOT NULL DEFAULT 'EGP' CHECK (currency = 'EGP')," +
+          "payment_method_id INTEGER NOT NULL REFERENCES payment_methods(id)," +
+          "status TEXT NOT NULL CHECK (status IN ('PENDING','PAID','FAILED'))," +
+          "failure_code TEXT," +
+          "failure_message TEXT," +
+          "notes TEXT," +
+          "reference_type TEXT," +
+          "reference_id INTEGER," +
+          "created_at TEXT NOT NULL," +
+          "updated_at TEXT NOT NULL," +
+          "paid_at TEXT," +
+          "CHECK (status <> 'PAID' OR (reference_type IS NOT NULL AND reference_id IS NOT NULL AND paid_at IS NOT NULL))," +
+          "CHECK (status <> 'FAILED' OR failure_code IS NOT NULL)," +
+          "CHECK (status = 'FAILED' OR failure_code IS NULL))");
+      st.execute(
+          "INSERT INTO payments_migrated (id, payer_type, payer_id, amount, fee, currency, payment_method_id, status, " +
+          "failure_code, failure_message, notes, reference_type, reference_id, created_at, updated_at, paid_at) " +
+          "SELECT id, payer_type, payer_id, amount_minor / 100.0, fee_minor / 100.0, currency, payment_method_id, status, " +
+          "failure_code, failure_message, notes, reference_type, reference_id, created_at, updated_at, paid_at FROM payments");
+      st.execute("DROP TABLE payments");
+      st.execute("ALTER TABLE payments_migrated RENAME TO payments");
+      st.execute("CREATE INDEX IF NOT EXISTS idx_payments_payer_created ON payments(payer_type, payer_id, created_at DESC)");
+      st.execute("CREATE INDEX IF NOT EXISTS idx_payments_status_created ON payments(status, created_at)");
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to migrate payments table", e);
     }
   }
 

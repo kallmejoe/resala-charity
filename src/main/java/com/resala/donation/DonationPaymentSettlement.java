@@ -1,7 +1,6 @@
 package com.resala.donation;
 
 import com.resala.model.DonationType;
-import com.resala.model.Donor;
 import com.resala.payment.Payment;
 import com.resala.payment.PaymentSettlement;
 import java.time.LocalDate;
@@ -24,24 +23,18 @@ public class DonationPaymentSettlement implements PaymentSettlement {
     if (!"DONOR".equalsIgnoreCase(payment.getPayerType())) {
       throw new IllegalArgumentException("Payment is not for a donor");
     }
+    long amountMinor = Math.round(payment.getAmount() * 100.0);
+    String reference = payment.getId() > 0 ? "PAY-" + payment.getId() : null;
     DonationRequest request = new DonationRequest(
-      payment.getPayerId(),
-      DonationType.ONLINE,
-      payment.getAmountMinor(),
-      null,
-      null,
-      null,
-      payment.getIdempotencyKey(),
-      LocalDate.now(),
-      payment.getNotes()
-    );
-    return donations.recordConfirmed(request).getId();
-  }
-
-  @Override
-  public void afterCommit(Payment payment, long recordId) {
-    Donation donation = donations.getDonation(recordId);
-    Donor donor = donations.getDonor(payment.getPayerId());
-    donations.notifyRecorded(donation, donor);
+        payment.getPayerId(),
+        DonationType.ONLINE,
+        amountMinor,
+        null,
+        null,
+        null,
+        reference,
+        LocalDate.now(),
+        payment.getNotes());
+    return donations.recordConfirmed(request, payment).getId();
   }
 }

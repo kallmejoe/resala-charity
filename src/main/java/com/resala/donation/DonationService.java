@@ -4,7 +4,7 @@ import com.resala.model.DonationType;
 import com.resala.model.Donor;
 import com.resala.notification.DonationObserver;
 import com.resala.notification.DonationSubject;
-import com.resala.payment.PaymentStatus;
+import com.resala.payment.Payment;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -111,7 +111,7 @@ public class DonationService implements DonationSubject {
       throw new IllegalArgumentException("Archived donors cannot make new donations");
     }
     if (request.type() == DonationType.ONLINE) {
-      requireCompletedPayment(request);
+      throw new IllegalArgumentException("Online donations must be paid through the payment module");
     }
     checkDuplicateReference(request);
     Donation donation = new DonationFactory().create(request);
@@ -200,7 +200,7 @@ public class DonationService implements DonationSubject {
     }
   }
 
-  public Donation recordConfirmed(DonationRequest request) {
+  public Donation recordConfirmed(DonationRequest request, Payment payment) {
     Donor donor = findDonorById(request.donorId());
     if (donor == null) {
       throw new IllegalArgumentException("Donor not found");
@@ -211,43 +211,27 @@ public class DonationService implements DonationSubject {
     if (request.type() != DonationType.ONLINE) {
       throw new IllegalArgumentException("recordConfirmed is only for paid online donations");
     }
-    requireCompletedPayment(request);
+    requireCompletedPayment(request, payment);
     checkDuplicateReference(request);
     Donation donation = new DonationFactory().create(request);
     saveDonation(donation);
+    notifyRecorded(donation, donor);
     return donation;
   }
-  private void requireCompletedPayment(DonationRequest request) {
-    String reference = request.referenceNumber();
-    if (reference == null || reference.isBlank()) {
+
+  private void requireCompletedPayment(DonationRequest request, Payment payment) {
+    if (payment == null) {
       throw new IllegalArgumentException("Online donations must be paid through the payment module");
     }
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM payments WHERE idempotency_key=?");
-      ps.setString(1, reference);
-      rs = ps.executeQuery();
-      if (!rs.next()) {
-        throw new IllegalArgumentException("No payment found for reference " + reference);
-      }
-      PaymentStatus status = PaymentStatus.valueOf(rs.getString("status"));
-      if (status != PaymentStatus.PAID) {
-        throw new IllegalArgumentException("Payment " + reference + " has not completed");
-      }
-      long payerId = rs.getLong("payer_id");
-      if (payerId != request.donorId()) {
-        throw new IllegalArgumentException("Payment " + reference + " was not made by this donor");
-      }
-      long amount = rs.getLong("amount_minor");
-      if (request.amountMinor() == null || amount != request.amountMinor()) {
-        throw new IllegalArgumentException("Payment " + reference + " does not match the donation amount");
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    if (!payment.isPaid()) {
+      throw new IllegalArgumentException("Payment #" + payment.getId() + " has not completed");
+    }
+    if (!"DONOR".equalsIgnoreCase(payment.getPayerType()) || payment.getPayerId() != request.donorId()) {
+      throw new IllegalArgumentException("Payment #" + payment.getId() + " was not made by this donor");
+    }
+    long paidMinor = Math.round(payment.getAmount() * 100.0);
+    if (request.amountMinor() == null || paidMinor != request.amountMinor()) {
+      throw new IllegalArgumentException("Payment #" + payment.getId() + " does not match the donation amount");
     }
   }
 
@@ -388,7 +372,7 @@ public class DonationService implements DonationSubject {
             request.type() == DonationType.ONLINE
                     && !Objects.equals(request.amountMinor(), existing.getAmountMinor());
     if (amountChanged) {
-      requireCompletedPayment(request);
+      throw new IllegalArgumentException("Cannot change amount of an online donation after payment");
     }
     PreparedStatement ps = null;
     try {
