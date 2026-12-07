@@ -2,6 +2,9 @@ package com.resala.volunteer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.resala.auth.Role;
+import com.resala.auth.SecurityContext;
+import com.resala.auth.User;
 import com.resala.controller.EventController;
 import com.resala.event.EventError;
 import com.resala.event.EventException;
@@ -38,6 +41,9 @@ class VolunteerEventIntegrationTest {
 
   @BeforeEach
   void setUp() throws Exception {
+    SecurityContext.getInstance().setCurrentUser(
+      new User(1L, "admin", "admin@resala.local", "admin", Role.ADMIN, true, "2026-01-01")
+    );
     conn = DriverManager.getConnection("jdbc:sqlite::memory:");
     runSchema(conn);
 
@@ -52,6 +58,7 @@ class VolunteerEventIntegrationTest {
 
   @AfterEach
   void tearDown() throws Exception {
+    SecurityContext.getInstance().clear();
     if (conn != null && !conn.isClosed()) {
       conn.close();
     }

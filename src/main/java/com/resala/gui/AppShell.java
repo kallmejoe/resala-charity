@@ -1,5 +1,8 @@
 package com.resala.gui;
 
+import com.resala.auth.AuthService;
+import com.resala.auth.SecurityContext;
+import com.resala.auth.User;
 import com.resala.controller.BeneficiaryController;
 import com.resala.controller.DonationController;
 import com.resala.controller.EventController;
@@ -22,9 +25,11 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class AppShell {
 
@@ -46,6 +51,15 @@ public class AppShell {
     private final EventSubject eventSubject;
     private final FeedObserver feedObserver;
 
+    private final AuthService authService;
+    private final Runnable onLogout;
+    private final Consumer<Boolean> onThemeChanged;
+    private boolean darkTheme;
+
+    private DashboardView dashboardView;
+    private DonationView donationView;
+    private EventView eventView;
+
     private final Toast toast = new Toast();
     private final ConfirmDialog confirmDialog = new ConfirmDialog();
 
@@ -59,6 +73,25 @@ public class AppShell {
                     EventSubject eventSubject,
                     BeneficiaryController beneficiaryController,
                     Notifier notifier) {
+        this(stage, donationController, eventController, volunteerController,
+            paymentController, paymentService, donationSubject, eventSubject,
+            beneficiaryController, notifier, null, null, false, null);
+    }
+
+    public AppShell(Stage stage,
+                    DonationController donationController,
+                    EventController eventController,
+                    VolunteerController volunteerController,
+                    PaymentController paymentController,
+                    PaymentService paymentService,
+                    DonationSubject donationSubject,
+                    EventSubject eventSubject,
+                    BeneficiaryController beneficiaryController,
+                    Notifier notifier,
+                    AuthService authService,
+                    Runnable onLogout,
+                    boolean darkTheme,
+                    Consumer<Boolean> onThemeChanged) {
         this.stage = stage;
         this.donationController = donationController;
         this.eventController = eventController;
@@ -69,6 +102,10 @@ public class AppShell {
         this.eventSubject = eventSubject;
         this.beneficiaryController = beneficiaryController;
         this.notifier = notifier;
+        this.authService = authService;
+        this.onLogout = onLogout;
+        this.darkTheme = darkTheme;
+        this.onThemeChanged = onThemeChanged;
         this.feedObserver = new FeedObserver(feedList, statusLabel);
 
         donationSubject.addObserver(feedObserver);
@@ -90,26 +127,43 @@ public class AppShell {
     public void show() {
         instance = this;
         buildViews();
-        Scene scene = new Scene(buildRoot(), 1280, 800);
+
+        double width = stage.isShowing() && stage.getWidth() > 200 ? stage.getWidth() : 1280;
+        double height = stage.isShowing() && stage.getHeight() > 200 ? stage.getHeight() : 800;
+
+        StackPane root = buildRoot();
+        if (darkTheme) {
+            root.getStyleClass().add("dark-theme");
+        }
+
+        Scene scene = new Scene(root, width, height);
         scene.setUserData(this);
         scene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
-        stage.setTitle("Resala Charity System");
+        stage.setTitle(authService != null ? "Resala Charity System — Admin Portal" : "Resala Charity System");
 
-        try {
-            var icon256 = getClass().getResourceAsStream("/app-icon.png");
-            if (icon256 != null) {
-                stage.getIcons().add(new javafx.scene.image.Image(icon256));
-            }
-            var icon32 = getClass().getResourceAsStream("/app-icon-32.png");
-            if (icon32 != null) {
-                stage.getIcons().add(new javafx.scene.image.Image(icon32));
-            }
-        } catch (Exception ignored) {}
+        GuiServices.applyAppIcons(stage);
 
         stage.setScene(scene);
-        stage.show();
+        if (!stage.isShowing()) {
+            stage.show();
+        }
 
         showView("Dashboard");
+    }
+
+    private void cleanupObservers() {
+        donationSubject.removeObserver(feedObserver);
+        eventSubject.removeObserver(feedObserver);
+        if (dashboardView != null) {
+            donationSubject.removeObserver(dashboardView);
+            eventSubject.removeObserver(dashboardView);
+        }
+        if (donationView != null) {
+            donationSubject.removeObserver(donationView);
+        }
+        if (eventView != null) {
+            eventSubject.removeObserver(eventView);
+        }
     }
 
     private StackPane buildRoot() {
@@ -144,7 +198,7 @@ public class AppShell {
         navBox.setPadding(new Insets(12, 8, 12, 8));
         VBox.setVgrow(navBox, Priority.ALWAYS);
 
-        List<NavItem> navItems = List.of(
+        List<NavItem> navItems = new ArrayList<>(List.of(
             new NavItem("Dashboard"),
             new NavItem("Donations"),
             new NavItem("Payments"),
@@ -155,7 +209,10 @@ public class AppShell {
             new NavItem("Messages"),
             new NavItem("Lookups"),
             new NavItem("Audit Log")
-        );
+        ));
+        if (authService != null) {
+            navItems.add(new NavItem("Users"));
+        }
 
         for (NavItem item : navItems) {
             Button btn = new Button(item.name);
@@ -171,7 +228,29 @@ public class AppShell {
         VBox footerBox = new VBox(6);
         footerBox.setPadding(new Insets(8, 8, 12, 8));
 
-        Button themeBtn = new Button("Dark Theme");
+        if (authService != null) {
+            User current = SecurityContext.getInstance().getCurrentUser();
+            if (current != null) {
+                VBox userBox = new VBox(3);
+                userBox.getStyleClass().add("sidebar-user-box");
+
+                HBox nameRow = new HBox(6);
+                nameRow.setAlignment(Pos.CENTER_LEFT);
+                Label nameLabel = new Label(current.getUsername());
+                nameLabel.getStyleClass().add("sidebar-user-name");
+                Label roleBadge = new Label(current.getRole().name());
+                roleBadge.getStyleClass().addAll("role-badge", "role-badge-admin");
+                nameRow.getChildren().addAll(nameLabel, roleBadge);
+
+                Label emailLabel = new Label(current.getEmail());
+                emailLabel.getStyleClass().add("sidebar-user-meta");
+
+                userBox.getChildren().addAll(nameRow, emailLabel);
+                footerBox.getChildren().add(userBox);
+            }
+        }
+
+        Button themeBtn = new Button(darkTheme ? "Light Theme" : "Dark Theme");
         themeBtn.getStyleClass().addAll("btn", "btn-ghost");
         themeBtn.setMaxWidth(Double.MAX_VALUE);
         themeBtn.setOnAction(e -> {
@@ -181,14 +260,32 @@ public class AppShell {
                 if (isDark) {
                     scene.getRoot().getStyleClass().remove("dark-theme");
                     themeBtn.setText("Dark Theme");
+                    darkTheme = false;
                 } else {
                     scene.getRoot().getStyleClass().add("dark-theme");
                     themeBtn.setText("Light Theme");
+                    darkTheme = true;
+                }
+                if (onThemeChanged != null) {
+                    onThemeChanged.accept(darkTheme);
                 }
             }
         });
 
         footerBox.getChildren().add(themeBtn);
+
+        if (authService != null && onLogout != null) {
+            Button logoutBtn = new Button("Sign Out");
+            logoutBtn.getStyleClass().addAll("btn", "btn-ghost");
+            logoutBtn.setMaxWidth(Double.MAX_VALUE);
+            logoutBtn.setOnAction(e -> {
+                cleanupObservers();
+                authService.logout();
+                onLogout.run();
+            });
+            footerBox.getChildren().add(logoutBtn);
+        }
+
         sidebar.getChildren().add(footerBox);
 
         this.navItems = navItems;
@@ -241,12 +338,12 @@ public class AppShell {
 
     private void buildViews() {
 
-        DashboardView dashboard = new DashboardView(this, donationController, eventController, volunteerController);
-        donationSubject.addObserver(dashboard);
-        eventSubject.addObserver(dashboard);
-        views.put("Dashboard", dashboard);
+        dashboardView = new DashboardView(this, donationController, eventController, volunteerController);
+        donationSubject.addObserver(dashboardView);
+        eventSubject.addObserver(dashboardView);
+        views.put("Dashboard", dashboardView);
 
-        DonationView donationView = new DonationView(this, donationController, paymentController);
+        donationView = new DonationView(this, donationController, paymentController);
         donationSubject.addObserver(donationView);
         views.put("Donations", donationView);
 
@@ -257,7 +354,7 @@ public class AppShell {
 
         views.put("Volunteers", new VolunteerView(this, volunteerController));
 
-        EventView eventView = new EventView(this, eventController);
+        eventView = new EventView(this, eventController);
         eventSubject.addObserver(eventView);
         views.put("Events", eventView);
 
@@ -268,6 +365,10 @@ public class AppShell {
         views.put("Lookups", new LookupView(this, volunteerController, eventController));
 
         views.put("Audit Log", new AuditLogView(this));
+
+        if (authService != null) {
+            views.put("Users", new UserManagementView(this, authService));
+        }
     }
 
     public void refreshAll() {
@@ -315,6 +416,8 @@ public class AppShell {
             case "Beneficiaries" -> "Beneficiary aid & impact tracking";
             case "Messages" -> "Multi-channel notifications (Strategy)";
             case "Lookups" -> "Admin lookup tables";
+            case "Audit Log" -> "System audit trail";
+            case "Users" -> "User accounts & access control";
             default -> "";
         };
     }

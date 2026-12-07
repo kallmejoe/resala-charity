@@ -122,6 +122,26 @@ public class DatabaseManager {
     finally {
       try { if (st4 != null) st4.close(); } catch (SQLException ignored) {}
     }
+
+    Statement st5 = null;
+    try {
+      st5 = connection.createStatement();
+      st5.execute("""
+          CREATE TABLE IF NOT EXISTS users (
+            id            INTEGER PRIMARY KEY,
+            username      TEXT    NOT NULL UNIQUE,
+            email         TEXT    NOT NULL UNIQUE,
+            password_hash TEXT    NOT NULL,
+            role          TEXT    NOT NULL CHECK (role IN ('ADMIN','USER')),
+            active        INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+            created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )
+          """);
+    } catch (SQLException ignored) {
+      // table already exists
+    } finally {
+      try { if (st5 != null) st5.close(); } catch (SQLException ignored) {}
+    }
   }
 
   private String readResource(String resourcePath) {

@@ -126,6 +126,15 @@ CREATE TABLE IF NOT EXISTS distributions (
   distribution_date TEXT NOT NULL,
   notes             TEXT
 );
+CREATE TABLE IF NOT EXISTS users (
+  id            INTEGER PRIMARY KEY,
+  username      TEXT    NOT NULL UNIQUE,
+  email         TEXT    NOT NULL UNIQUE,
+  password_hash TEXT    NOT NULL,
+  role          TEXT    NOT NULL CHECK (role IN ('ADMIN','USER')),
+  active        INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+  created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS seed_history (
   name TEXT PRIMARY KEY,
   ran_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -164,8 +173,15 @@ SELECT name FROM (
   UNION ALL SELECT 'WALLET'
 )
 WHERE NOT EXISTS (SELECT 1 FROM seed_history WHERE name = 'payment_methods_init');
+
+INSERT INTO users (username, email, password_hash, role, active)
+SELECT 'admin', 'admin@resala.local', 'admin', 'ADMIN', 1
+WHERE NOT EXISTS (SELECT 1 FROM seed_history WHERE name = 'auth_init')
+  AND NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
+
 INSERT OR IGNORE INTO seed_history (name) VALUES ('lookup_init');
 INSERT OR IGNORE INTO seed_history (name) VALUES ('payment_methods_init');
+INSERT OR IGNORE INTO seed_history (name) VALUES ('auth_init');
 
 COMMIT;
 

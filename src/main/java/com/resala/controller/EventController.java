@@ -1,5 +1,6 @@
 package com.resala.controller;
 
+import com.resala.auth.SecurityContext;
 import com.resala.event.EventRegistration;
 import com.resala.event.EventRequest;
 import com.resala.event.EventService;
@@ -24,22 +25,48 @@ public class EventController {
     this.volunteerService = volunteerService;
   }
 
-  public Event create(EventRequest request)              { return service.create(request); }
-  public Event update(long id, EventRequest request)     { return service.update(id, request); }
-  public void  delete(long id)                           { service.delete(id); }
-  public Event open(long id)                             { return service.open(id); }
-  public Event close(long id) {
-    Event closed = service.close(id);
-    return closed;
+  public Event create(EventRequest request) {
+    SecurityContext.getInstance().requireAdmin();
+    return service.create(request);
   }
-  public List<Event> listEvents()                        { return service.findAll(); }
-  public Event getEvent(long id)                         { return service.getEvent(id); }
+
+  public Event update(long id, EventRequest request) {
+    SecurityContext.getInstance().requireAdmin();
+    return service.update(id, request);
+  }
+
+  public void delete(long id) {
+    SecurityContext.getInstance().requireAdmin();
+    service.delete(id);
+  }
+
+  public Event open(long id) {
+    SecurityContext.getInstance().requireAdmin();
+    return service.open(id);
+  }
+
+  public Event close(long id) {
+    SecurityContext.getInstance().requireAdmin();
+    return service.close(id);
+  }
+
+  public List<Event> listEvents() {
+    SecurityContext.getInstance().requireAuthenticated();
+    return service.findAll();
+  }
+
+  public Event getEvent(long id) {
+    SecurityContext.getInstance().requireAuthenticated();
+    return service.getEvent(id);
+  }
 
   public EventRegistration register(long eventId, String name, String email) {
+    SecurityContext.getInstance().requireAuthenticated();
     return service.register(eventId, name, email);
   }
 
   public void checkIn(long registrationId) {
+    SecurityContext.getInstance().requireAdmin();
     service.checkIn(registrationId);
     EventRegistration reg = service.getRegistration(registrationId);
     if (reg.isVolunteer()) {
@@ -47,17 +74,44 @@ public class EventController {
       volunteerService.creditVolunteerHours(event, reg.getVolunteerId());
     }
   }
-  public String attendanceReport(long eventId)           { return service.attendanceReport(eventId); }
 
-  public void sendReminder(long eventId)                 { service.sendReminder(eventId); }
+  public String attendanceReport(long eventId) {
+    SecurityContext.getInstance().requireAdmin();
+    return service.attendanceReport(eventId);
+  }
+
+  public void sendReminder(long eventId) {
+    SecurityContext.getInstance().requireAdmin();
+    service.sendReminder(eventId);
+  }
 
   public List<EventRegistration> getRegistrations(long eventId) {
+    SecurityContext.getInstance().requireAdmin();
     return service.getRegistrations(eventId);
   }
 
-  public List<EventType> listEventTypes()                        { return eventTypeService.findAll(); }
-  public EventType       getEventType(int id)                    { return eventTypeService.getById(id); }
-  public EventType       createEventType(String name)            { return eventTypeService.create(name); }
-  public EventType       renameEventType(int id, String newName) { return eventTypeService.rename(id, newName); }
-  public void            deleteEventType(int id)                 { eventTypeService.delete(id); }
+  public List<EventType> listEventTypes() {
+    SecurityContext.getInstance().requireAuthenticated();
+    return eventTypeService.findAll();
+  }
+
+  public EventType getEventType(int id) {
+    SecurityContext.getInstance().requireAuthenticated();
+    return eventTypeService.getById(id);
+  }
+
+  public EventType createEventType(String name) {
+    SecurityContext.getInstance().requireAdmin();
+    return eventTypeService.create(name);
+  }
+
+  public EventType renameEventType(int id, String newName) {
+    SecurityContext.getInstance().requireAdmin();
+    return eventTypeService.rename(id, newName);
+  }
+
+  public void deleteEventType(int id) {
+    SecurityContext.getInstance().requireAdmin();
+    eventTypeService.delete(id);
+  }
 }

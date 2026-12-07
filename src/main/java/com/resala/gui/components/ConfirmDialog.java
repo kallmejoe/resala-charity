@@ -10,7 +10,9 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.util.function.Consumer;
@@ -23,6 +25,11 @@ public class ConfirmDialog {
     }
 
     public boolean ask(Window owner, String title, String message) {
+        if (owner instanceof Stage stage && stage.getScene() != null
+                && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
+            return showInAppModal(stage, overlay, title, message);
+        }
+
         AppShell appShell = null;
         if (owner != null && owner.getScene() != null && owner.getScene().getUserData() instanceof AppShell shell) {
             appShell = shell;
@@ -31,14 +38,14 @@ public class ConfirmDialog {
         }
 
         if (appShell != null && appShell.getModalOverlay() != null) {
-            return showInAppModal(appShell, title, message);
+            return showInAppModal(appShell.getStage(), appShell.getModalOverlay(), title, message);
         }
 
         return showFallbackAlert(owner, title, message);
     }
 
-    private boolean showInAppModal(AppShell appShell, String title, String message) {
-        Boolean res = ModalOverlay.show(appShell, new ModalOverlay.ModalCard<>() {
+    private boolean showInAppModal(Stage stage, StackPane overlay, String title, String message) {
+        Boolean res = ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Boolean> closeCallback;
 
             @Override

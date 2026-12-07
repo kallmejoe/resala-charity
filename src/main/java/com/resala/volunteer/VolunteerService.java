@@ -177,6 +177,35 @@ public class VolunteerService {
     throw new IllegalArgumentException("Volunteer not found: #" + id);
   }
 
+  public Optional<Volunteer> findByEmail(String email) {
+    if (email == null || email.isBlank()) {
+      return Optional.empty();
+    }
+    PreparedStatement ps = null;
+    ResultSet rs = null;
+    try {
+      ps = conn.prepareStatement("SELECT * FROM volunteers WHERE LOWER(email) = LOWER(?) ORDER BY id ASC LIMIT 1");
+      ps.setString(1, email.trim());
+      rs = ps.executeQuery();
+      if (rs.next()) {
+        Volunteer v = new Volunteer(
+                rs.getString("name"),
+                rs.getString("email"),
+                rs.getString("phone"),
+                rs.getInt("available") == 1
+        );
+        v.setId(rs.getInt("id"));
+        return Optional.of(v);
+      }
+      return Optional.empty();
+    } catch (SQLException e) {
+      throw new RuntimeException("Database error: " + e.getMessage(), e);
+    } finally {
+      try { if (rs != null) rs.close(); } catch (SQLException e) {}
+      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    }
+  }
+
   public List<Skill> listSkills() {
     List<Skill> list = new java.util.ArrayList<>();
     PreparedStatement ps = null;

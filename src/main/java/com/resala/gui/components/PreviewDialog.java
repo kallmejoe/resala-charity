@@ -11,7 +11,9 @@ import javafx.scene.control.TextArea;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 import java.util.function.Consumer;
 
@@ -21,8 +23,14 @@ public final class PreviewDialog {
     private PreviewDialog() {}
 
     public static void show(AppShell appShell, String title, String text) {
-        if (appShell != null && appShell.getModalOverlay() != null) {
-            ModalOverlay.show(appShell, new ModalOverlay.ModalCard<Void>() {
+        show(appShell != null ? appShell.getStage() : null,
+            appShell != null ? appShell.getModalOverlay() : null,
+            title, text);
+    }
+
+    public static void show(Stage stage, StackPane overlay, String title, String text) {
+        if (overlay != null) {
+            ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<Void>() {
                 private Consumer<Void> closeCallback;
 
                 @Override
@@ -85,8 +93,8 @@ public final class PreviewDialog {
         }
 
         Dialog<Void> dialog = new Dialog<>();
-        if (appShell != null && appShell.getStage() != null) {
-            dialog.initOwner(appShell.getStage());
+        if (stage != null) {
+            dialog.initOwner(stage);
         }
         dialog.setTitle(title);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
