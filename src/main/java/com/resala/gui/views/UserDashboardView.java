@@ -44,6 +44,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
@@ -51,7 +52,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
@@ -83,7 +83,10 @@ public class UserDashboardView {
         "M16 3.13a4 4 0 0 1 0 7.75"
     };
     private static final String[] ICON_DONATION = {
-        "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+        "M 11 14 h 2 a 2 2 0 1 0 0 -4 h -3 c -0.6 0 -1.1 0.2 -1.4 0.6 L 3 16",
+        "M 7 20 l 1.6 -1.4 c 0.3 -0.4 0.8 -0.6 1.4 -0.6 h 4 c 1.1 0 2.1 -0.4 2.8 -1.2 l 4.6 -4.4 a 2 2 0 0 0 -2.75 -2.91 l -4.2 3.9",
+        "M 2 15 L 8 21",
+        "M 19.5 8.5 c 0.7 -0.7 1.5 -1.6 1.5 -2.7 A 2.73 2.73 0 0 0 16 4 a 2.78 2.78 0 0 0 -5 1.8 c 0 1.2 0.8 2 1.5 2.8 L 16 12 Z"
     };
     private static final String[] ICON_PROFILE = {
         "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
@@ -101,6 +104,20 @@ public class UserDashboardView {
         "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4",
         "M16 17l5-5-5-5",
         "M21 12H9"
+    };
+    private static final String[] ICON_MOON = {
+        "M 12 3 a 6 6 0 0 0 9 9 9 9 0 1 1 -9 -9 Z"
+    };
+    private static final String[] ICON_SUN = {
+        "M 12 8 A 4 4 0 1 0 12 16 A 4 4 0 1 0 12 8 Z",
+        "M 12 2 v 2",
+        "M 12 20 v 2",
+        "M 4.93 4.93 l 1.41 1.41",
+        "M 17.66 17.66 l 1.41 1.41",
+        "M 2 12 h 2",
+        "M 20 12 h 2",
+        "M 6.34 17.66 l -1.41 1.41",
+        "M 19.07 4.93 l -1.41 1.41"
     };
 
     private final Stage stage;
@@ -239,19 +256,19 @@ public class UserDashboardView {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button themeBtn = new Button(darkTheme ? "Light Theme" : "Dark Theme");
-        themeBtn.getStyleClass().addAll("btn", "btn-ghost");
+        Button themeBtn = new Button();
+        themeBtn.getStyleClass().addAll("btn", "btn-ghost", "icon-btn");
+        updateThemeButton(themeBtn);
         themeBtn.setOnAction(e -> {
             darkTheme = !darkTheme;
             if (darkTheme) {
                 if (!rootPane.getStyleClass().contains("dark-theme")) {
                     rootPane.getStyleClass().add("dark-theme");
                 }
-                themeBtn.setText("Light Theme");
             } else {
                 rootPane.getStyleClass().remove("dark-theme");
-                themeBtn.setText("Dark Theme");
             }
+            updateThemeButton(themeBtn);
             if (onThemeChanged != null) {
                 onThemeChanged.accept(darkTheme);
             }
@@ -259,6 +276,11 @@ public class UserDashboardView {
 
         topBar.getChildren().addAll(backBtn, topBarTitle, spacer, themeBtn);
         return topBar;
+    }
+
+    private void updateThemeButton(Button themeBtn) {
+        themeBtn.setGraphic(vectorIcon(darkTheme ? ICON_SUN : ICON_MOON, 18, "inline-icon"));
+        themeBtn.setTooltip(new Tooltip(darkTheme ? "Switch to Light Theme" : "Switch to Dark Theme"));
     }
 
     private void navigateTo(Screen screen) {
@@ -295,8 +317,10 @@ public class UserDashboardView {
         GridPane grid = new GridPane();
         grid.setHgap(24);
         grid.setVgap(24);
-        grid.setPadding(new Insets(36, 44, 44, 44));
+        grid.setPadding(new Insets(32, 44, 48, 44));
         grid.setAlignment(Pos.CENTER);
+        grid.setMaxWidth(1060);
+        grid.setMaxHeight(Region.USE_PREF_SIZE);
 
         for (int i = 0; i < 3; i++) {
             ColumnConstraints col = new ColumnConstraints();
@@ -305,32 +329,21 @@ public class UserDashboardView {
             grid.getColumnConstraints().add(col);
         }
 
-        RowConstraints row = new RowConstraints();
-        row.setVgrow(Priority.ALWAYS);
-        row.setPercentHeight(100.0);
-        grid.getRowConstraints().add(row);
-
         VBox volunteeringPillar = buildPillarCard(
             ICON_VOLUNTEERING,
             "Volunteering",
-            "Offer your skills and apply to participate in upcoming Resala community activities.",
-            "Open Volunteering Form",
             () -> navigateTo(Screen.VOLUNTEERING)
         );
 
         VBox donationPillar = buildPillarCard(
             ICON_DONATION,
             "Donation",
-            "Support community programs with an online payment, check, or in-kind contribution.",
-            "Open Donation Form",
             () -> navigateTo(Screen.DONATION)
         );
 
         VBox profilePillar = buildPillarCard(
             ICON_PROFILE,
             "Account / Profile",
-            "Review your past donations, track your volunteering history, or log out.",
-            "Open Account",
             () -> navigateTo(Screen.PROFILE)
         );
 
@@ -338,45 +351,38 @@ public class UserDashboardView {
         grid.add(donationPillar, 1, 0);
         grid.add(profilePillar, 2, 0);
 
-        return grid;
+        StackPane container = new StackPane(grid);
+        container.setAlignment(Pos.CENTER);
+        return container;
     }
 
     private VBox buildPillarCard(String[] iconPaths,
-                                 String titleText,
-                                 String descText,
                                  String actionText,
                                  Runnable onSelect) {
         VBox card = new VBox(20);
         card.getStyleClass().add("pillar-card");
         card.setAlignment(Pos.CENTER);
-        card.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        card.setMinHeight(320);
+        card.setPrefHeight(360);
+        card.setMaxHeight(380);
+        card.setMaxWidth(Double.MAX_VALUE);
 
-        StackPane iconWrap = new StackPane(vectorIcon(iconPaths, 30, "pillar-icon"));
+        StackPane iconWrap = new StackPane(vectorIcon(iconPaths, 96, "pillar-icon"));
         iconWrap.getStyleClass().add("pillar-icon-wrap");
-
-        Label title = new Label(titleText);
-        title.getStyleClass().add("pillar-title");
-
-        Label desc = new Label(descText);
-        desc.getStyleClass().add("pillar-desc");
-        desc.setWrapText(true);
-        desc.setAlignment(Pos.CENTER);
-        desc.setStyle("-fx-text-alignment: center;");
-        desc.setMaxWidth(280);
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
         HBox actionRow = new HBox(8,
             new Label(actionText) {{ getStyleClass().add("pillar-action"); }},
-            vectorIcon(ICON_ARROW_RIGHT, 15, "inline-icon")
+            vectorIcon(ICON_ARROW_RIGHT, 16, "inline-icon")
         );
         actionRow.setAlignment(Pos.CENTER);
 
         Region topSpacer = new Region();
         VBox.setVgrow(topSpacer, Priority.ALWAYS);
 
-        card.getChildren().addAll(topSpacer, iconWrap, title, desc, spacer, actionRow);
+        card.getChildren().addAll(topSpacer, iconWrap, spacer, actionRow);
         card.setOnMouseClicked(e -> onSelect.run());
         return card;
     }
@@ -820,10 +826,8 @@ public class UserDashboardView {
         accountCard.getStyleClass().add("section-card");
         accountCard.setAlignment(Pos.CENTER_LEFT);
 
-        StackPane avatar = new StackPane(vectorIcon(ICON_PROFILE, 24, "pillar-icon"));
-        avatar.getStyleClass().add("pillar-icon-wrap");
-        avatar.setMinSize(50, 50);
-        avatar.setMaxSize(50, 50);
+        StackPane avatar = new StackPane(vectorIcon(ICON_PROFILE, 24, "inline-icon"));
+        avatar.getStyleClass().add("profile-avatar-wrap");
 
         VBox identityBox = new VBox(4);
         HBox nameRow = new HBox(8);
