@@ -151,6 +151,11 @@ public class BeneficiaryService {
         return List.of(new EqualPolicy(), new ByNeedPolicy(), new FifoPolicy());
     }
 
+    /** Read-only list of need types for forms (editing them is admin-only, through the proxy). */
+    public List<NeedType> listNeedTypes() {
+        return Db.list(conn, "SELECT id, name FROM need_types ORDER BY name", rs -> new NeedType(rs.getLong(1), rs.getString(2)));
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private static final String SELECT_BENEFICIARY = """

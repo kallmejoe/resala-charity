@@ -17,7 +17,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>23.0.2</javafx.version>
-        <mainClass>com.resala.GuiMain</mainClass>
+        <mainClass>com.resala.Main</mainClass>
     </properties>
 
     <dependencies>
@@ -72,7 +72,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.4</version>
                 <configuration>
-                    <mainClass>com.resala.Main</mainClass>
+                    <mainClass>com.resala.Launcher</mainClass>
                 </configuration>
             </plugin>
 

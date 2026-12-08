@@ -1,0 +1,113 @@
+package com.resala.gui;
+
+import com.resala.auth.User;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** The layout both portals share (helper, not a pattern): sidebar with navigation, header, scrolling content. */
+public class Shell {
+
+    private final BorderPane root = new BorderPane();
+    private final Label title = new Label();
+    private final Label subtitle = new Label();
+    private final VBox content = new VBox(16);
+    private final VBox nav = new VBox(2);
+    private final Map<String, Button> navButtons = new LinkedHashMap<>();
+    private final VBox footer = new VBox(6);
+
+    public Shell(User user, Runnable onLogout) {
+        root.getStyleClass().add("root");
+
+        Label logo = new Label("Resala");
+        logo.getStyleClass().add("logo");
+        nav.setPadding(new Insets(12, 8, 12, 8));
+        VBox.setVgrow(nav, Priority.ALWAYS);
+
+        VBox userBox = new VBox(3);
+        userBox.getStyleClass().add("sidebar-user-box");
+        Label name = new Label(user.getUsername());
+        name.getStyleClass().add("sidebar-user-name");
+        Label role = new Label(user.getRole().name());
+        role.getStyleClass().addAll("role-badge", user.getRole().name().equals("ADMIN") ? "role-badge-admin" : "role-badge-user");
+        HBox nameRow = new HBox(6, name, role);
+        nameRow.setAlignment(Pos.CENTER_LEFT);
+        Label email = new Label(user.getEmail());
+        email.getStyleClass().add("sidebar-user-meta");
+        userBox.getChildren().addAll(nameRow, email);
+
+        Button logout = new Button("Log out");
+        logout.getStyleClass().addAll("btn", "btn-ghost");
+        logout.setMaxWidth(Double.MAX_VALUE);
+        logout.setOnAction(e -> onLogout.run());
+        footer.setPadding(new Insets(8, 8, 12, 8));
+        footer.getChildren().addAll(userBox, logout);
+
+        VBox sidebar = new VBox(logo, nav, footer);
+        sidebar.getStyleClass().add("sidebar");
+        sidebar.setPrefWidth(220);
+        sidebar.setMinWidth(220);
+        root.setLeft(sidebar);
+
+        title.getStyleClass().add("header-title");
+        subtitle.getStyleClass().add("header-subtitle");
+        VBox header = new VBox(2, title, subtitle);
+        header.getStyleClass().add("header-bar");
+
+        content.getStyleClass().add("content-area");
+        content.setPadding(new Insets(20));
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("content-area");
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+
+        VBox main = new VBox(header, scroll);
+        main.getStyleClass().add("main-pane");
+        root.setCenter(main);
+    }
+
+    public void addNav(String label, Runnable action) {
+        Button b = new Button(label);
+        b.getStyleClass().add("nav-btn");
+        b.setMaxWidth(Double.MAX_VALUE);
+        b.setOnAction(e -> action.run());
+        navButtons.put(label, b);
+        nav.getChildren().add(b);
+    }
+
+    /** Extra button above the user box (e.g. Undo). */
+    public Button addFooterButton(String label, Runnable action) {
+        Button b = new Button(label);
+        b.getStyleClass().addAll("btn", "btn-primary");
+        b.setMaxWidth(Double.MAX_VALUE);
+        b.setOnAction(e -> action.run());
+        footer.getChildren().add(0, b);
+        return b;
+    }
+
+    public void show(String navLabel, String heading, String sub, Node... nodes) {
+        navButtons.forEach((k, b) -> b.getStyleClass().remove("active"));
+        Button active = navButtons.get(navLabel);
+        if (active != null) {
+            active.getStyleClass().add("active");
+        }
+        title.setText(heading);
+        subtitle.setText(sub);
+        content.getChildren().setAll(nodes);
+    }
+
+    public Region getRoot() {
+        return root;
+    }
+}

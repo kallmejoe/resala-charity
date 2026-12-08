@@ -150,6 +150,11 @@ public class EventService implements EventSubject {
             .orElseThrow(() -> new IllegalArgumentException("Registration #" + id + " not found."));
     }
 
+    /** Read-only list of event types for forms (editing them is admin-only, through the proxy). */
+    public List<EventType> listEventTypes() {
+        return Db.list(conn, "SELECT id, name FROM event_types ORDER BY name", rs -> new EventType(rs.getLong(1), rs.getString(2)));
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private interface Transition {

@@ -131,6 +131,11 @@ public class VolunteerService {
             .orElseThrow(() -> new IllegalArgumentException("Assignment #" + id + " not found."));
     }
 
+    /** Read-only list of skills for forms (editing them is admin-only, through the proxy). */
+    public List<Skill> listSkills() {
+        return Db.list(conn, "SELECT id, name FROM skills ORDER BY name", rs -> new Skill(rs.getLong(1), rs.getString(2)));
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private static final String SELECT_ASSIGNMENT = "SELECT id, volunteer_id, event_id, task, hours FROM volunteer_assignments";
