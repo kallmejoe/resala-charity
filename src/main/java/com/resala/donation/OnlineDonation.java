@@ -1,35 +1,24 @@
 package com.resala.donation;
 
-import com.resala.model.DonationType;
 import java.time.LocalDate;
 
-public final class OnlineDonation extends Donation {
+public class OnlineDonation extends Donation {
 
-  private final long amountMinor;
+    private String transactionRef;
 
-  public OnlineDonation(long donorId, long amountMinor, LocalDate date, String reference, String notes) {
-    this(donorId, amountMinor, date, reference, notes, DonationStatus.COMPLETED);
-  }
+    public OnlineDonation(long donorId, double amount, LocalDate date, long campaignEventId, String transactionRef) {
+        super(donorId, amount, date, campaignEventId);
+        this.transactionRef = transactionRef;
+    }
 
-  public OnlineDonation(long donorId, long amountMinor, LocalDate date, String reference, String notes,
-                        DonationStatus status) {
-    super(donorId, DonationType.ONLINE, date, reference, notes, status);
-    this.amountMinor = amountMinor;
-  }
+    @Override
+    public String describe() {
+        return String.format("Online donation of %.2f EGP", getAmount());
+    }
 
-  public long getAmountMinor() {
-    return amountMinor;
-  }
+    @Override
+    public String getType() { return "ONLINE"; }
 
-  public String getItemDescription() {
-    return null;
-  }
-
-  public Integer getQuantity() {
-    return null;
-  }
-
-  public Long getEstimatedValueMinor() {
-    return null;
-  }
+    public String getTransactionRef() { return transactionRef; }
+    public void setTransactionRef(String transactionRef) { this.transactionRef = transactionRef; }
 }

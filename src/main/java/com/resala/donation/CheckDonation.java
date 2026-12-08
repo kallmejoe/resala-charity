@@ -1,35 +1,27 @@
 package com.resala.donation;
 
-import com.resala.model.DonationType;
 import java.time.LocalDate;
 
-public final class CheckDonation extends Donation {
+public class CheckDonation extends Donation {
 
-  private final long amountMinor;
+    private String checkNumber;
+    private String bankName;
 
-  public CheckDonation(long donorId, long amountMinor, LocalDate date, String reference, String notes) {
-    this(donorId, amountMinor, date, reference, notes, DonationStatus.COMPLETED);
-  }
+    public CheckDonation(long donorId, double amount, LocalDate date, long campaignEventId,
+                         String checkNumber, String bankName) {
+        super(donorId, amount, date, campaignEventId);
+        this.checkNumber = checkNumber;
+        this.bankName = bankName;
+    }
 
-  public CheckDonation(long donorId, long amountMinor, LocalDate date, String reference, String notes,
-                       DonationStatus status) {
-    super(donorId, DonationType.CHECK, date, reference, notes, status);
-    this.amountMinor = amountMinor;
-  }
+    @Override
+    public String describe() {
+        return String.format("Check #%s from %s for %.2f EGP", checkNumber, bankName, getAmount());
+    }
 
-  public long getAmountMinor() {
-    return amountMinor;
-  }
+    @Override
+    public String getType() { return "CHECK"; }
 
-  public String getItemDescription() {
-    return null;
-  }
-
-  public Integer getQuantity() {
-    return null;
-  }
-
-  public Long getEstimatedValueMinor() {
-    return null;
-  }
+    public String getCheckNumber() { return checkNumber; }
+    public String getBankName() { return bankName; }
 }

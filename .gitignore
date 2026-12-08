@@ -42,3 +42,7 @@ plans/
 ### Agent instructions (local only) ###
 AGENTS.md
 
+
+### Local database and draw.io temp files ###
+data/
+*.dtmp
