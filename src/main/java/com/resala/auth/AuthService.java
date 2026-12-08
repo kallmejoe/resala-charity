@@ -13,20 +13,29 @@ public class AuthService {
 
     private final Connection conn;
     private final PasswordHasher hasher;
+    private final SessionManager session;
 
-    public AuthService(Connection conn) {
-        this(conn, new SimplePasswordHasher());
+    public AuthService(Connection conn, SessionManager session) {
+        this(conn, session, new SimplePasswordHasher());
     }
 
-    public AuthService(Connection conn, PasswordHasher hasher) {
+    public AuthService(Connection conn, SessionManager session, PasswordHasher hasher) {
         if (conn == null) {
             throw new IllegalArgumentException("Database connection is required");
+        }
+        if (session == null) {
+            throw new IllegalArgumentException("SessionManager is required");
         }
         if (hasher == null) {
             throw new IllegalArgumentException("PasswordHasher is required");
         }
         this.conn = conn;
+        this.session = session;
         this.hasher = hasher;
+    }
+
+    public SessionManager getSession() {
+        return session;
     }
 
     public User login(String username, String password) {
@@ -45,8 +54,14 @@ public class AuthService {
             throw new AuthException(AuthError.INVALID_CREDENTIALS, "Invalid username or password.");
         }
 
-        SecurityContext.getInstance().setCurrentUser(user);
+        session.start(user);
         return user;
+    }
+
+    /** Self-registration from the login screen: a normal USER account. */
+    public User register(String username, String password) {
+        String clean = requireNonBlank(username, "Username");
+        return register(clean, clean.toLowerCase() + "@resala.local", password, Role.USER);
     }
 
     public User register(String username, String email, String password, Role role) {
@@ -113,14 +128,14 @@ public class AuthService {
             throw new IllegalStateException("Failed to change password: " + e.getMessage(), e);
         }
 
-        User current = SecurityContext.getInstance().getCurrentUser();
+        User current = session.getCurrentUser();
         if (current != null && current.getId() == userId) {
             current.setPasswordHash(newHash);
         }
     }
 
     public void logout() {
-        SecurityContext.getInstance().clear();
+        session.end();
     }
 
     public Optional<User> findByUsername(String username) {
@@ -196,7 +211,7 @@ public class AuthService {
     }
 
     public boolean isAuthenticated() {
-        return SecurityContext.getInstance().isAuthenticated();
+        return session.isAuthenticated();
     }
 
     private boolean existsByUsername(String username) {

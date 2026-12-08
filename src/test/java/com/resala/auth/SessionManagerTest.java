@@ -6,17 +6,19 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class SecurityContextTest {
+class SessionManagerTest {
+
+    private SessionManager session = new SessionManager();
 
     @BeforeEach
     @AfterEach
     void resetContext() {
-        SecurityContext.getInstance().clear();
+        session = new SessionManager();
     }
 
     @Test
     void startsUnauthenticated() {
-        SecurityContext ctx = SecurityContext.getInstance();
+        SessionManager ctx = session;
         assertNull(ctx.getCurrentUser());
         assertFalse(ctx.isAuthenticated());
         assertFalse(ctx.isAdmin());
@@ -26,10 +28,10 @@ class SecurityContextTest {
 
     @Test
     void tracksAdminUserAndClearsOnLogout() {
-        SecurityContext ctx = SecurityContext.getInstance();
+        SessionManager ctx = session;
         User admin = new User(1L, "admin", "admin@resala.local", "admin", Role.ADMIN, true, "2026-01-01");
 
-        ctx.setCurrentUser(admin);
+        ctx.start(admin);
 
         assertSame(admin, ctx.getCurrentUser());
         assertTrue(ctx.isAuthenticated());
@@ -37,7 +39,7 @@ class SecurityContextTest {
         assertFalse(ctx.isUser());
         assertTrue(ctx.hasRole(Role.ADMIN));
 
-        ctx.clear();
+        ctx.end();
 
         assertNull(ctx.getCurrentUser());
         assertFalse(ctx.isAuthenticated());
@@ -46,10 +48,10 @@ class SecurityContextTest {
 
     @Test
     void tracksStandardUserRole() {
-        SecurityContext ctx = SecurityContext.getInstance();
+        SessionManager ctx = session;
         User user = new User(2L, "alice", "alice@resala.local", "pass", Role.USER, true, "2026-01-01");
 
-        ctx.setCurrentUser(user);
+        ctx.start(user);
 
         assertTrue(ctx.isAuthenticated());
         assertTrue(ctx.isUser());

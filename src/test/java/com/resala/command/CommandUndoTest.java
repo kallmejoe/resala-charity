@@ -1,0 +1,62 @@
+package com.resala.command;
+
+import com.resala.TestDb;
+import com.resala.admin.NeedType;
+import com.resala.admin.Skill;
+import com.resala.beneficiary.Beneficiary;
+import com.resala.beneficiary.BeneficiaryService;
+import com.resala.donation.DonationRequest;
+import com.resala.donation.DonationService;
+import com.resala.donation.Donor;
+import com.resala.event.Event;
+import com.resala.event.EventRequest;
+import com.resala.event.EventService;
+import com.resala.notification.EmailStrategy;
+import com.resala.notification.Notifier;
+import com.resala.volunteer.Volunteer;
+import com.resala.volunteer.VolunteerService;
+import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** COMMAND: each action is an object the CommandManager can undo, newest first. */
+class CommandUndoTest {
+
+    @Test
+    void undoesInReverseOrder() {
+        Connection conn = TestDb.fresh();
+        DonationService donations = new DonationService(conn, new Notifier(conn, new EmailStrategy()));
+        EventService events = new EventService(conn);
+        VolunteerService volunteers = new VolunteerService(conn, events);
+        BeneficiaryService beneficiaries = new BeneficiaryService(conn);
+        CommandManager commands = new CommandManager();
+
+        Donor donor = donations.addDonor(new Donor(0, 0, "Nour", null, null));
+        Event event = events.createEvent(new EventRequest("Workshop", LocalDate.now(), "Alex", 20, 0));
+        Volunteer v = new Volunteer(0, 0, "Ali", null, true);
+        v.setSkills(List.of(new Skill(TestDb.lookup(conn, "skills", "Teaching"), "Teaching")));
+        v = volunteers.addVolunteer(v);
+        Beneficiary b = beneficiaries.addBeneficiary(new Beneficiary(0, "Family A", 3,
+            new NeedType(TestDb.lookup(conn, "need_types", "Food"), "Food"), 3, LocalDate.now()));
+
+        commands.run(new RecordDonationCommand(donations, "CHECK", DonationRequest.check(donor.getId(), 100, "C1", "NBE")));
+        commands.run(new AssignVolunteerCommand(volunteers, v.getId(), event.getId(), "Teaching"));
+        commands.run(new RecordDistributionCommand(beneficiaries, b.getId(), null, "Food", 2));
+        assertEquals(1, donations.allDonations().size());
+        assertEquals(1, volunteers.assignmentsOf(v.getId()).size());
+        assertEquals(1, beneficiaries.history(b.getId()).size());
+
+        assertTrue(commands.undo().startsWith("give 2 Food"));
+        assertEquals(0, beneficiaries.history(b.getId()).size());
+        commands.undo();
+        assertEquals(0, volunteers.assignmentsOf(v.getId()).size());
+        commands.undo();
+        assertEquals(0, donations.allDonations().size());
+        assertFalse(commands.canUndo());
+        assertThrows(IllegalStateException.class, commands::undo);
+    }
+}

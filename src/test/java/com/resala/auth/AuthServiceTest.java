@@ -17,18 +17,19 @@ class AuthServiceTest {
 
     private Connection conn;
     private AuthService authService;
+    private SessionManager session;
 
     @BeforeEach
     void setUp() throws Exception {
-        SecurityContext.getInstance().clear();
+        session = new SessionManager();
         conn = DriverManager.getConnection("jdbc:sqlite::memory:");
         runSchema(conn);
-        authService = new AuthService(conn);
+        authService = new AuthService(conn, session);
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        SecurityContext.getInstance().clear();
+        session = new SessionManager();
         if (conn != null && !conn.isClosed()) {
             conn.close();
         }
@@ -42,12 +43,12 @@ class AuthServiceTest {
         assertEquals(Role.ADMIN, admin.getRole());
         assertTrue(admin.isActive());
         assertTrue(authService.isAuthenticated());
-        assertTrue(SecurityContext.getInstance().isAdmin());
+        assertTrue(session.isAdmin());
 
         authService.logout();
 
         assertFalse(authService.isAuthenticated());
-        assertNull(SecurityContext.getInstance().getCurrentUser());
+        assertNull(session.getCurrentUser());
     }
 
     @Test
