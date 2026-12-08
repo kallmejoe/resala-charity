@@ -90,8 +90,9 @@ def javap(root, fqcns, verbose=False):
         m = re.match(r"^(?:Classfile .*|Compiled from .*)$", line)
         if m:
             continue
-        hdr = re.match(r"^((?:public |protected |private |abstract |final |static )*)(class|interface|enum) ([\w.$]+)(.*)\{$", line.strip()) \
-            if not line.startswith(" ") else None
+        # javap prints the header as "... class a.b.C extends X implements Y {" (with -v the "{" comes later)
+        hdr = re.match(r"^((?:public |protected |private |abstract |final |static |sealed |non-sealed )*)(class|interface|enum) ([\w.$]+)(.*?)\s*\{?$",
+                       line.strip()) if line and not line[0].isspace() else None
         if hdr:
             current = hdr.group(3)
             out[current] = dict(header=line.strip(), members=[], text=[])
