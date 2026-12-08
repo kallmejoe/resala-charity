@@ -1,0 +1,811 @@
+@startuml IntegratedSystem
+title Integrated System — How the Classes Connect
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+package "JavaFX / Application" #EFF6FF {
+  class JavaFXView
+  class AppController
+  class NavigationController
+  class ResalaFacade
+}
+
+package "Authentication" #F5F3FF {
+  class AuthService
+  class SessionManager
+  class Session
+  class User
+  enum Role
+}
+
+package "Donations and Payments" #F0FDF4 {
+  class DonationService
+  interface DonationCreator
+  interface DonationCollection
+  interface DonationIterator
+  interface Receipt
+  class PaymentService
+  interface PaymentGateway
+  class FakeGatewayAdapter
+  class FakePaymentProvider
+  class TransactionManager
+}
+
+package "Events and Communication" #FDF2F8 {
+  class EventService
+  class Event
+  interface EventState
+  interface EventObserver
+  class AttendeeNotificationObserver
+  class Notifier
+  interface NotificationStrategy
+}
+
+package "Other Modules" #FFFBEB {
+  class VolunteerService
+  class BeneficiaryService
+}
+
+package "Administration" #F5F3FF {
+  interface AdminService
+  class AdminServiceProxy
+  class RealAdminService
+  class AccountService
+  class LookupService
+}
+
+package "Commands and Reports" #FFF7ED {
+  class CommandManager
+  interface Command
+  class RecordDonationCommand
+  abstract class ReportGenerator
+}
+
+package "Core" #F8FAFC {
+  class Main
+  class DatabaseManager
+}
+
+JavaFXView --> AppController : actions
+AppController --> ResalaFacade : calls
+AppController --> NavigationController : after login
+NavigationController --> Role : routes by
+
+ResalaFacade --> AuthService
+ResalaFacade --> DonationService
+ResalaFacade --> PaymentService
+ResalaFacade --> VolunteerService
+ResalaFacade --> EventService
+ResalaFacade --> BeneficiaryService
+ResalaFacade --> AdminService
+ResalaFacade --> CommandManager
+ResalaFacade ..> ReportGenerator : reports
+
+AuthService --> SessionManager : starts
+SessionManager ..> Session : holds
+Session --> User
+User --> Role
+
+DonationService --> DonationCreator : creates products
+DonationService --> DonationCollection : history
+DonationCollection ..> DonationIterator : creates
+DonationService ..> Receipt : builds receipt
+
+PaymentService --> PaymentGateway : charges
+PaymentGateway <|.. FakeGatewayAdapter
+FakeGatewayAdapter --> FakePaymentProvider : adapts
+PaymentService --> TransactionManager : settles
+PaymentService --> DonationService : confirms donation
+TransactionManager --> DatabaseManager : connection
+
+EventService --> Event : changes
+Event --> EventState : delegates
+EventService o-- EventObserver : notifies
+EventObserver <|.. AttendeeNotificationObserver
+AttendeeNotificationObserver --> Notifier
+Notifier --> NotificationStrategy : channel
+
+AdminService <|.. AdminServiceProxy
+AdminService <|.. RealAdminService
+AdminServiceProxy --> RealAdminService : delegates
+AdminServiceProxy --> SessionManager : checks ADMIN
+RealAdminService --> AccountService
+RealAdminService --> LookupService
+
+CommandManager --> Command : invokes
+Command <|.. RecordDonationCommand
+RecordDonationCommand --> DonationService : receiver
+
+Main --> ResalaFacade : wires
+Main --> DatabaseManager : initializes
+
+note bottom of ResalaFacade
+  This is the system wiring map.
+  The following diagrams show each pattern's
+  canonical participants and important methods.
+end note
+@enduml
+
+@startuml DomainModel
+title Domain Model
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class Donor {
+  - id: long
+  - name: String
+}
+class Donation {
+  - id: long
+  - amount: BigDecimal
+  - status: DonationStatus
+}
+class Payment {
+  - id: long
+  - amount: BigDecimal
+  - status: PaymentStatus
+}
+class Volunteer {
+  - id: long
+  - name: String
+  - available: boolean
+  - hours: int
+}
+class Skill {
+  - id: long
+  - name: String
+}
+class Event {
+  - id: long
+  - title: String
+  - capacity: int
+}
+class EventType {
+  - id: long
+  - name: String
+}
+class EventRegistration {
+  - id: long
+  - attended: boolean
+}
+class Beneficiary {
+  - id: long
+  - name: String
+}
+class NeedType {
+  - id: long
+  - name: String
+}
+class Distribution {
+  - id: long
+  - items: String
+  - date: LocalDate
+}
+
+Donor "1" -- "0..*" Donation : makes
+Donation "1" -- "0..1" Payment : settled by
+Volunteer "0..*" -- "0..*" Skill : has
+Volunteer "1" -- "0..*" EventRegistration
+Event "1" -- "0..*" EventRegistration
+Event "0..*" --> "1" EventType : has type
+Beneficiary "0..*" --> "1" NeedType : has need
+Beneficiary "1" -- "0..*" Distribution : receives
+Distribution "0..*" --> "0..1" Donation : funded by
+@enduml
+
+@startuml Authentication
+title Authentication, Accounts, and Role Routing
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class LoginView
+class LoginController
+class NavigationController {
+  + openHomeFor(role)
+}
+class AuthService {
+  + login(username, password): Session
+  + logout()
+}
+class AccountService {
+  + createAccount(data): User
+  + deactivateAccount(userId)
+}
+class SessionManager {
+  + currentUser(): User
+  + isAuthenticated(): boolean
+}
+class Session {
+  - user: User
+}
+class User {
+  - id: long
+  - username: String
+  - role: Role
+  - active: boolean
+}
+enum Role {
+  ADMIN
+  STAFF
+  DONOR
+  VOLUNTEER
+}
+class PasswordHasher {
+  + hash(password, salt): String
+  + verify(password, salt, hash): boolean
+}
+interface UserRepository {
+  + findByUsername(username)
+  + save(account): User
+}
+class Donor
+class Volunteer
+
+LoginView --> LoginController : credentials
+LoginController --> AuthService : login
+LoginController --> NavigationController : after login
+NavigationController --> Role : routes by
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+AuthService --> SessionManager : starts session
+AccountService --> UserRepository
+AccountService --> PasswordHasher
+SessionManager ..> Session : holds
+Session --> User
+User --> Role
+User "0..1" --> "0..1" Donor : donor profile
+User "0..1" --> "0..1" Volunteer : volunteer profile
+
+note bottom of AuthService
+  No role dropdown: role comes from the account.
+  Password hash and salt stay in persistence.
+  Public registration is for DONOR/VOLUNTEER only.
+end note
+@enduml
+
+@startuml CoreAndSingleton
+title Core Management + Singleton
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class Main
+class ConfigManager {
+  + get(key): String
+}
+class DatabaseManager {
+  - {static} instance: DatabaseManager
+  - DatabaseManager()
+  + {static} getInstance(): DatabaseManager
+  + getConnection(): Connection
+}
+class TransactionManager {
+  + begin()
+  + commit()
+  + rollback()
+}
+class AuditLogManager {
+  + log(action)
+}
+class PaymentService
+class ResalaFacade
+
+Main --> ConfigManager : loads
+Main --> DatabaseManager : initializes
+Main --> ResalaFacade : wires dependencies
+TransactionManager --> DatabaseManager : gets connection
+PaymentService --> TransactionManager : uses
+
+note bottom of DatabaseManager
+  One shared manager.
+  In a multi-user deployment it owns a
+  connection pool, not one shared JDBC connection.
+end note
+@enduml
+
+@startuml FactoryMethodPattern
+title Factory Method — Donation Creation
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class DonationService
+abstract class DonationCreator {
+  + createDonation(data): Donation
+  + createValidated(data): Donation
+}
+class OnlineDonationCreator
+class CheckDonationCreator
+class InKindDonationCreator
+abstract class Donation
+class OnlineDonation
+class CheckDonation
+class InKindDonation
+
+DonationService --> DonationCreator : uses
+DonationCreator <|-- OnlineDonationCreator
+DonationCreator <|-- CheckDonationCreator
+DonationCreator <|-- InKindDonationCreator
+Donation <|-- OnlineDonation
+Donation <|-- CheckDonation
+Donation <|-- InKindDonation
+OnlineDonationCreator ..> OnlineDonation : creates
+CheckDonationCreator ..> CheckDonation : creates
+InKindDonationCreator ..> InKindDonation : creates
+
+note bottom of DonationCreator
+  Concrete creators override createDonation().
+  The service depends on the creator abstraction.
+end note
+@enduml
+
+@startuml DecoratorPattern
+title Decorator — Donation Receipts
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+interface Receipt {
+  + render(): String
+}
+class BasicReceipt
+abstract class ReceiptDecorator {
+  # wrapped: Receipt
+  + render(): String
+}
+class TaxReceiptDecorator
+class ThankYouReceiptDecorator
+class DonationService {
+  + receipt(donationId): String
+}
+
+Receipt <|.. BasicReceipt
+Receipt <|.. ReceiptDecorator
+ReceiptDecorator <|-- TaxReceiptDecorator
+ReceiptDecorator <|-- ThankYouReceiptDecorator
+ReceiptDecorator o-- Receipt : wraps
+DonationService ..> Receipt : builds decorated receipt
+@enduml
+
+@startuml ObserverPattern
+title Observer — Event Notifications
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class EventService {
+  + subscribe(observer)
+  + unsubscribe(observer)
+  + updateEvent(event)
+}
+interface EventObserver {
+  + onEventChanged(event, message)
+}
+class AttendeeNotificationObserver
+class AuditObserver
+class Notifier {
+  + send(recipient, message)
+}
+class AuditLogManager {
+  + log(action)
+}
+
+EventService o-- EventObserver : notifies
+EventObserver <|.. AttendeeNotificationObserver
+EventObserver <|.. AuditObserver
+AttendeeNotificationObserver --> Notifier
+AuditObserver --> AuditLogManager
+@enduml
+
+@startuml StrategyPattern
+title Strategy — Communication Channels
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class Notifier {
+  - strategy: NotificationStrategy
+  + setStrategy(strategy)
+  + send(recipient, message)
+}
+interface NotificationStrategy {
+  + send(recipient, message)
+}
+class EmailStrategy
+class SmsStrategy
+class SocialStrategy
+
+Notifier --> NotificationStrategy : delegates
+NotificationStrategy <|.. EmailStrategy
+NotificationStrategy <|.. SmsStrategy
+NotificationStrategy <|.. SocialStrategy
+@enduml
+
+@startuml CommandPattern
+title Command — Undoable Staff Actions
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+interface Command {
+  + execute()
+  + undo()
+}
+class RecordDonationCommand {
+  - donation: Donation
+  - savedId: long
+  + execute()
+  + undo()
+}
+class CreateEventCommand {
+  + execute()
+  + undo()
+}
+class CommandManager {
+  - undoStack: Stack<Command>
+  - redoStack: Stack<Command>
+  + execute(command)
+  + undo()
+  + redo()
+}
+class DonationService
+class EventService
+class AuditLogManager
+
+Command <|.. RecordDonationCommand
+Command <|.. CreateEventCommand
+CommandManager --> Command : invokes
+RecordDonationCommand --> DonationService : receiver
+CreateEventCommand --> EventService : receiver
+CommandManager --> AuditLogManager : logs
+
+note bottom of CommandManager
+  Undo is allowed only when the action
+  can be reversed safely.
+end note
+@enduml
+
+@startuml AdapterPattern
+title Adapter — Payment Gateway
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class PaymentService {
+  - gateway: PaymentGateway
+  - transactions: TransactionManager
+  + process(payment)
+}
+interface PaymentGateway {
+  + charge(request): GatewayResult
+}
+class FakeGatewayAdapter {
+  - provider: FakePaymentProvider
+  + charge(request): GatewayResult
+}
+class FakePaymentProvider {
+  + makePayment(reference, amount): boolean
+}
+class TransactionManager
+
+PaymentService --> PaymentGateway : uses
+PaymentGateway <|.. FakeGatewayAdapter
+FakeGatewayAdapter --> FakePaymentProvider : adapts
+PaymentService --> TransactionManager : settles payment
+
+note bottom of FakeGatewayAdapter
+  Translates our request to the provider API
+  and its boolean response to GatewayResult.
+end note
+@enduml
+
+@startuml TemplateMethodPattern
+title Template Method — Reports
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+abstract class ReportGenerator {
+  + generate(): String
+  # header(): String
+  # body(): String
+  # footer(): String
+}
+class DonationReport {
+  # body(): String
+}
+class VolunteerReport {
+  # body(): String
+}
+
+ReportGenerator <|-- DonationReport
+ReportGenerator <|-- VolunteerReport
+
+note bottom of ReportGenerator
+  generate() is final and fixes the step order.
+  Subclasses implement the varying steps.
+end note
+@enduml
+
+@startuml IteratorPattern
+title Iterator — Donation History
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class DonationService {
+  + yearlyStatement(donorId, year)
+}
+interface DonationCollection {
+  + iterator(): DonationIterator
+  + byDonor(donorId): DonationIterator
+}
+class DonationHistory
+interface DonationIterator {
+  + hasNext(): boolean
+  + next(): Donation
+}
+class AllDonationsIterator {
+  - position: int
+}
+class DonorDonationIterator {
+  - position: int
+}
+class Donation
+
+DonationService --> DonationCollection : uses
+DonationCollection <|.. DonationHistory
+DonationHistory ..> AllDonationsIterator : creates
+DonationHistory ..> DonorDonationIterator : creates
+DonationIterator <|.. AllDonationsIterator
+DonationIterator <|.. DonorDonationIterator
+DonationIterator ..> Donation : returns
+
+note bottom of DonationHistory
+  Each iterator keeps its own position.
+  The internal donation storage stays hidden.
+end note
+@enduml
+
+@startuml StatePattern
+title State — Event Lifecycle
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class Event {
+  - state: EventState
+  + open()
+  + close()
+  + register(volunteer)
+}
+interface EventState {
+  + open(event)
+  + close(event)
+  + canRegister(): boolean
+}
+class DraftState
+class OpenState
+class ClosedState
+
+Event --> EventState : delegates
+EventState <|.. DraftState
+EventState <|.. OpenState
+EventState <|.. ClosedState
+DraftState ..> OpenState : open()
+OpenState ..> ClosedState : close()
+
+note bottom of Event
+  Only OpenState allows registration.
+  Event does not contain status if/switch logic.
+end note
+@enduml
+
+@startuml ProxyPattern
+title Proxy — Admin and Account Management
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class ResalaFacade
+interface AdminService {
+  + createAccount(data)
+  + manageLookups()
+  + viewAuditLog()
+}
+class RealAdminService
+class AdminServiceProxy {
+  - real: AdminService
+  - sessions: SessionManager
+  - checkAdmin()
+}
+class SessionManager
+class AccountService
+class LookupService
+interface LookupRepository
+interface AuditLogRepository
+
+ResalaFacade --> AdminService : uses
+AdminService <|.. RealAdminService
+AdminService <|.. AdminServiceProxy
+AdminServiceProxy --> RealAdminService : delegates
+AdminServiceProxy --> SessionManager : checks ADMIN
+RealAdminService --> AccountService
+RealAdminService --> LookupService
+RealAdminService --> AuditLogRepository
+LookupService --> LookupRepository
+
+note bottom of AdminServiceProxy
+  STAFF/DONOR/VOLUNTEER: reject.
+  ADMIN: delegate to the real service.
+end note
+@enduml
+
+@startuml OnlineDonationFlow
+title Connected Workflow — Online Donation and Receipt
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class RecordDonationCommand
+class DonationService
+class OnlineDonationCreator
+class OnlineDonation
+class PaymentService
+interface PaymentGateway
+class FakeGatewayAdapter
+class FakePaymentProvider
+class TransactionManager
+class DatabaseManager
+interface Receipt
+class TaxReceiptDecorator
+class ThankYouReceiptDecorator
+class BasicReceipt
+
+RecordDonationCommand --> DonationService : 1 execute
+DonationService --> OnlineDonationCreator : 2 create donation
+OnlineDonationCreator ..> OnlineDonation : 3 product
+DonationService --> PaymentService : 4 process payment
+PaymentService --> PaymentGateway : 5 charge
+PaymentGateway <|.. FakeGatewayAdapter
+FakeGatewayAdapter --> FakePaymentProvider : 6 translate call
+PaymentService --> TransactionManager : 7 settle
+TransactionManager --> DatabaseManager : 8 commit or rollback
+
+DonationService ..> TaxReceiptDecorator : 9 build receipt
+TaxReceiptDecorator --> ThankYouReceiptDecorator : wraps
+ThankYouReceiptDecorator --> BasicReceipt : wraps
+Receipt <|.. TaxReceiptDecorator
+Receipt <|.. ThankYouReceiptDecorator
+Receipt <|.. BasicReceipt
+@enduml
+
+@startuml EventNotificationFlow
+title Connected Workflow — Event Update and Notification
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class EventService
+class Event
+interface EventState
+class OpenState
+interface EventObserver
+class AttendeeNotificationObserver
+class AuditObserver
+class Notifier
+class EmailStrategy
+class AuditLogManager
+
+EventService --> Event : 1 update or open
+Event --> EventState : 2 delegate
+EventState <|.. OpenState
+EventService o-- EventObserver : 3 notify
+EventObserver <|.. AttendeeNotificationObserver
+EventObserver <|.. AuditObserver
+AttendeeNotificationObserver --> Notifier : 4 notify attendees
+Notifier --> EmailStrategy : 5 send through channel
+AuditObserver --> AuditLogManager : 6 write audit entry
+@enduml
+
+@startuml AdminOperationFlow
+title Connected Workflow — Login and Admin Account Creation
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam linetype ortho
+hide circle
+
+class LoginView
+class LoginController
+class AuthService
+class SessionManager
+class NavigationController
+class AdminHomeView
+class ResalaFacade
+class AdminServiceProxy
+class RealAdminService
+class AccountService
+interface UserRepository
+
+LoginView --> LoginController : 1 credentials
+LoginController --> AuthService : 2 login
+AuthService --> SessionManager : 3 create session
+LoginController --> NavigationController : 4 authenticated role
+NavigationController ..> AdminHomeView : 5 open ADMIN home
+AdminHomeView --> ResalaFacade : 6 create account
+ResalaFacade --> AdminServiceProxy : 7 admin operation
+AdminServiceProxy --> SessionManager : 8 check ADMIN
+AdminServiceProxy --> RealAdminService : 9 delegate
+RealAdminService --> AccountService : 10 create account
+AccountService --> UserRepository : 11 save
+@enduml
