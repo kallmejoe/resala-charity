@@ -66,5 +66,16 @@ Each pattern has the same five parts. **Problem** is the problem in Resala that 
 #### Admin pages
 #### Core module management
 
-## 4. Class list (Stage 3)
-_Per zone: class, key fields, key methods, relationships, and keep / fix / drop / add against the old diagram._
+## 4. Class diagram
+
+- Source: [`class-diagram-v2.drawio`](class-diagram-v2.drawio), with a rendered copy in [`class-diagram-v2.png`](class-diagram-v2.png). The old `Resala Charity - main.drawio` on Drive is left untouched.
+- **Layout:** MVC + Facade at the top. Below that, Command, Reports, Accounts and Admin. Then the modules: Payments, Donations, Communication, Events, Volunteers and Beneficiaries. The Singleton is at the bottom.
+- **Arrows:** the facade calls every service. Each service points only into its own zone. Only 4 arrows cross between zones: Payment→Donation, Donation→Notifier, Observer→Notifier, Assignment→Event.
+- **Simplifications on purpose:** enums and lookup tables are shown by attribute type only. The Command receivers and the Singleton users are fields, not lines.
+- **Payments was cut to 10 classes.** Dropped: `PaymentCommand`, `GatewayResult`, `PaymentOutcome`, `PaymentError`, `PaymentSettlement`, `DonationPaymentSettlement`.
+- **Fixed from the old diagram:**
+  - Factory Method was mislabelled "Abstract Factory".
+  - The Command arrows now go command → receiver.
+  - The Skill/Volunteer diamond was on the wrong side.
+  - Added the missing `Donor`, `EventRegistration` and Event fields.
+  - Removed the junk boxes and dangling arrows.
