@@ -121,7 +121,7 @@ Check: every name in backticks below exists in `class-diagram-v2.drawio`.
 | Decorator | `Receipt`, `ReceiptDecorator`, `TaxReceiptDecorator`, `ThankYouReceiptDecorator` |
 | Factory | `DonationCreator` |
 | Singleton | `DatabaseManager` |
-| MVC | `MainWindow`, `ClientPortalView`, `AdminView`, `AppController`, entity classes as the model |
+| MVC | `MainWindow`, `ClientPortalView`, `AdminView`, `AppController`, `Controller` (Strategy), `ModelObserver` (Observer), `ResalaFacade` + entities as the model |
 | User control panel | `ClientPortalView`, `ResalaFacade.myDonations`, `ResalaFacade.myRegistrations`, `ResalaFacade.myHours`, `ResalaFacade.getInbox` |
 | Client requirements | §1, CR1–CR7 |
 | CRUD lookup tables | `AdminService.listLookups`, `AdminService.addLookup`, `AdminService.updateLookup`, `AdminService.deleteLookup`, `EventType`, `Skill`, `NeedType` |
@@ -141,3 +141,23 @@ Check: every name in backticks below exists in `class-diagram-v2.drawio`.
 | Payment module | `PaymentService.pay`, `PaymentService.history`, `Payment`, `PaymentMethod`, `CashPaymentMethod`, `CardPaymentMethod`, `WalletPaymentMethod`, `DonationService.markPaid` |
 | Core module management | Full CRUD on every core module: `DonationService.updateDonor`, `VolunteerService.updateVolunteer`, `EventService.updateEvent`, `BeneficiaryService.updateBeneficiary`; shared core: `DatabaseManager`, `AuthService`, `SessionManager` |
 | All system working | Code, not a diagram item |
+
+## 6. Head First mapping
+
+The grader follows *Head First Design Patterns*, so every pattern uses the same structure as the book's example.
+
+| Pattern | In Resala | Head First example (chapter) | Same structure |
+|---|---|---|---|
+| Strategy | `Notifier` + `NotificationStrategy` (also `PaymentMethod`, `DistributionPolicy`) | Duck + FlyBehavior (ch.1) | context holds the strategy, `setStrategy()` swaps it at runtime |
+| Observer | `EventSubject` / `EventService` + `EventObserver` | WeatherData + displays (ch.2) | `registerObserver` / `removeObserver` / `notifyObservers`; each observer keeps its subject |
+| Decorator | `Receipt`, `BasicReceipt`, `ReceiptDecorator`, `TaxReceiptDecorator` | Beverage + CondimentDecorator (ch.3) | abstract component; decorator is-a and has-a component |
+| Factory Method | `DonationCreator.record()` calls `createDonation()` | PizzaStore.orderPizza() calls createPizza() (ch.4) | each concrete creator creates its concrete product |
+| Singleton | `DatabaseManager` | ChocolateBoiler (ch.5) | private constructor, static `uniqueInstance`, static `getInstance()` |
+| Command | `CommandManager`, `Command`, `RecordDonationCommand` → `DonationService` | RemoteControl, LightOnCommand → Light (ch.6) | invoker, command with `execute()`/`undo()`, receiver |
+| Adapter | `FakePaymentGatewayAdapter` | TurkeyAdapter (ch.7) | adapter implements the target and wraps the adaptee |
+| Facade | `ResalaFacade` | HomeTheaterFacade (ch.7) | one simple class in front of many subsystem classes |
+| Template Method | `ReportGenerator.generate()` | CaffeineBeverage.prepareRecipe() (ch.8) | final template method, abstract steps, a hook (`includeTotals()`) |
+| Iterator | `DonationHistory`, `DonationIterator`, client `DonationService` | DinerMenu, DinerMenuIterator, Waitress (ch.9) | aggregate creates its iterator; iterator has `position` |
+| State | `Event` + `EventState` + 4 states | GumballMachine (ch.10) | context holds one object per state + current state; states keep the context |
+| Proxy | `AdminServiceProxy` | protection proxy (ch.11) | proxy and real subject implement the same interface |
+| MVC | `MainWindow`, `AppController`, `ResalaFacade` | DJ View (ch.12) | view ↔ controller via an interface (Strategy); model notifies view (Observer) |
