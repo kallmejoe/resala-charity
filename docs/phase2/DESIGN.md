@@ -161,3 +161,20 @@ The grader follows *Head First Design Patterns*, so every pattern uses the same 
 | State | `Event` + `EventState` + 4 states | GumballMachine (ch.10) | context holds one object per state + current state; states keep the context |
 | Proxy | `AdminServiceProxy` | protection proxy (ch.11) | proxy and real subject implement the same interface |
 | MVC | `MainWindow`, `AppController`, `ResalaFacade` | DJ View (ch.12) | view ↔ controller via an interface (Strategy); model notifies view (Observer) |
+
+## 7. Code ↔ diagram
+
+The Phase 2 code (branch `feature/phase2-code`, built on `new_gui`) was written **from** the class diagram,
+and the diagram was not changed to fit the code.
+
+- `docs/phase2/check_diagram.py` checks every diagram class against the compiled code. It reports any missing
+  class, wrong kind, missing field or method, wrong visibility or static/abstract/final, wrong parameter count,
+  missing extends/implements, or a missing arrow. Result: **89/89 classes and 104/104 relationships match**.
+- Extra code the diagram does not draw (allowed by the legend): helper DTOs (`DonationRequest`, `EventRequest`),
+  exceptions, the `Db`/`Money` helpers, GUI widgets (`gui/components`, `Ui`, `Shell`), the `Main`/`Launcher`
+  entry points, and extra read-only service methods that the screens use.
+- `MainWindow` is the view, `AppController` the controller, and `ResalaFacade` the model's front door.
+  The facade calls `notifyObservers()` after every change, so the window refreshes, as in Head First's DJ View.
+- Undoable actions (Command): record a donation (while it is unpaid), assign a volunteer, and give aid to a
+  beneficiary. Payments and messages that were already sent are not undoable.
+- Tests: one test per pattern, plus three end-to-end stories (`StoryTest`) that follow the reading guide.
