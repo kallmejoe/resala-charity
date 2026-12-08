@@ -138,6 +138,6 @@ Check: every name in backticks below exists in `class-diagram-v2.drawio`.
 | State | `EventState`, `PlannedState`, `OpenState`, `OngoingState`, `CompletedState` |
 | Proxy | `AdminService`, `AdminServiceProxy`, `RealAdminService` |
 | Admin pages | `AdminView`, `AdminService.manageUser`, `AdminService.viewAuditLog`, `AuditLog` |
-| Payment module | `PaymentService.pay`, `PaymentService.history`, `Payment`, `PaymentMethod`, `CashPayment`, `CardPayment`, `WalletPayment`, `DonationService.markPaid` |
+| Payment module | `PaymentService.pay`, `PaymentService.history`, `Payment`, `PaymentMethod`, `CashPaymentMethod`, `CardPaymentMethod`, `WalletPaymentMethod`, `DonationService.markPaid` |
 | Core module management | Full CRUD on every core module: `DonationService.updateDonor`, `VolunteerService.updateVolunteer`, `EventService.updateEvent`, `BeneficiaryService.updateBeneficiary`; shared core: `DatabaseManager`, `AuthService`, `SessionManager` |
 | All system working | Code, not a diagram item |
