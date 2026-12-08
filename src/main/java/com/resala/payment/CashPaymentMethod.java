@@ -1,20 +1,13 @@
 package com.resala.payment;
 
-public final class CashPaymentMethod implements PaymentMethod {
-  public String code() { return "CASH"; }
-  public String displayName() { return "Cash"; }
-  public double feeRate() { return 0.0; }
+public class CashPaymentMethod implements PaymentMethod {
 
-  @Override
-  public void validate(PaymentCommand cmd) {
-    // Cash payments do not need a token.
-  }
+    @Override
+    public String getName() { return "CASH"; }
 
-  @Override
-  public String tokenize(PaymentInstrument instrument) {
-    if (instrument != null) {
-      throw new IllegalArgumentException("Cash payments do not need payment details.");
-    }
-    return null;
-  }
+    @Override
+    public double fee(double amount) { return 0; }
+
+    @Override
+    public boolean validate(String details) { return true; }
 }

@@ -1,10 +1,19 @@
 package com.resala.donation;
 
-public abstract class ReceiptDecorator implements Receipt {
+/**
+ * DECORATOR (like Head First's CondimentDecorator): is-a Receipt and has-a Receipt.
+ * By default it just passes the wrapped text through; subclasses add their part.
+ */
+public abstract class ReceiptDecorator extends Receipt {
 
-  protected final Receipt receipt;
+    protected Receipt wrapped;
 
-  protected ReceiptDecorator(Receipt receipt) {
-    this.receipt = receipt;
-  }
+    protected ReceiptDecorator(Receipt wrapped) {
+        this.wrapped = wrapped;
+    }
+
+    @Override
+    public String getText() {
+        return wrapped.getText();
+    }
 }

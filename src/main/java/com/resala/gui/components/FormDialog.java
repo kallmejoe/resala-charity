@@ -1,6 +1,5 @@
 package com.resala.gui.components;
 
-import com.resala.gui.AppShell;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -8,7 +7,9 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.time.LocalDate;
@@ -23,26 +24,20 @@ public final class FormDialog {
     public record Field(String key, String label, Type type, boolean required, Object... options) {}
 
     public enum Type {
-        TEXT, NUMBER, COMBO, DATE, TEXTAREA, CHECKBOX
+        TEXT, PASSWORD, NUMBER, COMBO, DATE, TEXTAREA, CHECKBOX
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
-        AppShell appShell = null;
-        if (owner != null && owner.getScene() != null && owner.getScene().getUserData() instanceof AppShell shell) {
-            appShell = shell;
-        } else {
-            appShell = AppShell.getInstance();
-        }
-
-        if (appShell != null && appShell.getModalOverlay() != null) {
-            return showInAppModal(appShell, title, fields);
+        if (owner instanceof Stage stage && stage.getScene() != null
+                && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
+            return showInAppModal(stage, overlay, title, fields);
         }
 
         return showFallbackDialog(owner, title, fields);
     }
 
-    private static Optional<Map<String, Object>> showInAppModal(AppShell appShell, String title, List<Field> fields) {
-        return ModalOverlay.show(appShell, new ModalOverlay.ModalCard<>() {
+    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields) {
+        return ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Optional<Map<String, Object>>> closeCallback;
             private Node firstControl;
             private final Map<String, Node> controls = new LinkedHashMap<>();
@@ -55,8 +50,8 @@ public final class FormDialog {
                 card.setMinWidth(420);
 
                 double maxH = 580;
-                if (appShell.getStage() != null && appShell.getStage().getHeight() > 200) {
-                    maxH = Math.min(620, appShell.getStage().getHeight() * 0.85);
+                if (stage != null && stage.getHeight() > 200) {
+                    maxH = Math.min(620, stage.getHeight() * 0.85);
                 }
                 card.setMaxHeight(maxH);
 
@@ -223,6 +218,13 @@ public final class FormDialog {
                 }
                 yield tf;
             }
+            case PASSWORD -> {
+                PasswordField pf = new PasswordField();
+                if (field.options().length > 0 && field.options()[0] instanceof String prompt) {
+                    pf.setPromptText(prompt);
+                }
+                yield pf;
+            }
             case NUMBER -> {
                 TextField tf = new TextField();
                 tf.setPromptText("0");
@@ -326,7 +328,7 @@ public final class FormDialog {
     private static Object extractValue(Field field, Node control) {
         if (control == null) return null;
         return switch (field.type()) {
-            case TEXT, NUMBER -> ((TextField) control).getText().trim();
+            case TEXT, PASSWORD, NUMBER -> ((TextField) control).getText().trim();
             case COMBO -> {
                 @SuppressWarnings("unchecked")
                 ComboBox<String> cb = (ComboBox<String>) control;

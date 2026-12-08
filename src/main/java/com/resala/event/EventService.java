@@ -1,11 +1,9 @@
 package com.resala.event;
 
-import com.resala.model.Event;
-import com.resala.notification.EventObserver;
-import com.resala.notification.EventSubject;
+import com.resala.admin.EventType;
+import com.resala.core.Db;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -13,427 +11,188 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Events module. OBSERVER concrete subject (like Head First's WeatherData): every change is pushed to the
+ * registered observers. The open / start / complete rules live in the Event's STATE objects.
+ */
 public class EventService implements EventSubject {
 
-  private final Connection conn;
-  private final List<EventObserver> observers = new ArrayList<>();
+    private final Connection conn;
+    private final List<EventObserver> observers = new ArrayList<>();
 
-  public EventService(Connection c1, Connection c2) {
-    this.conn = c1;
-  }
-
-  @Override
-  public void addObserver(EventObserver observer) {
-    observers.add(observer);
-  }
-
-  @Override
-  public void removeObserver(EventObserver observer) {
-    observers.remove(observer);
-  }
-
-  private void notifyObservers(Event event, String message) {
-    for (EventObserver observer : observers) {
-      observer.onEventUpdated(event, message);
-    }
-  }
-
-  public Event create(EventRequest request) {
-    validate(request);
-    PreparedStatement ps = null;
-    ResultSet keys = null;
-    try {
-      ps = conn.prepareStatement(
-              "INSERT INTO events (title, event_type_id, date, capacity, hours, status, description) VALUES (?, ?, ?, ?, ?, ?, ?)",
-              new String[]{"id"});
-      ps.setString(1, request.title().trim());
-      ps.setInt(2, request.eventTypeId());
-      ps.setString(3, request.date().toString());
-      ps.setInt(4, request.capacity());
-      ps.setInt(5, request.hours());
-      ps.setString(6, Event.Status.DRAFT.name());
-      ps.setString(7, request.description());
-      ps.executeUpdate();
-      keys = ps.getGeneratedKeys();
-      if (keys.next()) {
-        long id = keys.getLong(1);
-        return new Event(
-                id,
-                request.title().trim(),
-                request.eventTypeId(),
-                request.date(),
-                request.capacity(),
-                request.hours(),
-                Event.Status.DRAFT,
-                request.description()
-        );
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (keys != null) keys.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    throw new RuntimeException("No generated keys returned");
-  }
-
-  public Event update(long id, EventRequest request) {
-    Event event = getEvent(id);
-    validate(request);
-
-    int registered = countRegistered(id);
-    if (request.capacity() < registered) {
-      throw new EventException(
-              EventError.CAPACITY_BELOW_REGISTERED,
-              "(requested: " + request.capacity() + ", registered: " + registered + ")"
-      );
+    public EventService(Connection conn) {
+        this.conn = conn;
     }
 
-    boolean dateChanged = !event.getDate().equals(request.date());
-    event.setTitle(request.title().trim());
-    event.setEventTypeId(request.eventTypeId());
-    event.setDate(request.date());
-    event.setCapacity(request.capacity());
-    event.setHours(request.hours());
-    event.setDescription(request.description());
+    // ---------------------------------------------------------------- observer
 
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement(
-              "UPDATE events SET title=?, event_type_id=?, date=?, capacity=?, hours=?, status=?, description=? WHERE id=?");
-      ps.setString(1, event.getTitle());
-      ps.setInt(2, event.getEventTypeId());
-      ps.setString(3, event.getDate().toString());
-      ps.setInt(4, event.getCapacity());
-      ps.setInt(5, event.getHours());
-      ps.setString(6, event.getStatus().name());
-      ps.setString(7, event.getDescription());
-      ps.setLong(8, id);
-      int updated = ps.executeUpdate();
-      if (updated == 0) {
-        throw new EventException(EventError.PERSISTENCE_FAILURE, null);
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    @Override
+    public void registerObserver(EventObserver o) {
+        if (!observers.contains(o)) {
+            observers.add(o);
+        }
     }
 
-    String message = dateChanged
-            ? "Event has been rescheduled. New date: " + event.getDate()
-            : "Event details have been updated.";
-    notifyObservers(event, message);
+    @Override
+    public void removeObserver(EventObserver o) {
+        observers.remove(o);
+    }
 
-    return event;
-  }
+    @Override
+    public void notifyObservers(Event event, String msg) {
+        for (EventObserver o : List.copyOf(observers)) {
+            o.update(event, msg);
+        }
+    }
 
-  private int countRegistered(long eventId) {
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT COUNT(*) FROM event_registrations WHERE event_id=?");
-      ps.setLong(1, eventId);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        return rs.getInt(1);
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    return 0;
-  }
+    // ---------------------------------------------------------------- events
 
-  public void delete(long id) {
-    Event event = getEvent(id);
-    if (event.getStatus() != Event.Status.DRAFT) {
-      throw new EventException(EventError.DELETE_NON_DRAFT, null);
+    public Event createEvent(EventRequest data) {
+        validate(data);
+        long id = Db.insert(conn,
+            "INSERT INTO events (title, event_type_id, date, location, capacity, status) VALUES (?, ?, ?, ?, ?, 'PLANNED')",
+            data.title().trim(), data.typeId() > 0 ? data.typeId() : null, data.date(), data.location(), data.capacity());
+        Event event = getEvent(id);
+        notifyObservers(event, "Event created for " + event.getDate() + ".");
+        return event;
     }
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement("DELETE FROM events WHERE id=?");
-      ps.setLong(1, id);
-      int deleted = ps.executeUpdate();
-      if (deleted == 0) {
-        throw new EventException(EventError.PERSISTENCE_FAILURE, null);
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-  }
 
-  public Event open(long id) {
-    Event event = getEvent(id);
-    if (event.getStatus() == Event.Status.OPEN) {
-      throw new EventException(EventError.EVENT_ALREADY_OPEN, null);
+    /** CR4: if anything changes, every registered attendee is told automatically. */
+    public void updateEvent(long id, EventRequest data) {
+        validate(data);
+        Event before = getEvent(id);
+        if (before.getStatus().equals("COMPLETED")) {
+            throw new EventException("A completed event cannot be edited.");
+        }
+        Db.update(conn, "UPDATE events SET title = ?, event_type_id = ?, date = ?, location = ?, capacity = ? WHERE id = ?",
+            data.title().trim(), data.typeId() > 0 ? data.typeId() : null, data.date(), data.location(), data.capacity(), id);
+        Event after = getEvent(id);
+        String change = before.getDate().equals(after.getDate())
+            ? "Event details were updated."
+            : "The date changed from " + before.getDate() + " to " + after.getDate() + ".";
+        notifyObservers(after, change);
     }
-    if (event.getStatus() == Event.Status.CLOSED) {
-      throw new EventException(EventError.EVENT_CLOSED_FINAL, null);
-    }
-    event.setStatus(Event.Status.OPEN);
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement("UPDATE events SET status=? WHERE id=?");
-      ps.setString(1, event.getStatus().name());
-      ps.setLong(2, id);
-      int updated = ps.executeUpdate();
-      if (updated == 0) {
-        throw new EventException(EventError.PERSISTENCE_FAILURE, null);
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    notifyObservers(event, "Event registration is now OPEN.");
-    return event;
-  }
 
-  public Event close(long id) {
-    Event event = getEvent(id);
-    if (event.getStatus() != Event.Status.OPEN) {
-      throw new EventException(EventError.EVENT_NOT_OPEN, null);
+    public void deleteEvent(long id) {
+        Event event = getEvent(id);
+        notifyObservers(event, "The event was cancelled.");
+        Db.update(conn, "DELETE FROM events WHERE id = ?", id);
     }
-    event.setStatus(Event.Status.CLOSED);
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement("UPDATE events SET status=? WHERE id=?");
-      ps.setString(1, event.getStatus().name());
-      ps.setLong(2, id);
-      int updated = ps.executeUpdate();
-      if (updated == 0) {
-        throw new EventException(EventError.PERSISTENCE_FAILURE, null);
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    notifyObservers(event, "The event has now been closed for registrations.");
-    return event;
-  }
 
-  public EventRegistration register(long eventId, String attendeeName, String attendeeEmail) {
-    Event event = getEvent(eventId);
-    if (event.getStatus() != Event.Status.OPEN) {
-      throw new EventException(EventError.REGISTRATION_CLOSED, null);
+    public void openEvent(long id) {
+        changeState(id, Event::open, "Registration is now open.");
     }
-    if (attendeeName == null || attendeeName.isBlank()) {
-      throw new EventException(EventError.ATTENDEE_NAME_REQUIRED, null);
-    }
-    int registered = countRegistered(eventId);
-    if (registered >= event.getCapacity()) {
-      throw new EventException(
-              EventError.EVENT_FULL,
-              "(" + event.getCapacity() + " spots)"
-      );
-    }
-    String ticketRef = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
-    PreparedStatement ps = null;
-    ResultSet keys = null;
-    try {
-      ps = conn.prepareStatement(
-              "INSERT INTO event_registrations (event_id, attendee_name, attendee_email, ticket_ref, checked_in, volunteer_id, skill_id) VALUES (?, ?, ?, ?, 0, NULL, NULL)",
-              new String[]{"id"});
-      ps.setLong(1, eventId);
-      ps.setString(2, attendeeName.trim());
-      if (attendeeEmail == null || attendeeEmail.isBlank()) {
-        ps.setNull(3, java.sql.Types.VARCHAR);
-      } else {
-        ps.setString(3, attendeeEmail.trim());
-      }
-      ps.setString(4, ticketRef);
-      ps.executeUpdate();
-      keys = ps.getGeneratedKeys();
-      if (keys.next()) {
-        long id = keys.getLong(1);
-        return new EventRegistration(
-                id,
-                eventId,
-                attendeeName.trim(),
-                attendeeEmail == null || attendeeEmail.isBlank() ? null : attendeeEmail.trim(),
-                ticketRef,
-                false
-        );
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (keys != null) keys.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    throw new RuntimeException("No generated keys returned");
-  }
-  public void sendReminder(long id) {
-    Event event = getEvent(id);
-    notifyObservers(event, "Reminder: " + event.getTitle() + " is on " + event.getDate() + ".");
-  }
 
-  public void checkIn(long registrationId) {
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement("UPDATE event_registrations SET checked_in=1 WHERE id=?");
-      ps.setLong(1, registrationId);
-      int updated = ps.executeUpdate();
-      if (updated == 0) {
-        throw new EventException(EventError.REGISTRATION_NOT_FOUND, "#" + registrationId);
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    public void startEvent(long id) {
+        changeState(id, Event::start, "The event has started.");
     }
-  }
 
-  public EventRegistration getRegistration(long id) {
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM event_registrations WHERE id=?");
-      ps.setLong(1, id);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        int volunteerIdVal = rs.getInt("volunteer_id");
-        Integer volunteerId = rs.wasNull() ? null : volunteerIdVal;
-        int skillIdVal = rs.getInt("skill_id");
-        Integer skillId = rs.wasNull() ? null : skillIdVal;
-        return new EventRegistration(
-                rs.getLong("id"),
-                rs.getLong("event_id"),
-                rs.getString("attendee_name"),
-                rs.getString("attendee_email"),
-                rs.getString("ticket_ref"),
-                rs.getInt("checked_in") == 1,
-                volunteerId,
-                skillId
-        );
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    public void completeEvent(long id) {
+        changeState(id, Event::complete, "The event is completed. Thank you for joining!");
     }
-    throw new EventException(EventError.REGISTRATION_NOT_FOUND, "#" + id);
-  }
 
-
-  public List<Event> findAll() {
-    List<Event> list = new ArrayList<>();
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM events ORDER BY date DESC, id DESC");
-      rs = ps.executeQuery();
-      while (rs.next()) {
-        list.add(mapEvent(rs));
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    /** Free registration with a ticket code. The event's state decides if registering is allowed. */
+    public EventRegistration register(long eventId, long userId) {
+        Event event = getEvent(eventId);
+        event.register(userId);
+        if (Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ? AND user_id = ?", eventId, userId) > 0) {
+            throw new EventException("You are already registered for this event.");
+        }
+        if (Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ?", eventId) >= event.getCapacity()) {
+            throw new EventException("The event is full.");
+        }
+        String ticket = "EVT" + eventId + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        long id = Db.insert(conn, "INSERT INTO event_registrations (event_id, user_id, ticket_code) VALUES (?, ?, ?)",
+            eventId, userId, ticket);
+        return new EventRegistration(id, eventId, userId, ticket, false);
     }
-    return list;
-  }
 
-  private Event mapEvent(ResultSet rs) throws SQLException {
-    return new Event(
-            rs.getLong("id"),
-            rs.getString("title"),
-            rs.getInt("event_type_id"),
-            LocalDate.parse(rs.getString("date")),
-            rs.getInt("capacity"),
-            rs.getInt("hours"),
-            Event.Status.valueOf(rs.getString("status")),
-            rs.getString("description")
-    );
-  }
-
-  public Event getEvent(long id) {
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM events WHERE id=?");
-      ps.setLong(1, id);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        return mapEvent(rs);
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    public void markAttended(long registrationId) {
+        EventRegistration reg = getRegistration(registrationId);
+        String status = getEvent(reg.eventId()).getStatus();
+        if (!status.equals("ONGOING") && !status.equals("COMPLETED")) {
+            throw new EventException("Attendance is taken once the event has started.");
+        }
+        Db.update(conn, "UPDATE event_registrations SET attended = 1 WHERE id = ?", registrationId);
     }
-    throw new EventException(EventError.EVENT_NOT_FOUND, "#" + id);
-  }
 
-  public List<EventRegistration> getRegistrations(long eventId) {
-    List<EventRegistration> list = new ArrayList<>();
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM event_registrations WHERE event_id=? ORDER BY id");
-      ps.setLong(1, eventId);
-      rs = ps.executeQuery();
-      while (rs.next()) {
-        list.add(new EventRegistration(
-                rs.getLong("id"),
-                rs.getLong("event_id"),
-                rs.getString("attendee_name"),
-                rs.getString("attendee_email"),
-                rs.getString("ticket_ref"),
-                rs.getInt("checked_in") == 1
-        ));
-      }
-    } catch (SQLException e) {
-      throw new EventException(EventError.PERSISTENCE_FAILURE, null, e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    public void sendReminder(long eventId) {
+        Event event = getEvent(eventId);
+        notifyObservers(event, "Reminder: see you on " + event.getDate()
+            + (event.getLocation() == null ? "" : " at " + event.getLocation()) + ".");
     }
-    return list;
-  }
 
-  public String attendanceReport(long eventId) {
-    Event event = getEvent(eventId);
-    List<EventRegistration> regs = getRegistrations(eventId);
-    long attended = 0;
-    for (EventRegistration reg : regs) {
-      if (reg.isCheckedIn()) {
-        attended++;
-      }
+    // ---------------------------------------------------------------- queries
+
+    public Event getEvent(long id) {
+        return Db.one(conn, SELECT_EVENT + " WHERE e.id = ?", this::event, id)
+            .orElseThrow(() -> new IllegalArgumentException("Event #" + id + " not found."));
     }
-    long noShow = regs.size() - attended;
-    return String.join("\n",
-            "RESALA CHARITY — Attendance Report",
-            "----------------------------------------",
-            "Event    : " + event.getTitle(),
-            "Date     : " + event.getDate(),
-            "Status   : " + event.getStatus(),
-            "----------------------------------------",
-            "Registered : " + regs.size() + " / " + event.getCapacity(),
-            "Attended   : " + attended,
-            "No-show    : " + noShow
-    );
-  }
-  private static final String LINE = "----------------------------------------";
 
-  private void validate(EventRequest req) {
-    if (req.title() == null || req.title().isBlank())
-      throw new EventException(EventError.TITLE_REQUIRED, null);
-    if (req.date() == null)
-      throw new EventException(EventError.DATE_REQUIRED, null);
-    if (req.eventTypeId() <= 0)
-      throw new EventException(EventError.INVALID_EVENT_TYPE, null);
-    if (req.capacity() <= 0)
-      throw new EventException(EventError.INVALID_CAPACITY, null);
-    if (req.hours() <= 0)
-      throw new EventException(EventError.INVALID_HOURS, null);
-  }
+    public List<Event> listEvents() {
+        return Db.list(conn, SELECT_EVENT + " ORDER BY e.date", this::event);
+    }
+
+    public List<Event> listOpenEvents() {
+        return Db.list(conn, SELECT_EVENT + " WHERE e.status = 'OPEN' ORDER BY e.date", this::event);
+    }
+
+    public List<EventRegistration> registrationsFor(long eventId) {
+        return Db.list(conn, SELECT_REG + " WHERE event_id = ? ORDER BY id", EventService::registration, eventId);
+    }
+
+    public List<EventRegistration> registrationsOfUser(long userId) {
+        return Db.list(conn, SELECT_REG + " WHERE user_id = ? ORDER BY id DESC", EventService::registration, userId);
+    }
+
+    public EventRegistration getRegistration(long id) {
+        return Db.one(conn, SELECT_REG + " WHERE id = ?", EventService::registration, id)
+            .orElseThrow(() -> new IllegalArgumentException("Registration #" + id + " not found."));
+    }
+
+    /** Read-only list of event types for forms (editing them is admin-only, through the proxy). */
+    public List<EventType> listEventTypes() {
+        return Db.list(conn, "SELECT id, name FROM event_types ORDER BY name", rs -> new EventType(rs.getLong(1), rs.getString(2)));
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private interface Transition {
+        void apply(Event event);
+    }
+
+    private void changeState(long id, Transition transition, String message) {
+        Event event = getEvent(id);
+        transition.apply(event);
+        Db.update(conn, "UPDATE events SET status = ? WHERE id = ?", event.getStatus(), id);
+        notifyObservers(event, message);
+    }
+
+    private static void validate(EventRequest data) {
+        if (data == null || data.title() == null || data.title().isBlank()) {
+            throw new IllegalArgumentException("Title is required.");
+        }
+        if (data.date() == null) {
+            throw new IllegalArgumentException("Date is required.");
+        }
+        if (data.capacity() <= 0) {
+            throw new IllegalArgumentException("Capacity must be at least 1.");
+        }
+    }
+
+    private static final String SELECT_EVENT = """
+        SELECT e.id, e.title, e.date, e.location, e.capacity, e.status, t.id AS type_id, t.name AS type_name
+        FROM events e LEFT JOIN event_types t ON t.id = e.event_type_id""";
+    private static final String SELECT_REG = "SELECT id, event_id, user_id, ticket_code, attended FROM event_registrations";
+
+    private Event event(ResultSet rs) throws SQLException {
+        long typeId = rs.getLong("type_id");
+        EventType type = rs.wasNull() ? null : new EventType(typeId, rs.getString("type_name"));
+        return new Event(rs.getLong("id"), rs.getString("title"), LocalDate.parse(rs.getString("date")),
+            rs.getString("location"), rs.getInt("capacity"), type, rs.getString("status"));
+    }
+
+    private static EventRegistration registration(ResultSet rs) throws SQLException {
+        return new EventRegistration(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getInt(5) == 1);
+    }
 }

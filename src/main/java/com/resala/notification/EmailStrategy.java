@@ -1,11 +1,15 @@
 package com.resala.notification;
 
+/** Simulated EMAIL channel: prints instead of calling a real EMAIL service. */
 public class EmailStrategy implements NotificationStrategy {
 
-  @Override
-  public void send(String recipient, String subject, String body) {
-    System.out.println("[EMAIL] To: " + recipient);
-    System.out.println("        Subject: " + subject);
-    System.out.println("        " + body);
-  }
+    @Override
+    public void send(String to, String message) {
+        System.out.println("[EMAIL] Email to " + to + ": " + message);
+    }
+
+    @Override
+    public String getName() {
+        return "EMAIL";
+    }
 }

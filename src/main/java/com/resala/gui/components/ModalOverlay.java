@@ -1,6 +1,5 @@
 package com.resala.gui.components;
 
-import com.resala.gui.AppShell;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -8,6 +7,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -15,6 +15,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public final class ModalOverlay {
+
+    public static final String OVERLAY_PROPERTY = "resala.modalOverlay";
 
     private ModalOverlay() {}
 
@@ -24,9 +26,9 @@ public final class ModalOverlay {
         default void onOpened() {}
     }
 
-    public static <T> T show(AppShell appShell, ModalCard<T> card) {
-        if (appShell == null) return null;
-        StackPane overlay = appShell.getModalOverlay();
+
+    @SuppressWarnings("unchecked")
+    public static <T> T show(Stage stage, StackPane overlay, ModalCard<T> card) {
         if (overlay == null) return null;
 
         String loopKey = "MODAL_" + UUID.randomUUID();
@@ -48,8 +50,8 @@ public final class ModalOverlay {
             overlay.setManaged(false);
             overlay.getChildren().clear();
 
-            if (appShell.getStage() != null && appShell.getStage().getScene() != null && escHandlerRef[0] != null) {
-                appShell.getStage().getScene().removeEventFilter(KeyEvent.KEY_PRESSED, escHandlerRef[0]);
+            if (stage != null && stage.getScene() != null && escHandlerRef[0] != null) {
+                stage.getScene().removeEventFilter(KeyEvent.KEY_PRESSED, escHandlerRef[0]);
             }
             Platform.exitNestedEventLoop(loopKey, resultRef.get());
         };
@@ -78,8 +80,8 @@ public final class ModalOverlay {
         overlay.setManaged(true);
         overlay.toFront();
 
-        if (appShell.getStage() != null && appShell.getStage().getScene() != null) {
-            appShell.getStage().getScene().addEventFilter(KeyEvent.KEY_PRESSED, escHandlerRef[0]);
+        if (stage != null && stage.getScene() != null) {
+            stage.getScene().addEventFilter(KeyEvent.KEY_PRESSED, escHandlerRef[0]);
         }
 
         Platform.runLater(card::onOpened);
