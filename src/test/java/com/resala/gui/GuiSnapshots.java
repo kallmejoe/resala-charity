@@ -59,7 +59,7 @@ public class GuiSnapshots {
 
         // Each step runs, then the app gets a moment to render (like a real click) before the snapshot.
         List<Object[]> steps = new java.util.ArrayList<>();
-        steps.add(new Object[]{"00-login", (Runnable) () -> {}});
+        steps.add(new Object[]{"00-login-signin", (Runnable) () -> {}});
         steps.add(new Object[]{"10-admin-dashboard", (Runnable) () -> check(window.login("admin", "admin"), "admin login")});
         steps.add(new Object[]{"11-admin-donations", (Runnable) () -> window.adminView().manageDonations()});
         steps.add(new Object[]{"11b-admin-payments", (Runnable) () -> window.adminView().managePayments()});
@@ -69,15 +69,23 @@ public class GuiSnapshots {
         steps.add(new Object[]{"15-admin-users", (Runnable) () -> window.adminView().showUsers()});
         steps.add(new Object[]{"16-admin-lookups", (Runnable) () -> window.adminView().showLookups()});
         steps.add(new Object[]{"17-admin-audit", (Runnable) () -> window.adminView().showAuditLog()});
-        steps.add(new Object[]{"18-admin-undo", (Runnable) () -> window.adminView().undoLastAction()});
-        steps.add(new Object[]{"20-user-donations", (Runnable) () -> {
+        steps.add(new Object[]{"20-user-home", (Runnable) () -> {
             facade.logout();
             window.showLogin();
             check(window.login("user", "user"), "user login");
         }});
-        steps.add(new Object[]{"21-user-events", (Runnable) () -> window.portal().showMyEvents()});
-        steps.add(new Object[]{"22-user-volunteering", (Runnable) () -> window.portal().showMyHours()});
-        steps.add(new Object[]{"23-user-inbox", (Runnable) () -> window.portal().showInbox()});
+        steps.add(new Object[]{"21-user-profile", (Runnable) () -> window.portal().showProfile()});
+        steps.add(new Object[]{"30-dark-user-home", (Runnable) () -> {
+            window.toggleTheme();
+            window.portal().showHome();
+        }});
+        steps.add(new Object[]{"31-dark-user-profile", (Runnable) () -> window.portal().showProfile()});
+        steps.add(new Object[]{"32-dark-admin-donations", (Runnable) () -> {
+            facade.logout();
+            window.showLogin();
+            check(window.login("admin", "admin"), "admin login");
+            window.adminView().manageDonations();
+        }});
         runSteps(stage, out, steps, 0);
     }
 

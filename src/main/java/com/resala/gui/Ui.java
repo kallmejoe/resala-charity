@@ -4,6 +4,7 @@ import com.resala.auth.AuthException;
 import com.resala.gui.components.ConfirmDialog;
 import com.resala.gui.components.DataTable;
 import com.resala.gui.components.FormDialog;
+import com.resala.gui.components.ModalOverlay;
 import com.resala.gui.components.PreviewDialog;
 import com.resala.gui.components.StatCard;
 import com.resala.gui.components.Toast;
@@ -48,6 +49,7 @@ public class Ui {
     public static final String ICON_DONATE = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
     public static final String ICON_CALENDAR = "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
     public static final String ICON_VOLUNTEERS = "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75";
+    public static final String ICON_ARROW_LEFT = "M19 12H5 M12 19l-7-7 7-7";
 
     private final Stage stage;
     private final Controller controller;
@@ -125,6 +127,16 @@ public class Ui {
 
     public void preview(String title, String text) {
         PreviewDialog.show(stage, title, text);
+    }
+
+    /** Shows a custom in-app modal card on the window's overlay, or returns null if unavailable. */
+    public <T> T showModal(ModalOverlay.ModalCard<T> card) {
+        Object overlay = stage == null || stage.getScene() == null ? null
+            : stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY);
+        if (overlay instanceof StackPane pane) {
+            return ModalOverlay.show(stage, pane, card);
+        }
+        return null;
     }
 
     public static FormDialog.Field field(String key, String label, FormDialog.Type type, boolean required, Object... options) {

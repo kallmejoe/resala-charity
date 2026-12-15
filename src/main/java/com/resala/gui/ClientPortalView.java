@@ -5,9 +5,11 @@ import com.resala.admin.Skill;
 import com.resala.auth.User;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationStatus;
+import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
 import com.resala.gui.components.FormDialog.Type;
+import com.resala.gui.components.ModalOverlay;
 import com.resala.gui.components.Toolbar;
 import com.resala.notification.Message;
 import com.resala.payment.Payment;
@@ -15,26 +17,75 @@ import com.resala.payment.PaymentMethod;
 import com.resala.volunteer.Certificate;
 import com.resala.volunteer.Volunteer;
 import com.resala.volunteer.VolunteerAssignment;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.geometry.Bounds;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Group;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+import javafx.util.Duration;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 import static com.resala.gui.Ui.col;
 import static com.resala.gui.Ui.field;
 
-/** The USER control panel: my donations, events, volunteering and inbox. Every action goes to the Controller. */
+/**
+ * The member portal: clean top navbar + Home (3 kiosk action cards + flat inbox) + Profile.
+ * Every user action goes through Ui -> Controller.
+ */
 public class ClientPortalView {
 
+    private static final double CONTENT_MAX_WIDTH = 1040;
+
     private final Ui ui;
-    private final Shell shell;
-    private Runnable current;
+    private final User user;
+    private final Runnable onLogout;
+    private final BooleanSupplier isDarkTheme;
+    private final Runnable onToggleTheme;
+
+    private final BorderPane root = new BorderPane();
+    private final ScrollPane scroll = new ScrollPane();
+    private final StackPane scrollViewportWrap = new StackPane();
+
+    private Button backBtn;
+    private Button notifBtn;
+    private Label notifBadge;
+    private Button themeBtn;
+    private Button profileBtn;
+
+    private VBox inboxSection;
     private TableView<Donation> donationTable;
-    private TableView<Event> openEventTable;
+    private boolean viewingProfile;
+    private Runnable current;
 
     public ClientPortalView(Ui ui, User user, Runnable onLogout) {
         this(ui, user, onLogout, () -> false, () -> {});
@@ -42,54 +93,436 @@ public class ClientPortalView {
 
     public ClientPortalView(Ui ui, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.ui = ui;
-        this.shell = new Shell(user, onLogout, isDarkTheme, onToggleTheme);
-        shell.addNav("My donations", this::showMyDonations);
-        shell.addNav("Events", this::showMyEvents);
-        shell.addNav("Volunteering", this::showMyHours);
-        shell.addNav("Inbox", this::showInbox);
-        showMyDonations();
-    }
+        this.user = user;
+        this.onLogout = onLogout;
+        this.isDarkTheme = isDarkTheme == null ? () -> false : isDarkTheme;
+        this.onToggleTheme = onToggleTheme == null ? () -> {} : onToggleTheme;
 
-    public void syncTheme() {
-        shell.syncTheme();
+        root.getStyleClass().add("portal-canvas");
+        root.setTop(buildTopBar());
+
+        scroll.getStyleClass().add("portal-scroll");
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollViewportWrap.getStyleClass().add("portal-viewport");
+        scrollViewportWrap.setAlignment(Pos.TOP_CENTER);
+        scroll.setContent(scrollViewportWrap);
+        root.setCenter(scroll);
+
+        syncTheme();
+        showHome();
     }
 
     public Region getRoot() {
-        return shell.getRoot();
+        return root;
+    }
+
+    public void syncTheme() {
+        boolean dark = isDarkTheme.getAsBoolean();
+        themeBtn.setGraphic(Ui.icon(dark ? Ui.ICON_SUN : Ui.ICON_MOON, 16));
+        themeBtn.setTooltip(new Tooltip(dark ? "Switch to light mode" : "Switch to dark mode"));
     }
 
     /** Called when the model changes: rebuild the screen that is showing. */
     public void refresh() {
+        updateInboxBadge(ui.list("inbox"));
         if (current != null) {
             current.run();
         }
     }
 
-    // ---------------------------------------------------------------- donations
+    // ---------------------------------------------------------------- top navbar
 
-    public void showMyDonations() {
-        current = this::showMyDonations;
-        List<Donation> mine = ui.list("myDonations");
-        double given = mine.stream().filter(d -> d.getStatus() == DonationStatus.PAID).mapToDouble(Donation::getAmount).sum();
-        long pending = mine.stream().filter(d -> d.getStatus() == DonationStatus.PENDING).count();
-        donationTable = Ui.table(mine,
-            col("Date", 100, d -> d.getDate().toString()),
-            col("Donation", 320, Donation::describe),
-            col("Status", 100, d -> d.getStatus().name()));
-        shell.show("My donations", "My donations", "Give online, pay, and download receipts",
-            Ui.stats("Given so far", Ui.money(given), "Waiting for payment", String.valueOf(pending), "Donations", String.valueOf(mine.size())),
-            Ui.card("Donations",
-                Toolbar.of(Toolbar.primary("Donate", e -> donateForm()), Toolbar.ghost("Pay selected", e -> payForm()),
-                    Toolbar.ghost("Receipt", e -> receipt()), Toolbar.ghost("Yearly statement", e -> statement())),
-                donationTable));
+    private HBox buildTopBar() {
+        backBtn = new Button("Back", Ui.icon(Ui.ICON_ARROW_LEFT, 14));
+        backBtn.getStyleClass().addAll("btn", "btn-ghost", "portal-back-btn");
+        backBtn.setGraphicTextGap(6);
+        backBtn.setOnAction(e -> showHome());
+
+        Label brand = new Label("Resala");
+        brand.getStyleClass().add("portal-brand");
+        brand.setCursor(Cursor.HAND);
+        brand.setOnMouseClicked(e -> showHome());
+
+        HBox left = new HBox(12, backBtn, brand);
+        left.setAlignment(Pos.CENTER_LEFT);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        notifBtn = new Button();
+        notifBtn.getStyleClass().addAll("btn", "btn-ghost", "icon-btn");
+        notifBtn.setGraphic(Ui.icon(Ui.ICON_BELL, 16));
+        notifBtn.setTooltip(new Tooltip("Inbox notifications"));
+        notifBtn.setOnAction(e -> handleNotificationsClick());
+
+        notifBadge = new Label();
+        notifBadge.getStyleClass().add("nav-badge");
+        notifBadge.setMouseTransparent(true);
+        notifBadge.setVisible(false);
+        notifBadge.setManaged(false);
+        StackPane.setAlignment(notifBadge, Pos.TOP_RIGHT);
+        StackPane.setMargin(notifBadge, new Insets(-4, -4, 0, 0));
+
+        StackPane notifWrap = new StackPane(notifBtn, notifBadge);
+        notifWrap.setPickOnBounds(false);
+
+        themeBtn = new Button();
+        themeBtn.getStyleClass().addAll("btn", "btn-ghost", "icon-btn");
+        themeBtn.setOnAction(e -> {
+            onToggleTheme.run();
+            syncTheme();
+        });
+
+        profileBtn = new Button("Profile", Ui.icon(Ui.ICON_USER, 15));
+        profileBtn.getStyleClass().addAll("btn", "btn-ghost", "portal-nav-btn");
+        profileBtn.setGraphicTextGap(7);
+        profileBtn.setOnAction(e -> showProfile());
+
+        Button logoutBtn = new Button("Log out", Ui.icon(Ui.ICON_LOGOUT, 15));
+        logoutBtn.getStyleClass().addAll("btn", "btn-ghost", "portal-nav-btn");
+        logoutBtn.setGraphicTextGap(7);
+        logoutBtn.setOnAction(e -> onLogout.run());
+
+        HBox right = new HBox(10, notifWrap, themeBtn, profileBtn, logoutBtn);
+        right.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox bar = new HBox(16, left, spacer, right);
+        bar.getStyleClass().add("portal-topbar");
+        bar.setAlignment(Pos.CENTER_LEFT);
+        return bar;
     }
+
+    private void updateNavState(boolean onProfile) {
+        this.viewingProfile = onProfile;
+        backBtn.setVisible(onProfile);
+        backBtn.setManaged(onProfile);
+        if (onProfile) {
+            if (!profileBtn.getStyleClass().contains("active")) {
+                profileBtn.getStyleClass().add("active");
+            }
+        } else {
+            profileBtn.getStyleClass().remove("active");
+        }
+    }
+
+    private void updateInboxBadge(List<Message> inbox) {
+        int count = inbox == null ? 0 : inbox.size();
+        if (count > 0) {
+            notifBadge.setText(count > 99 ? "99+" : String.valueOf(count));
+            notifBadge.setVisible(true);
+            notifBadge.setManaged(true);
+        } else {
+            notifBadge.setVisible(false);
+            notifBadge.setManaged(false);
+        }
+    }
+
+    private void handleNotificationsClick() {
+        List<Message> inbox = ui.list("inbox");
+        updateInboxBadge(inbox);
+        if (!viewingProfile && inboxSection != null) {
+            scrollSmoothlyTo(inboxSection);
+        } else {
+            showInboxPopupModal(inbox);
+        }
+    }
+
+    private void scrollSmoothlyTo(Node target) {
+        Platform.runLater(() -> {
+            Bounds viewportBounds = scroll.getViewportBounds();
+            Bounds contentBounds = scroll.getContent().getBoundsInLocal();
+            double scrollableHeight = contentBounds.getHeight() - viewportBounds.getHeight();
+            if (scrollableHeight <= 0) {
+                return;
+            }
+            Bounds nodeBounds = scroll.getContent().sceneToLocal(target.localToScene(target.getBoundsInLocal()));
+            double targetY = Math.max(0, nodeBounds.getMinY() - 20);
+            double endV = Math.min(1.0, Math.max(0.0, targetY / scrollableHeight));
+            Timeline timeline = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(scroll.vvalueProperty(), scroll.getVvalue())),
+                new KeyFrame(Duration.millis(280), new KeyValue(scroll.vvalueProperty(), endV, Interpolator.EASE_BOTH))
+            );
+            timeline.play();
+        });
+    }
+
+    // ---------------------------------------------------------------- home screen
+
+    public void showHome() {
+        current = this::showHome;
+        updateNavState(false);
+
+        List<Message> inbox = ui.list("inbox");
+        updateInboxBadge(inbox);
+
+        GridPane cardsGrid = new GridPane();
+        cardsGrid.setHgap(24);
+        cardsGrid.setVgap(24);
+        for (int i = 0; i < 3; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(100.0 / 3.0);
+            cc.setHgrow(Priority.ALWAYS);
+            cc.setFillWidth(true);
+            cardsGrid.getColumnConstraints().add(cc);
+        }
+
+        cardsGrid.add(kioskCard("Donations", Ui.ICON_DONATE, this::donateForm), 0, 0);
+        cardsGrid.add(kioskCard("Events", Ui.ICON_CALENDAR, this::registerEventForm), 1, 0);
+        cardsGrid.add(kioskCard("Volunteering", Ui.ICON_VOLUNTEERS, this::openVolunteering), 2, 0);
+
+        inboxSection = buildInboxSection(inbox);
+
+        VBox container = new VBox(36, cardsGrid, inboxSection);
+        container.getStyleClass().add("portal-home-container");
+        container.setMaxWidth(CONTENT_MAX_WIDTH);
+        container.setPadding(new Insets(32, 36, 44, 36));
+        container.setFillWidth(true);
+
+        scrollViewportWrap.getChildren().setAll(container);
+        scroll.setVvalue(0);
+    }
+
+    private VBox kioskCard(String titleText, String svgPathData, Runnable action) {
+        SVGPath path = new SVGPath();
+        path.setContent(svgPathData);
+        path.getStyleClass().add("kiosk-icon");
+        double size = 88.0;
+        double scale = size / 24.0;
+        path.setScaleX(scale);
+        path.setScaleY(scale);
+
+        StackPane iconWrap = new StackPane(new Group(path));
+        iconWrap.getStyleClass().add("kiosk-icon-wrap");
+
+        Label title = new Label(titleText);
+        title.getStyleClass().add("kiosk-title");
+
+        VBox card = new VBox(24, iconWrap, title);
+        card.getStyleClass().add("kiosk-card");
+        card.setAlignment(Pos.CENTER);
+        card.setPadding(new Insets(40, 28, 36, 28));
+        card.setMinHeight(310);
+        card.setPrefHeight(316);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setFocusTraversable(true);
+        GridPane.setHgrow(card, Priority.ALWAYS);
+
+        card.setOnMouseClicked(e -> action.run());
+        card.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) {
+                e.consume();
+                action.run();
+            }
+        });
+        return card;
+    }
+
+    private VBox buildInboxSection(List<Message> inbox) {
+        Label heading = new Label("Inbox");
+        heading.getStyleClass().add("section-title");
+
+        Label countPill = new Label(String.valueOf(inbox.size()));
+        countPill.getStyleClass().add("count-pill");
+
+        HBox header = new HBox(10, heading, countPill);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        VBox listBox = buildInboxListBox(inbox, false);
+
+        VBox section = new VBox(12, header, listBox);
+        section.getStyleClass().add("flat-section");
+        return section;
+    }
+
+    private VBox buildInboxListBox(List<Message> inbox, boolean insideModal) {
+        VBox listBox = new VBox();
+        listBox.getStyleClass().add("inbox-list");
+
+        if (inbox == null || inbox.isEmpty()) {
+            Label empty = new Label("No messages yet. Event updates, reminders, and receipts will appear here.");
+            empty.getStyleClass().add("inbox-empty-row");
+            empty.setWrapText(true);
+            listBox.getChildren().add(empty);
+            return listBox;
+        }
+
+        for (int i = 0; i < inbox.size(); i++) {
+            Message m = inbox.get(i);
+            HBox row = buildInboxRow(m, i == inbox.size() - 1);
+            if (!insideModal) {
+                row.setOnMouseClicked(e -> showMessagePopup(m));
+            }
+            listBox.getChildren().add(row);
+        }
+        return listBox;
+    }
+
+    private HBox buildInboxRow(Message m, boolean last) {
+        Label channelPill = buildChannelPill(m.channel());
+
+        String oneLine = m.text() == null ? "" : m.text().replaceAll("\\s+", " ").trim();
+        Label preview = new Label(oneLine);
+        preview.getStyleClass().add("inbox-preview");
+        preview.setTextOverrun(OverrunStyle.ELLIPSIS);
+        preview.setMinWidth(0);
+        preview.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(preview, Priority.ALWAYS);
+
+        Label time = new Label(m.sentAt() == null ? "" : m.sentAt());
+        time.getStyleClass().add("inbox-time");
+        time.setMinWidth(Region.USE_PREF_SIZE);
+
+        HBox row = new HBox(14, channelPill, preview, time);
+        row.getStyleClass().add("inbox-row");
+        if (last) {
+            row.getStyleClass().add("inbox-row-last");
+        }
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPadding(new Insets(14, 18, 14, 18));
+        row.setCursor(Cursor.HAND);
+        return row;
+    }
+
+    private static Label buildChannelPill(String channel) {
+        String text = (channel == null || channel.isBlank()) ? "INFO" : channel.toUpperCase();
+        Label pill = new Label(text);
+        pill.getStyleClass().add("inbox-channel-pill");
+        pill.setMinWidth(Region.USE_PREF_SIZE);
+        return pill;
+    }
+
+    // ---------------------------------------------------------------- inbox popups
+
+    private void showMessagePopup(Message m) {
+        ui.showModal(new ModalOverlay.ModalCard<Void>() {
+            private Consumer<Void> closeCallback;
+
+            @Override
+            public Node getNode() {
+                VBox card = new VBox();
+                card.getStyleClass().add("modal-card");
+                card.setMinWidth(440);
+                card.setMaxWidth(540);
+                card.setMaxHeight(480);
+
+                HBox header = buildModalHeader("Message", () -> close(null));
+
+                HBox metaRow = new HBox(10, buildChannelPill(m.channel()), timeLabel(m.sentAt()));
+                metaRow.setAlignment(Pos.CENTER_LEFT);
+
+                Label bodyText = new Label(m.text() == null ? "" : m.text());
+                bodyText.getStyleClass().add("inbox-modal-body-text");
+                bodyText.setWrapText(true);
+                bodyText.setMaxWidth(Double.MAX_VALUE);
+
+                VBox bodySurface = new VBox(bodyText);
+                bodySurface.getStyleClass().add("inbox-modal-surface");
+
+                ScrollPane bodyScroll = new ScrollPane(bodySurface);
+                bodyScroll.getStyleClass().add("modal-scroll");
+                bodyScroll.setFitToWidth(true);
+                bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                bodyScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                VBox.setVgrow(bodyScroll, Priority.ALWAYS);
+
+                VBox body = new VBox(14, metaRow, bodyScroll);
+                body.getStyleClass().add("modal-body");
+                VBox.setVgrow(body, Priority.ALWAYS);
+
+                Button closeBtn = Toolbar.ghost("Close", e -> close(null));
+                HBox footer = new HBox(8, closeBtn);
+                footer.getStyleClass().add("modal-footer");
+                footer.setAlignment(Pos.CENTER_RIGHT);
+
+                card.getChildren().addAll(header, body, footer);
+                return card;
+            }
+
+            private void close(Void val) {
+                if (closeCallback != null) closeCallback.accept(val);
+            }
+
+            @Override
+            public void setCloseHandler(Consumer<Void> closeCallback) {
+                this.closeCallback = closeCallback;
+            }
+        });
+    }
+
+    private void showInboxPopupModal(List<Message> inbox) {
+        Message picked = ui.showModal(new ModalOverlay.ModalCard<Message>() {
+            private Consumer<Message> closeCallback;
+
+            @Override
+            public Node getNode() {
+                VBox card = new VBox();
+                card.getStyleClass().add("modal-card");
+                card.setMinWidth(520);
+                card.setMaxWidth(640);
+                card.setMaxHeight(520);
+
+                HBox header = buildModalHeader("Inbox (" + inbox.size() + ")", () -> close(null));
+
+                VBox listBox = new VBox();
+                listBox.getStyleClass().add("inbox-list");
+                if (inbox.isEmpty()) {
+                    Label empty = new Label("No messages yet. Event updates, reminders, and receipts will appear here.");
+                    empty.getStyleClass().add("inbox-empty-row");
+                    empty.setWrapText(true);
+                    listBox.getChildren().add(empty);
+                } else {
+                    for (int i = 0; i < inbox.size(); i++) {
+                        Message m = inbox.get(i);
+                        HBox row = buildInboxRow(m, i == inbox.size() - 1);
+                        row.setOnMouseClicked(e -> close(m));
+                        listBox.getChildren().add(row);
+                    }
+                }
+
+                ScrollPane bodyScroll = new ScrollPane(listBox);
+                bodyScroll.getStyleClass().add("modal-scroll");
+                bodyScroll.setFitToWidth(true);
+                bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                bodyScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                VBox.setVgrow(bodyScroll, Priority.ALWAYS);
+
+                VBox body = new VBox(bodyScroll);
+                body.getStyleClass().add("modal-body");
+                VBox.setVgrow(body, Priority.ALWAYS);
+
+                Button closeBtn = Toolbar.ghost("Close", e -> close(null));
+                HBox footer = new HBox(8, closeBtn);
+                footer.getStyleClass().add("modal-footer");
+                footer.setAlignment(Pos.CENTER_RIGHT);
+
+                card.getChildren().addAll(header, body, footer);
+                return card;
+            }
+
+            private void close(Message m) {
+                if (closeCallback != null) closeCallback.accept(m);
+            }
+
+            @Override
+            public void setCloseHandler(Consumer<Message> closeCallback) {
+                this.closeCallback = closeCallback;
+            }
+        });
+        if (picked != null) {
+            showMessagePopup(picked);
+        }
+    }
+
+    // ---------------------------------------------------------------- kiosk actions
 
     public void donateForm() {
         Optional<Map<String, Object>> form = ui.form("Donate online",
             field("amount", "Amount (EGP)", Type.NUMBER, true),
             field("campaign", "For a campaign (optional)", Type.COMBO, false, campaigns()));
         form.ifPresent(f -> {
-            com.resala.donation.Donor me = ui.ask("myDonor");
+            Donor me = ui.ask("myDonor");
             if (me == null) {
                 return;
             }
@@ -101,15 +534,6 @@ public class ClientPortalView {
                 payFor(d);
             }
         });
-    }
-
-    public void payForm() {
-        Donation selected = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            ui.info("Select a donation that is waiting for payment.");
-            return;
-        }
-        payFor(selected);
     }
 
     private void payFor(Donation donation) {
@@ -130,7 +554,432 @@ public class ClientPortalView {
         });
     }
 
-    private void receipt() {
+    private void registerEventForm() {
+        List<Event> open = ui.list("openEvents");
+        if (open.isEmpty()) {
+            ui.info("No events are open for registration right now.");
+            return;
+        }
+        Map<String, Event> byLabel = eventChoiceMap(open);
+        Optional<Map<String, Object>> form = ui.form("Register for event",
+            field("event", "Event", Type.COMBO, true, List.copyOf(byLabel.keySet())));
+        form.ifPresent(f -> {
+            Event selected = byLabel.get(String.valueOf(f.get("event")));
+            if (selected == null) {
+                return;
+            }
+            EventRegistration r = ui.ask("registerForEvent", "eventId", selected.getId());
+            if (r != null) {
+                ui.ok("Registered! Your ticket: " + r.ticketCode());
+            }
+        });
+    }
+
+    private void openVolunteering() {
+        Volunteer me = ui.ask("myVolunteer");
+        if (me == null) {
+            becomeVolunteerForm();
+        } else {
+            showVolunteerHubModal();
+        }
+    }
+
+    private void becomeVolunteerForm() {
+        List<Skill> skills = ui.list("skills");
+        List<EventType> types = ui.list("eventTypes");
+        List<Event> open = ui.list("openEvents");
+        Map<String, Event> openByLabel = eventChoiceMap(open);
+
+        List<com.resala.gui.components.FormDialog.Field> fields = new java.util.ArrayList<>();
+        fields.add(field("name", "Full name", Type.TEXT, true, user.getUsername()));
+        fields.add(field("phone", "Phone", Type.TEXT, false));
+        fields.add(field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList()));
+        fields.add(field("preference", "Preferred event type (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList()));
+        if (!openByLabel.isEmpty()) {
+            fields.add(field("event", "Volunteer for an open event now (optional)", Type.COMBO, false, List.copyOf(openByLabel.keySet())));
+        }
+
+        ui.form("Become a volunteer", fields.toArray(com.resala.gui.components.FormDialog.Field[]::new)).ifPresent(f -> {
+            Skill skill = Ui.pick(skills, f.get("skill"));
+            EventType pref = Ui.pick(types, f.get("preference"));
+            Volunteer created = ui.ask("becomeVolunteer",
+                "name", f.get("name"),
+                "phone", f.get("phone"),
+                "skills", skill == null ? List.of() : skill,
+                "preferences", pref == null ? List.of() : pref);
+            if (created != null) {
+                Object chosenEvent = f.get("event");
+                if (chosenEvent != null) {
+                    Event ev = openByLabel.get(chosenEvent.toString());
+                    if (ev != null) {
+                        ui.ask("volunteerForEvent", "eventId", ev.getId(), "task", "General help");
+                    }
+                }
+                ui.ok("Welcome to the volunteer team! View your volunteer details in Profile.");
+                refresh();
+            }
+        });
+    }
+
+    private enum HubAction {
+        CLOSE, VOLUNTEER_EVENT, EDIT_PROFILE, CERTIFICATE
+    }
+
+    private void showVolunteerHubModal() {
+        while (true) {
+            Volunteer latest = ui.ask("myVolunteer");
+            if (latest == null) {
+                return;
+            }
+            HubAction action = showVolunteerHubOnce(latest);
+            if (action == null || action == HubAction.CLOSE) {
+                return;
+            }
+            switch (action) {
+                case VOLUNTEER_EVENT -> volunteerForEventForm();
+                case EDIT_PROFILE -> editVolunteerForm(latest);
+                case CERTIFICATE -> showCertificate(latest);
+            }
+        }
+    }
+
+    private HubAction showVolunteerHubOnce(Volunteer me) {
+        return ui.showModal(new ModalOverlay.ModalCard<HubAction>() {
+            private Consumer<HubAction> closeCallback;
+
+            @Override
+            public Node getNode() {
+                VBox card = new VBox();
+                card.getStyleClass().add("modal-card");
+                card.setMinWidth(480);
+                card.setMaxWidth(560);
+
+                HBox header = buildModalHeader("My Volunteering", () -> close(HubAction.CLOSE));
+
+                VBox body = new VBox(16);
+                body.getStyleClass().add("modal-body");
+
+                // Top identity + availability
+                Label nameLabel = new Label(me.getName());
+                nameLabel.getStyleClass().add("vol-hub-name");
+                String phoneText = (me.getPhone() == null || me.getPhone().isBlank()) ? "No phone provided" : me.getPhone();
+                Label phoneLabel = new Label(phoneText);
+                phoneLabel.getStyleClass().add("section-subtitle");
+                VBox nameCol = new VBox(2, nameLabel, phoneLabel);
+                HBox.setHgrow(nameCol, Priority.ALWAYS);
+
+                Label availPill = Ui.statusPill(me.isAvailable() ? "Available" : "Unavailable", me.isAvailable());
+                HBox topRow = new HBox(12, nameCol, availPill);
+                topRow.setAlignment(Pos.CENTER_LEFT);
+
+                // Skills & Preferences
+                VBox skillsBlock = labeledChipGroup("Skills",
+                    me.getSkills().stream().map(Skill::toString).toList(), "None listed");
+                VBox prefsBlock = labeledChipGroup("Preferred event types",
+                    me.getPreferredTypes().stream().map(EventType::toString).toList(), "Any event type");
+
+                // Hours progress toward certificate
+                int hours = me.getTotalHours();
+                double ratio = Math.min(1.0, (double) hours / Certificate.REQUIRED_HOURS);
+
+                Label hoursHeading = new Label("Volunteer Hours");
+                hoursHeading.getStyleClass().add("detail-key");
+                Label hoursCount = new Label(hours + " / " + Certificate.REQUIRED_HOURS + " h");
+                hoursCount.getStyleClass().add("detail-value");
+                Region hSpacer = new Region();
+                HBox.setHgrow(hSpacer, Priority.ALWAYS);
+                HBox hoursHeader = new HBox(8, hoursHeading, hSpacer, hoursCount);
+                hoursHeader.setAlignment(Pos.CENTER_LEFT);
+
+                Region fillBar = new Region();
+                fillBar.getStyleClass().add("vol-progress-fill");
+                StackPane track = new StackPane(fillBar);
+                track.getStyleClass().add("vol-progress-track");
+                StackPane.setAlignment(fillBar, Pos.CENTER_LEFT);
+                fillBar.prefWidthProperty().bind(track.widthProperty().multiply(ratio));
+                fillBar.maxWidthProperty().bind(track.widthProperty().multiply(ratio));
+
+                String goalHint = hours >= Certificate.REQUIRED_HOURS
+                    ? "Certificate unlocked! You can view and download your certificate."
+                    : (Certificate.REQUIRED_HOURS - hours) + " more hours needed for your certificate.";
+                Label hintLabel = new Label(goalHint);
+                hintLabel.getStyleClass().add("section-subtitle");
+                hintLabel.setWrapText(true);
+
+                VBox progressCard = new VBox(8, hoursHeader, track, hintLabel);
+                progressCard.getStyleClass().add("vol-hub-progress-box");
+
+                body.getChildren().addAll(topRow, skillsBlock, prefsBlock, progressCard);
+
+                // Footer actions
+                Button eventBtn = Toolbar.ghost("Volunteer for an event", e -> close(HubAction.VOLUNTEER_EVENT));
+                Button editBtn = Toolbar.ghost("Edit profile", e -> close(HubAction.EDIT_PROFILE));
+                Button certBtn = Toolbar.primary("Get certificate", e -> close(HubAction.CERTIFICATE));
+                boolean earned = hours >= Certificate.REQUIRED_HOURS;
+                certBtn.setDisable(!earned);
+                if (!earned) {
+                    certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
+                }
+                Button closeBtn = Toolbar.ghost("Close", e -> close(HubAction.CLOSE));
+
+                Region fSpacer = new Region();
+                HBox.setHgrow(fSpacer, Priority.ALWAYS);
+                HBox footer = new HBox(8, eventBtn, editBtn, fSpacer, certBtn, closeBtn);
+                footer.getStyleClass().add("modal-footer");
+                footer.setAlignment(Pos.CENTER_LEFT);
+
+                card.getChildren().addAll(header, body, footer);
+                return card;
+            }
+
+            private void close(HubAction action) {
+                if (closeCallback != null) closeCallback.accept(action);
+            }
+
+            @Override
+            public void setCloseHandler(Consumer<HubAction> closeCallback) {
+                this.closeCallback = closeCallback;
+            }
+        });
+    }
+
+    private void volunteerForEventForm() {
+        List<Event> open = ui.list("openEvents");
+        if (open.isEmpty()) {
+            ui.info("No open events are accepting volunteers right now.");
+            return;
+        }
+        Map<String, Event> byLabel = eventChoiceMap(open);
+        ui.form("Volunteer for an event",
+            field("event", "Open event", Type.COMBO, true, List.copyOf(byLabel.keySet())),
+            field("task", "How would you like to help? (optional)", Type.TEXT, false)
+        ).ifPresent(f -> {
+            Event selected = byLabel.get(String.valueOf(f.get("event")));
+            if (selected == null) {
+                return;
+            }
+            String task = f.get("task") == null || f.get("task").toString().isBlank()
+                ? "General help"
+                : f.get("task").toString().trim();
+            VolunteerAssignment va = ui.ask("volunteerForEvent", "eventId", selected.getId(), "task", task);
+            if (va != null) {
+                ui.ok("Signed up to volunteer for " + selected.getTitle() + "!");
+                refresh();
+            }
+        });
+    }
+
+    private void editVolunteerForm(Volunteer me) {
+        List<Skill> skills = ui.list("skills");
+        List<EventType> types = ui.list("eventTypes");
+
+        String currentSkill = me.getSkills().isEmpty() ? null : me.getSkills().get(0).toString();
+        String currentPref = me.getPreferredTypes().isEmpty() ? null : me.getPreferredTypes().get(0).toString();
+
+        ui.form("Edit volunteer profile",
+            field("name", "Full name", Type.TEXT, true, me.getName()),
+            field("phone", "Phone", Type.TEXT, false, me.getPhone() == null ? "" : me.getPhone()),
+            field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList(), currentSkill),
+            field("preference", "Preferred event type (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
+            field("available", "Availability", Type.CHECKBOX, false, "Available for events", me.isAvailable())
+        ).ifPresent(f -> {
+            Skill skill = Ui.pick(skills, f.get("skill"));
+            EventType pref = Ui.pick(types, f.get("preference"));
+            boolean available = Boolean.TRUE.equals(f.get("available"));
+            Volunteer updated = ui.ask("updateMyVolunteer",
+                "name", f.get("name"),
+                "phone", f.get("phone"),
+                "skills", skill == null ? List.of() : skill,
+                "preferences", pref == null ? List.of() : pref,
+                "available", available);
+            if (updated != null) {
+                ui.ok("Volunteer profile updated.");
+                refresh();
+            }
+        });
+    }
+
+    private void showCertificate(Volunteer me) {
+        Certificate c = ui.ask("certificate", "volunteerId", me.getId());
+        if (c != null) {
+            ui.preview("Certificate", c.text());
+        }
+    }
+
+    // ---------------------------------------------------------------- profile screen
+
+    public void showProfile() {
+        current = this::showProfile;
+        updateNavState(true);
+
+        List<Message> inbox = ui.list("inbox");
+        updateInboxBadge(inbox);
+
+        List<Donation> myDonations = ui.list("myDonations");
+        List<EventRegistration> myRegs = ui.list("myRegistrations");
+        List<Event> allEvents = ui.list("listEvents");
+        Volunteer me = ui.ask("myVolunteer");
+
+        double totalGiven = myDonations.stream()
+            .filter(d -> d.getStatus() == DonationStatus.PAID)
+            .mapToDouble(Donation::getAmount)
+            .sum();
+
+        HBox identityCard = buildProfileIdentityCard(totalGiven, myRegs.size(), me == null ? 0 : me.getTotalHours());
+
+        VBox donationsSection = buildDonationsSection(myDonations);
+        VBox eventsSection = buildEventsSection(myRegs, allEvents);
+        VBox volunteerSection = buildVolunteeringSection(me, allEvents);
+
+        VBox container = new VBox(28, identityCard, donationsSection, eventsSection, volunteerSection);
+        container.getStyleClass().add("portal-profile-container");
+        container.setMaxWidth(CONTENT_MAX_WIDTH);
+        container.setPadding(new Insets(28, 36, 48, 36));
+        container.setFillWidth(true);
+
+        scrollViewportWrap.getChildren().setAll(container);
+        scroll.setVvalue(0);
+    }
+
+    private HBox buildProfileIdentityCard(double totalGiven, int eventsCount, int volHours) {
+        StackPane avatar = new StackPane(Ui.icon(Ui.ICON_USER, 22));
+        avatar.getStyleClass().add("profile-avatar-wrap");
+
+        Label username = new Label(user.getUsername());
+        username.getStyleClass().add("profile-username");
+
+        Label roleBadge = new Label(user.getRole().name());
+        roleBadge.getStyleClass().addAll("role-badge",
+            user.getRole().name().equals("ADMIN") ? "role-badge-admin" : "role-badge-user");
+
+        HBox nameRow = new HBox(8, username, roleBadge);
+        nameRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label email = new Label(user.getEmail() == null ? "" : user.getEmail());
+        email.getStyleClass().add("profile-email");
+
+        VBox identityCol = new VBox(3, nameRow, email);
+        identityCol.setAlignment(Pos.CENTER_LEFT);
+
+        HBox left = new HBox(16, avatar, identityCol);
+        left.setAlignment(Pos.CENTER_LEFT);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox statsRow = new HBox(28,
+            profileStatBlock("Total Given", Ui.money(totalGiven)),
+            profileStatBlock("Events", String.valueOf(eventsCount)),
+            profileStatBlock("Volunteer Hours", String.valueOf(volHours)));
+        statsRow.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox card = new HBox(20, left, spacer, statsRow);
+        card.getStyleClass().add("profile-header-card");
+        card.setAlignment(Pos.CENTER_LEFT);
+        return card;
+    }
+
+    private static VBox profileStatBlock(String labelText, String valueText) {
+        Label value = new Label(valueText);
+        value.getStyleClass().add("profile-stat-value");
+        Label label = new Label(labelText);
+        label.getStyleClass().add("profile-stat-label");
+        VBox box = new VBox(2, value, label);
+        box.getStyleClass().add("profile-stat-block");
+        box.setAlignment(Pos.CENTER_RIGHT);
+        return box;
+    }
+
+    private VBox buildDonationsSection(List<Donation> myDonations) {
+        donationTable = Ui.table(myDonations,
+            col("Date", 110, d -> d.getDate().toString()),
+            col("Donation", 420, Donation::describe),
+            col("Status", 120, d -> d.getStatus().name()));
+
+        Button payBtn = Toolbar.ghost("Pay selected", e -> paySelectedDonation());
+        Button receiptBtn = Toolbar.ghost("Receipt", e -> receiptSelectedDonation());
+        Button statementBtn = Toolbar.ghost("Yearly statement", e -> statement());
+        Button donateBtn = Toolbar.primary("Donate", e -> donateForm());
+
+        return Ui.sectionWithActions("My Donations",
+            Toolbar.of(Toolbar.whenSelected(donationTable, payBtn, receiptBtn), statementBtn, donateBtn),
+            donationTable);
+    }
+
+    private VBox buildEventsSection(List<EventRegistration> myRegs, List<Event> allEvents) {
+        TableView<EventRegistration> ticketTable = Ui.table(myRegs,
+            col("Event", 420, r -> eventLabelFor(allEvents, r.eventId())),
+            col("Ticket", 160, EventRegistration::ticketCode),
+            col("Attended", 100, r -> r.attended() ? "Yes" : "—"));
+
+        Button registerBtn = Toolbar.ghost("Register for event", e -> registerEventForm());
+        return Ui.sectionWithActions("My Event Tickets", Toolbar.of(registerBtn), ticketTable);
+    }
+
+    private VBox buildVolunteeringSection(Volunteer me, List<Event> allEvents) {
+        if (me == null) {
+            Label hint = Ui.hint("You are not registered as a volunteer yet. Share your skills and preferences to join Resala events.");
+            Button joinBtn = Toolbar.primary("Become a volunteer", e -> becomeVolunteerForm());
+            VBox emptyCard = new VBox(12, hint, joinBtn);
+            emptyCard.getStyleClass().add("volunteer-summary-strip");
+            return Ui.sectionWithActions("My Volunteering", null, emptyCard);
+        }
+
+        int hours = me.getTotalHours();
+        boolean earned = hours >= Certificate.REQUIRED_HOURS;
+
+        Button editBtn = Toolbar.ghost("Edit profile", e -> editVolunteerForm(me));
+        Button volEventBtn = Toolbar.ghost("Volunteer for event", e -> volunteerForEventForm());
+        Button certBtn = Toolbar.primary("Get certificate", e -> showCertificate(me));
+        certBtn.setDisable(!earned);
+        if (!earned) {
+            certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
+        }
+
+        // Volunteer Info Strip
+        Label statusPill = Ui.statusPill(me.isAvailable() ? "Available" : "Unavailable", me.isAvailable());
+        String phoneDisplay = (me.getPhone() == null || me.getPhone().isBlank()) ? "—" : me.getPhone();
+        String hoursDisplay = earned ? (hours + " h (Earned)") : (hours + " / " + Certificate.REQUIRED_HOURS + " h");
+
+        HBox factsRow = new HBox(24,
+            factItem("Name", me.getName()),
+            factItem("Phone", phoneDisplay),
+            factItem("Hours", hoursDisplay),
+            factNodeItem("Status", statusPill));
+        factsRow.setAlignment(Pos.CENTER_LEFT);
+
+        HBox chipsRow = new HBox(28,
+            labeledChipGroup("Skills", me.getSkills().stream().map(Skill::toString).toList(), "None"),
+            labeledChipGroup("Preferred event types", me.getPreferredTypes().stream().map(EventType::toString).toList(), "Any"));
+        chipsRow.setAlignment(Pos.TOP_LEFT);
+
+        VBox summaryStrip = new VBox(14, factsRow, chipsRow);
+        summaryStrip.getStyleClass().add("volunteer-summary-strip");
+
+        TableView<VolunteerAssignment> assignments = Ui.table(
+            ui.list("assignmentsOf", "volunteerId", me.getId()),
+            col("Event", 420, a -> eventLabelFor(allEvents, a.eventId())),
+            col("Task", 220, VolunteerAssignment::task),
+            col("Hours", 100, a -> String.valueOf(a.hours())));
+
+        return Ui.sectionWithActions("My Volunteering",
+            Toolbar.of(editBtn, volEventBtn, certBtn),
+            summaryStrip,
+            assignments);
+    }
+
+    // ---------------------------------------------------------------- profile donation helpers
+
+    private void paySelectedDonation() {
+        Donation selected = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            ui.info("Select a donation that is waiting for payment.");
+            return;
+        }
+        payFor(selected);
+    }
+
+    private void receiptSelectedDonation() {
         Donation selected = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
             ui.info("Select a donation first.");
@@ -143,7 +992,7 @@ public class ClientPortalView {
     }
 
     private void statement() {
-        com.resala.donation.Donor me = ui.ask("myDonor");
+        Donor me = ui.ask("myDonor");
         if (me != null) {
             String text = ui.ask("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
             if (text != null) {
@@ -152,97 +1001,85 @@ public class ClientPortalView {
         }
     }
 
+    // ---------------------------------------------------------------- shared UI helpers
+
     private List<String> campaigns() {
         return ui.<Event>list("listEvents").stream().map(Event::toString).toList();
     }
 
-    // ---------------------------------------------------------------- events
-
-    public void showMyEvents() {
-        current = this::showMyEvents;
-        openEventTable = Ui.table(ui.list("openEvents"),
-            col("Event", 260, Event::getTitle),
-            col("Date", 100, e -> e.getDate().toString()),
-            col("Where", 140, e -> e.getLocation() == null ? "" : e.getLocation()),
-            col("Type", 120, e -> e.getType() == null ? "" : e.getType().name()));
-        List<Event> all = ui.list("listEvents");
-        TableView<EventRegistration> mine = Ui.table(ui.list("myRegistrations"),
-            col("Event", 260, r -> all.stream().filter(e -> e.getId() == r.eventId()).map(Event::toString).findFirst().orElse("#" + r.eventId())),
-            col("Ticket", 140, EventRegistration::ticketCode),
-            col("Attended", 90, r -> r.attended() ? "yes" : ""));
-        shell.show("Events", "Events", "Register for free; your ticket code is your entry",
-            Ui.card("Open for registration", Toolbar.of(Toolbar.primary("Register", e -> registerForEvent())), openEventTable),
-            Ui.card("My tickets", mine));
-    }
-
-    public void registerForEvent() {
-        Event selected = openEventTable == null ? null : openEventTable.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            ui.info("Select an open event first.");
-            return;
-        }
-        EventRegistration r = ui.ask("registerForEvent", "eventId", selected.getId());
-        if (r != null) {
-            ui.ok("Registered! Your ticket: " + r.ticketCode());
-        }
-    }
-
-    // ---------------------------------------------------------------- volunteering
-
-    public void showMyHours() {
-        current = this::showMyHours;
-        Volunteer me = ui.ask("myVolunteer");
-        if (me == null) {
-            shell.show("Volunteering", "Volunteering", "Give your time to Resala",
-                Ui.card("You are not a volunteer yet",
-                    Ui.hint("Tell us your skills and the kind of events you like; the team will assign you to events."),
-                    Toolbar.of(Toolbar.primary("Become a volunteer", e -> becomeVolunteer()))));
-            return;
-        }
-        int hours = me.getTotalHours();
-        List<Event> all = ui.list("listEvents");
-        TableView<VolunteerAssignment> assignments = Ui.table(ui.list("assignmentsOf", "volunteerId", me.getId()),
-            col("Event", 260, a -> all.stream().filter(e -> e.getId() == a.eventId()).map(Event::toString).findFirst().orElse("#" + a.eventId())),
-            col("Task", 160, VolunteerAssignment::task),
-            col("Hours", 80, a -> String.valueOf(a.hours())));
-        shell.show("Volunteering", "Volunteering", "Your hours and your certificate",
-            Ui.stats("My hours", String.valueOf(hours),
-                "Certificate", hours >= Certificate.REQUIRED_HOURS ? "earned" : (Certificate.REQUIRED_HOURS - hours) + " h to go"),
-            Ui.card("My assignments", Toolbar.of(Toolbar.primary("Get my certificate", e -> {
-                Certificate c = ui.ask("certificate", "volunteerId", me.getId());
-                if (c != null) {
-                    ui.preview("Certificate", c.text());
-                }
-            })), assignments));
-    }
-
-    private void becomeVolunteer() {
-        List<Skill> skills = ui.list("skills");
-        List<EventType> types = ui.list("eventTypes");
-        ui.form("Become a volunteer",
-            field("name", "Full name", Type.TEXT, true),
-            field("phone", "Phone", Type.TEXT, false),
-            field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList()),
-            field("preference", "Preferred kind of event (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList())
-        ).ifPresent(f -> {
-            Skill skill = Ui.pick(skills, f.get("skill"));
-            EventType pref = Ui.pick(types, f.get("preference"));
-            if (ui.ask("becomeVolunteer", "name", f.get("name"), "phone", f.get("phone"), "skills", skill,
-                    "preferences", pref == null ? List.of() : pref) != null) {
-                ui.ok("Welcome to the volunteer team!");
+    private static Map<String, Event> eventChoiceMap(List<Event> events) {
+        Map<String, Event> map = new LinkedHashMap<>();
+        for (Event e : events) {
+            String loc = (e.getLocation() == null || e.getLocation().isBlank()) ? "" : " (" + e.getLocation() + ")";
+            String label = e.getTitle() + " — " + e.getDate() + loc;
+            if (map.containsKey(label)) {
+                label = label + " #" + e.getId();
             }
-        });
+            map.put(label, e);
+        }
+        return map;
     }
 
-    // ---------------------------------------------------------------- inbox
+    private static String eventLabelFor(List<Event> all, long eventId) {
+        return all.stream()
+            .filter(e -> e.getId() == eventId)
+            .map(Event::toString)
+            .findFirst()
+            .orElse("#" + eventId);
+    }
 
-    public void showInbox() {
-        current = this::showInbox;
-        List<Message> inbox = ui.list("inbox");
-        shell.show("Inbox", "Inbox", "Messages from Resala (thank-yous, event updates, reminders)",
-            Ui.card("Messages", Ui.table(inbox,
-                col("When", 150, Message::sentAt),
-                col("Channel", 80, Message::channel),
-                col("Message", 520, Message::text))));
+    private static HBox buildModalHeader(String titleText, Runnable onClose) {
+        Label titleLabel = new Label(titleText);
+        titleLabel.getStyleClass().add("modal-title");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button closeBtn = new Button("✕");
+        closeBtn.getStyleClass().add("modal-close-btn");
+        closeBtn.setOnAction(e -> onClose.run());
+
+        HBox header = new HBox(titleLabel, spacer, closeBtn);
+        header.getStyleClass().add("modal-header");
+        header.setAlignment(Pos.CENTER_LEFT);
+        return header;
+    }
+
+    private static Label timeLabel(String sentAt) {
+        Label lbl = new Label(sentAt == null ? "" : sentAt);
+        lbl.getStyleClass().add("inbox-time");
+        return lbl;
+    }
+
+    private static VBox factItem(String key, String value) {
+        Label v = new Label(value);
+        v.getStyleClass().add("detail-value");
+        return factNodeItem(key, v);
+    }
+
+    private static VBox factNodeItem(String key, Node valueNode) {
+        Label k = new Label(key);
+        k.getStyleClass().add("detail-key");
+        VBox box = new VBox(3, k, valueNode);
+        box.setAlignment(Pos.CENTER_LEFT);
+        return box;
+    }
+
+    private static VBox labeledChipGroup(String title, List<String> items, String emptyText) {
+        Label k = new Label(title);
+        k.getStyleClass().add("detail-key");
+        FlowPane flow = new FlowPane(6, 6);
+        if (items == null || items.isEmpty()) {
+            Label chip = new Label(emptyText);
+            chip.getStyleClass().addAll("skill-chip", "skill-chip-muted");
+            flow.getChildren().add(chip);
+        } else {
+            for (String item : items) {
+                Label chip = new Label(item);
+                chip.getStyleClass().add("skill-chip");
+                flow.getChildren().add(chip);
+            }
+        }
+        return new VBox(5, k, flow);
     }
 }
