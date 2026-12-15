@@ -714,8 +714,10 @@ public class ClientPortalView {
                 // Footer actions
                 Button eventBtn = Toolbar.ghost("Volunteer for an event", e -> close(HubAction.VOLUNTEER_EVENT));
                 Button editBtn = Toolbar.ghost("Edit profile", e -> close(HubAction.EDIT_PROFILE));
-                Button certBtn = Toolbar.primary("Get certificate", e -> close(HubAction.CERTIFICATE));
                 boolean earned = hours >= Certificate.REQUIRED_HOURS;
+                Button certBtn = earned
+                    ? Toolbar.primary("Get certificate", e -> close(HubAction.CERTIFICATE))
+                    : Toolbar.ghost("Get certificate", e -> close(HubAction.CERTIFICATE));
                 certBtn.setDisable(!earned);
                 if (!earned) {
                     certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
@@ -891,8 +893,8 @@ public class ClientPortalView {
     }
 
     private VBox buildDonationsSection(List<Donation> myDonations) {
-        donationTable = Ui.table(myDonations,
-            col("Date", 110, d -> d.getDate().toString()),
+        donationTable = Ui.table(myDonations, "No donations yet",
+            col("Date", 120, d -> d.getDate().toString()),
             col("Donation", 420, Donation::describe),
             col("Status", 120, d -> d.getStatus().name()));
 
@@ -907,7 +909,7 @@ public class ClientPortalView {
     }
 
     private VBox buildEventsSection(List<EventRegistration> myRegs, List<Event> allEvents) {
-        TableView<EventRegistration> ticketTable = Ui.table(myRegs,
+        TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No event tickets yet",
             col("Event", 420, r -> eventLabelFor(allEvents, r.eventId())),
             col("Ticket", 160, EventRegistration::ticketCode),
             col("Attended", 100, r -> r.attended() ? "Yes" : "—"));
@@ -930,7 +932,9 @@ public class ClientPortalView {
 
         Button editBtn = Toolbar.ghost("Edit profile", e -> editVolunteerForm(me));
         Button volEventBtn = Toolbar.ghost("Volunteer for event", e -> volunteerForEventForm());
-        Button certBtn = Toolbar.primary("Get certificate", e -> showCertificate(me));
+        Button certBtn = earned
+            ? Toolbar.primary("Get certificate", e -> showCertificate(me))
+            : Toolbar.ghost("Get certificate", e -> showCertificate(me));
         certBtn.setDisable(!earned);
         if (!earned) {
             certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
@@ -946,7 +950,7 @@ public class ClientPortalView {
             factItem("Phone", phoneDisplay),
             factItem("Hours", hoursDisplay),
             factNodeItem("Status", statusPill));
-        factsRow.setAlignment(Pos.CENTER_LEFT);
+        factsRow.setAlignment(Pos.TOP_LEFT);
 
         HBox chipsRow = new HBox(28,
             labeledChipGroup("Skills", me.getSkills().stream().map(Skill::toString).toList(), "None"),
@@ -956,8 +960,9 @@ public class ClientPortalView {
         VBox summaryStrip = new VBox(14, factsRow, chipsRow);
         summaryStrip.getStyleClass().add("volunteer-summary-strip");
 
-        TableView<VolunteerAssignment> assignments = Ui.table(
+        TableView<VolunteerAssignment> assignments = Ui.readOnlyTable(
             ui.list("assignmentsOf", "volunteerId", me.getId()),
+            "No event assignments yet",
             col("Event", 420, a -> eventLabelFor(allEvents, a.eventId())),
             col("Task", 220, VolunteerAssignment::task),
             col("Hours", 100, a -> String.valueOf(a.hours())));

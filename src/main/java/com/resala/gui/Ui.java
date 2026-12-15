@@ -9,6 +9,7 @@ import com.resala.gui.components.PreviewDialog;
 import com.resala.gui.components.StatCard;
 import com.resala.gui.components.Toast;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -16,7 +17,6 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -204,14 +204,38 @@ public class Ui {
 
     @SafeVarargs
     public static <T> TableView<T> table(List<T> items, Column<T>... columns) {
-        DataTable.Builder<T> b = DataTable.<T>builder().items(FXCollections.observableArrayList(items));
+        return table(items, "No records found", columns);
+    }
+
+    @SafeVarargs
+    public static <T> TableView<T> table(List<T> items, String emptyText, Column<T>... columns) {
+        return buildTable(items, true, emptyText, columns);
+    }
+
+    @SafeVarargs
+    public static <T> TableView<T> readOnlyTable(List<T> items, String emptyText, Column<T>... columns) {
+        return buildTable(items, false, emptyText, columns);
+    }
+
+    @SafeVarargs
+    private static <T> TableView<T> buildTable(List<T> items, boolean selectable, String emptyText, Column<T>... columns) {
+        DataTable.Builder<T> b = DataTable.<T>builder()
+            .items(FXCollections.observableArrayList(items))
+            .selectable(selectable)
+            .emptyText(emptyText);
         for (Column<T> c : columns) {
             b.column(c.name(), c.width(), c.text());
         }
         TableView<T> table = b.build().getTableView();
-        table.setPrefHeight(Math.min(420, 60 + 34 * Math.max(3, items.size())));
+        table.setPrefHeight(tablePrefHeight(items.size()));
+        table.getItems().addListener((ListChangeListener<T>) change ->
+            table.setPrefHeight(tablePrefHeight(table.getItems().size())));
         VBox.setVgrow(table, Priority.SOMETIMES);
         return table;
+    }
+
+    private static double tablePrefHeight(int itemCount) {
+        return itemCount == 0 ? 136 : Math.min(420, 38 + 34 * itemCount + 6);
     }
 
     /** Flat section without nested box-inside-box borders: section title + content. */
@@ -263,11 +287,15 @@ public class Ui {
         return pill;
     }
 
-    public static FlowPane stats(String... labelValuePairs) {
-        FlowPane grid = new FlowPane(12, 12);
+    public static HBox stats(String... labelValuePairs) {
+        HBox grid = new HBox(12);
         grid.getStyleClass().add("stat-grid");
         for (int i = 0; i + 1 < labelValuePairs.length; i += 2) {
-            grid.getChildren().add(StatCard.of(labelValuePairs[i], labelValuePairs[i + 1]));
+            VBox card = StatCard.of(labelValuePairs[i], labelValuePairs[i + 1]);
+            card.setMinWidth(130);
+            card.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(card, Priority.ALWAYS);
+            grid.getChildren().add(card);
         }
         return grid;
     }

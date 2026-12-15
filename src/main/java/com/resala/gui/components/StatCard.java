@@ -12,7 +12,8 @@ public final class StatCard {
         VBox card = new VBox(6);
         card.getStyleClass().addAll("card", "stat-card");
         card.setPadding(new Insets(14, 16, 14, 16));
-        card.setMinWidth(160);
+        card.setMinWidth(130);
+        card.setMaxWidth(Double.MAX_VALUE);
 
         Label labelNode = new Label(label);
         labelNode.getStyleClass().add("stat-label");

@@ -25,6 +25,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -33,6 +34,7 @@ import javafx.scene.layout.VBox;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -46,6 +48,7 @@ public class AdminView {
     private final Ui ui;
     private final Shell shell;
     private Runnable current;
+    private TableView<Donation> donationTable;
 
     public AdminView(Ui ui, User user, Runnable onLogout) {
         this(ui, user, onLogout, () -> false, () -> {});
@@ -87,14 +90,15 @@ public class AdminView {
         }
     }
 
-    private void setPageHeaderActions(boolean allowUndo, Node... actions) {
+    private void setPageHeaderActions(String undoScope, Node... actions) {
         List<Node> list = new ArrayList<>();
-        if (allowUndo) {
+        if (undoScope != null) {
             String next = ui.ask("nextUndo");
-            if (next != null) {
-                Button undoBtn = Toolbar.ghost("Undo: " + next, e -> undoLastAction());
+            if (next != null && undoMatchesScope(undoScope, next)) {
+                Button undoBtn = Toolbar.ghost("Undo", e -> undoLastAction());
                 undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 14));
                 undoBtn.setGraphicTextGap(6);
+                undoBtn.setTooltip(new Tooltip("Undo: " + next));
                 list.add(undoBtn);
             }
         }
@@ -106,6 +110,23 @@ public class AdminView {
             }
         }
         shell.setHeaderActions(list.toArray(Node[]::new));
+    }
+
+    private static boolean undoMatchesScope(String scope, String next) {
+        String lower = next.toLowerCase(Locale.ROOT);
+        return switch (scope) {
+            case "DONATIONS" -> lower.contains("donation") || lower.contains("record ");
+            case "VOLUNTEERS" -> lower.contains("assign") || lower.contains("volunteer");
+            case "BENEFICIARIES" -> lower.contains("give ") || lower.contains("beneficiar")
+                || lower.contains("aid") || lower.contains("distribut");
+            default -> false;
+        };
+    }
+
+    void selectFirstDonation() {
+        if (donationTable != null && !donationTable.getItems().isEmpty()) {
+            donationTable.getSelectionModel().select(0);
+        }
     }
 
     // ---------------------------------------------------------------- dashboard and reports
@@ -144,11 +165,11 @@ public class AdminView {
             col("Name", 200, Donor::getName),
             col("Email", 220, d -> nz(d.getEmail())),
             col("Phone", 140, d -> nz(d.getPhone())));
-        TableView<Donation> donationTable = Ui.table(ui.list("allDonations"),
-            col("Date", 110, d -> d.getDate().toString()),
+        donationTable = Ui.table(ui.list("allDonations"),
+            col("Date", 120, d -> d.getDate().toString()),
             col("Donor", 170, d -> names.getOrDefault(d.getDonorId(), "#" + d.getDonorId())),
-            col("Donation", 320, Donation::describe),
-            col("Status", 100, d -> d.getStatus().name()));
+            col("Donation", 380, Donation::describe),
+            col("Status", 110, d -> d.getStatus().name()));
 
         HBox donorSelectionActions = Toolbar.whenSelected(donorTable,
             Toolbar.ghost("Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
@@ -176,7 +197,7 @@ public class AdminView {
         shell.show("Donations", "Donations", "Manage donors, record donations, and issue tax receipts",
             Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
             Ui.sectionWithActions("Donations", donationHeaderActions, donationTable));
-        setPageHeaderActions(true, Toolbar.primary("Record donation", e -> recordDonation(donors)));
+        setPageHeaderActions("DONATIONS", Toolbar.primary("Record donation", e -> recordDonation(donors)));
     }
 
     // ---------------------------------------------------------------- payments
@@ -187,13 +208,13 @@ public class AdminView {
         double totalPaid = payments.stream().filter(Payment::isPaid).mapToDouble(Payment::getAmount).sum();
         double totalFees = payments.stream().filter(Payment::isPaid).mapToDouble(Payment::getFee).sum();
 
-        TableView<Payment> paymentTable = Ui.table(payments,
-            col("Payment #", 90, p -> "#" + p.getId()),
-            col("Donation #", 95, p -> "#" + p.getDonationId()),
-            col("Date", 110, p -> p.getDate() == null ? "" : p.getDate().toString()),
+        TableView<Payment> paymentTable = Ui.readOnlyTable(payments, "No payment transactions yet",
+            col("Payment", 95, p -> "#" + p.getId()),
+            col("Donation", 95, p -> "#" + p.getDonationId()),
+            col("Date", 120, p -> p.getDate() == null ? "" : p.getDate().toString()),
             col("Amount", 130, p -> Ui.money(p.getAmount())),
             col("Fee", 110, p -> Ui.money(p.getFee())),
-            col("Method", 110, Payment::getMethodName),
+            col("Method", 105, Payment::getMethodName),
             col("Status", 100, p -> p.getStatus().name()));
 
         shell.show("Payments", "Payments", "Payment transactions, gateway fees, and settlement status",
@@ -260,12 +281,12 @@ public class AdminView {
         List<Event> events = ui.list("listEvents");
         TableView<Event> eventTable = Ui.table(events,
             col("Event", 220, Event::getTitle),
-            col("Date", 105, e -> e.getDate().toString()),
+            col("Date", 120, e -> e.getDate().toString()),
             col("Where", 140, e -> nz(e.getLocation())),
             col("Type", 115, e -> e.getType() == null ? "" : e.getType().name()),
-            col("Capacity", 80, e -> String.valueOf(e.getCapacity())),
-            col("State", 100, Event::getStatus));
-        TableView<EventRegistration> regTable = Ui.table(List.of(),
+            col("Capacity", 90, e -> String.valueOf(e.getCapacity())),
+            col("State", 115, Event::getStatus));
+        TableView<EventRegistration> regTable = Ui.table(List.of(), "Select an event above to view its registrations",
             col("Ticket", 150, EventRegistration::ticketCode),
             col("User", 90, r -> "#" + r.userId()),
             col("Attended", 90, r -> r.attended() ? "yes" : ""));
@@ -294,7 +315,7 @@ public class AdminView {
         shell.show("Events", "Events", "Plan events, track lifecycle status, and manage attendee registrations",
             Ui.sectionWithActions("Schedule", eventActions, eventTable),
             Ui.sectionWithActions("Selected Event Registrations", regActions, regTable));
-        setPageHeaderActions(false, Toolbar.primary("New event", e -> eventForm(null)));
+        setPageHeaderActions(null, Toolbar.primary("New event", e -> eventForm(null)));
     }
 
     private void eventAction(TableView<Event> table, String action, String done) {
@@ -332,13 +353,13 @@ public class AdminView {
         List<Volunteer> volunteers = ui.list("listVolunteers");
         List<Event> events = ui.list("listEvents");
         TableView<Volunteer> volTable = Ui.table(volunteers,
-            col("Name", 170, Volunteer::getName),
-            col("Phone", 120, v -> nz(v.getPhone())),
+            col("Name", 165, Volunteer::getName),
+            col("Phone", 135, v -> nz(v.getPhone())),
             col("Skills", 170, v -> v.getSkills().stream().map(Skill::name).collect(Collectors.joining(", "))),
-            col("Prefers", 140, v -> v.getPreferredTypes().stream().map(EventType::name).collect(Collectors.joining(", "))),
-            col("Available", 85, v -> v.isAvailable() ? "yes" : "no"),
-            col("Hours", 70, v -> String.valueOf(v.getTotalHours())));
-        TableView<VolunteerAssignment> assignTable = Ui.table(List.of(),
+            col("Prefers", 135, v -> v.getPreferredTypes().stream().map(EventType::name).collect(Collectors.joining(", "))),
+            col("Available", 90, v -> v.isAvailable() ? "yes" : "no"),
+            col("Hours", 75, v -> String.valueOf(v.getTotalHours())));
+        TableView<VolunteerAssignment> assignTable = Ui.table(List.of(), "Select a volunteer above to view assignments",
             col("Event", 220, a -> events.stream().filter(e -> e.getId() == a.eventId()).map(Event::toString).findFirst().orElse("#" + a.eventId())),
             col("Task", 170, VolunteerAssignment::task),
             col("Hours", 70, a -> String.valueOf(a.hours())));
@@ -372,7 +393,7 @@ public class AdminView {
             "Assign qualified volunteers, log hours, and issue certificates at " + Certificate.REQUIRED_HOURS + " hours",
             Ui.sectionWithActions("Roster", volActions, volTable),
             Ui.sectionWithActions("Selected Volunteer Assignments", assignActions, assignTable));
-        setPageHeaderActions(true, Toolbar.primary("Add volunteer", e -> volunteerForm(null)));
+        setPageHeaderActions("VOLUNTEERS", Toolbar.primary("Add volunteer", e -> volunteerForm(null)));
     }
 
     private void volunteerForm(Volunteer existing) {
@@ -420,12 +441,12 @@ public class AdminView {
         List<Beneficiary> people = ui.list("listBeneficiaries");
         TableView<Beneficiary> table = Ui.table(people,
             col("Name", 190, Beneficiary::getName),
-            col("Family", 75, b -> String.valueOf(b.getFamilySize())),
+            col("Family", 80, b -> String.valueOf(b.getFamilySize())),
             col("Needs", 120, b -> b.getNeedType() == null ? "" : b.getNeedType().name()),
-            col("Need level", 95, b -> b.getNeedLevel() + "/5"),
-            col("Since", 105, b -> b.getRegisteredOn().toString()));
-        TableView<Distribution> history = Ui.table(List.of(),
-            col("Date", 110, d -> d.date().toString()),
+            col("Need level", 100, b -> b.getNeedLevel() + "/5"),
+            col("Since", 120, b -> b.getRegisteredOn().toString()));
+        TableView<Distribution> history = Ui.readOnlyTable(List.of(), "Select a beneficiary above to view aid history",
+            col("Date", 120, d -> d.date().toString()),
             col("Aid", 160, Distribution::item),
             col("Quantity", 85, d -> String.valueOf(d.quantity())));
         table.getSelectionModel().selectedItemProperty().addListener((o, a, b) ->
@@ -462,7 +483,7 @@ public class AdminView {
             Ui.section("Program Impact", Toolbar.of(
                 Toolbar.ghost("Add impact note", e -> impactForm()),
                 Toolbar.ghost("Impact report", e -> report("IMPACT")))));
-        setPageHeaderActions(true, Toolbar.primary("Add beneficiary", e -> beneficiaryForm(null)));
+        setPageHeaderActions("BENEFICIARIES", Toolbar.primary("Add beneficiary", e -> beneficiaryForm(null)));
     }
 
     private void beneficiaryForm(Beneficiary existing) {
@@ -639,7 +660,7 @@ public class AdminView {
 
         shell.show("Lookup tables", "Lookup tables", "Manage event types, volunteer skills, and beneficiary need categories",
             new VBox(10, filterBar, table));
-        setPageHeaderActions(false, Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
+        setPageHeaderActions(null, Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
             if (ui.run("addLookup", "table", lookupTable, "name", f.get("name"))) {
                 ui.ok("Added.");
             }
@@ -657,9 +678,9 @@ public class AdminView {
 
     public void showAuditLog() {
         current = this::showAuditLog;
-        TableView<AuditLog> auditTable = Ui.table(ui.<AuditLog>list("auditLog"),
-            col("When", 170, AuditLog::time),
-            col("What happened", 620, AuditLog::action));
+        TableView<AuditLog> auditTable = Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
+            col("When", 185, AuditLog::time),
+            col("What happened", 640, AuditLog::action));
         shell.show("Audit log", "Audit log", "System and event activity log, newest first", auditTable);
     }
 

@@ -41,6 +41,7 @@ public class Shell {
 
         Label logo = new Label("Resala");
         logo.getStyleClass().add("logo");
+        logo.setMaxWidth(Double.MAX_VALUE);
         nav.setPadding(new Insets(12, 8, 12, 8));
         VBox.setVgrow(nav, Priority.ALWAYS);
 
@@ -78,10 +79,14 @@ public class Shell {
 
         title.getStyleClass().add("header-title");
         subtitle.getStyleClass().add("header-subtitle");
+        subtitle.setMinWidth(0);
         VBox titleBlock = new VBox(2, title, subtitle);
+        titleBlock.setMinWidth(0);
+        HBox.setHgrow(titleBlock, Priority.SOMETIMES);
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
         headerActions.setAlignment(Pos.CENTER_RIGHT);
+        headerActions.setMinWidth(Region.USE_PREF_SIZE);
         headerActions.setVisible(false);
         headerActions.setManaged(false);
 
@@ -113,6 +118,11 @@ public class Shell {
     public void setHeaderActions(Node... actions) {
         headerActions.getChildren().clear();
         if (actions != null && actions.length > 0) {
+            for (Node action : actions) {
+                if (action instanceof Region r) {
+                    r.setMinWidth(Region.USE_PREF_SIZE);
+                }
+            }
             headerActions.getChildren().addAll(actions);
             headerActions.setVisible(true);
             headerActions.setManaged(true);

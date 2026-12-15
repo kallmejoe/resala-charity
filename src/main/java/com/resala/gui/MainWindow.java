@@ -39,6 +39,7 @@ public class MainWindow implements ModelObserver {
     private boolean refreshing;
     private boolean darkTheme = false;
     private Runnable themeSync;
+    private Runnable switchToSignUp;
 
     public MainWindow(Stage stage, Controller controller) {
         this.stage = stage;
@@ -81,6 +82,7 @@ public class MainWindow implements ModelObserver {
         currentUser = null;
         portal = null;
         adminView = null;
+        switchToSignUp = null;
         screen.getChildren().setAll(loginScreen());
         stage.setTitle("Resala Charity System");
     }
@@ -133,6 +135,12 @@ public class MainWindow implements ModelObserver {
 
     ClientPortalView portal() {
         return portal;
+    }
+
+    void showSignUpTab() {
+        if (switchToSignUp != null) {
+            switchToSignUp.run();
+        }
     }
 
     /** Logs in through the controller (used by the login button and by the GUI smoke test). */
@@ -309,7 +317,7 @@ public class MainWindow implements ModelObserver {
             signInUser.requestFocus();
         });
 
-        signUpTab.setOnAction(e -> {
+        switchToSignUp = () -> {
             if (!signUpTab.getStyleClass().contains("active")) {
                 signUpTab.getStyleClass().add("active");
             }
@@ -321,7 +329,8 @@ public class MainWindow implements ModelObserver {
             signInPane.setVisible(false);
             signInPane.setManaged(false);
             signUpUser.requestFocus();
-        });
+        };
+        signUpTab.setOnAction(e -> switchToSignUp.run());
 
         VBox card = new VBox(16, brandBlock, tabs, errorBanner, signInPane, signUpPane);
         card.getStyleClass().add("auth-card");

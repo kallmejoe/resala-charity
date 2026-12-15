@@ -60,8 +60,10 @@ public class GuiSnapshots {
         // Each step runs, then the app gets a moment to render (like a real click) before the snapshot.
         List<Object[]> steps = new java.util.ArrayList<>();
         steps.add(new Object[]{"00-login-signin", (Runnable) () -> {}});
+        steps.add(new Object[]{"01-login-signup", (Runnable) () -> window.showSignUpTab()});
         steps.add(new Object[]{"10-admin-dashboard", (Runnable) () -> check(window.login("admin", "admin"), "admin login")});
         steps.add(new Object[]{"11-admin-donations", (Runnable) () -> window.adminView().manageDonations()});
+        steps.add(new Object[]{"11c-admin-donations-selected", (Runnable) () -> window.adminView().selectFirstDonation()});
         steps.add(new Object[]{"11b-admin-payments", (Runnable) () -> window.adminView().managePayments()});
         steps.add(new Object[]{"12-admin-events", (Runnable) () -> window.adminView().manageEvents()});
         steps.add(new Object[]{"13-admin-volunteers", (Runnable) () -> window.adminView().manageVolunteers()});

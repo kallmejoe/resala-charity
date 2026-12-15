@@ -45,6 +45,7 @@ public final class DataTable<T> {
         private final List<ColumnSpec<T>> columns = new ArrayList<>();
         private ObservableList<T> items = FXCollections.observableArrayList();
         private boolean selectable = true;
+        private String emptyText = "No records found";
 
         public Builder<T> column(String name, int width, Function<T, String> mapper) {
             columns.add(new ColumnSpec<>(name, width, mapper));
@@ -61,12 +62,22 @@ public final class DataTable<T> {
             return this;
         }
 
+        public Builder<T> emptyText(String emptyText) {
+            if (emptyText != null && !emptyText.isBlank()) {
+                this.emptyText = emptyText;
+            }
+            return this;
+        }
+
         public DataTable<T> build() {
             TableView<T> table = new TableView<>(items);
             table.getStyleClass().add("table-view");
-            table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+            if (!selectable) {
+                table.getStyleClass().add("read-only-table");
+            }
+            table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
-            Label emptyLabel = new Label("No records found");
+            Label emptyLabel = new Label(emptyText);
             emptyLabel.getStyleClass().add("empty-hint");
             table.setPlaceholder(emptyLabel);
 
@@ -77,7 +88,7 @@ public final class DataTable<T> {
             for (ColumnSpec<T> spec : columns) {
                 TableColumn<T, String> col = new TableColumn<>(spec.name);
                 col.setPrefWidth(spec.width);
-                col.setMinWidth(Math.min(spec.width, 60));
+                col.setMinWidth(Math.min(spec.width, 135));
 
                 col.setCellValueFactory(cellData ->
                     new SimpleStringProperty(spec.mapper.apply(cellData.getValue())));
@@ -88,6 +99,10 @@ public final class DataTable<T> {
             table.setRowFactory(tv -> {
                 TableRow<T> row = new TableRow<>();
                 row.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+                    if (!selectable) {
+                        event.consume();
+                        return;
+                    }
                     if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 1) {
                         return;
                     }
