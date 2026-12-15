@@ -34,4 +34,9 @@ public class ConfigManager {
     public String get(String key){
         return  props.getProperty(key);
     }
+
+    public String get(String key, String defaultValue) {
+        String value = props.getProperty(key);
+        return value == null || value.isBlank() ? defaultValue : value;
+    }
 }

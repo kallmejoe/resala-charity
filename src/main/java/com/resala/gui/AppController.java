@@ -36,7 +36,7 @@ public class AppController implements Controller {
             // ---- account
             case "login" -> facade.login(str(in, "username"), str(in, "password"));
             case "logout" -> { facade.logout(); yield null; }
-            case "register" -> facade.registerAccount(str(in, "username"), str(in, "password"));
+            case "register" -> facade.registerAccount(str(in, "username"), str(in, "email"), str(in, "password"));
             case "currentUser" -> facade.currentUser();
             // ---- donations and payments
             case "myDonations" -> facade.myDonations();
@@ -83,6 +83,9 @@ public class AppController implements Controller {
             case "myVolunteer" -> facade.myVolunteer().orElse(null);
             case "becomeVolunteer" -> facade.becomeVolunteer(str(in, "name"), str(in, "phone"), list(in, "skills", Skill.class),
                 list(in, "preferences", EventType.class));
+            case "updateMyVolunteer" -> facade.updateMyVolunteer(str(in, "name"), str(in, "phone"), list(in, "skills", Skill.class),
+                list(in, "preferences", EventType.class), !in.containsKey("available") || bool(in, "available"));
+            case "volunteerForEvent" -> facade.volunteerForEvent(lng(in, "eventId"), str(in, "task"));
             case "skills" -> facade.skills();
             // ---- beneficiaries
             case "listBeneficiaries" -> facade.listBeneficiaries();
@@ -115,6 +118,8 @@ public class AppController implements Controller {
             case "sendMessage" -> { facade.sendMessage(lng(in, "userId"), str(in, "text")); yield null; }
             case "setChannel" -> { facade.setChannel(str(in, "channel")); yield null; }
             case "channel" -> facade.channel();
+            case "emailConfigured" -> facade.isEmailConfigured();
+            case "lastEmailStatus" -> facade.lastEmailDeliveryStatus();
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
     }

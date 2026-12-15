@@ -28,12 +28,15 @@ public final class FormDialog {
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
+        Optional<Map<String, Object>> result;
         if (owner instanceof Stage stage && stage.getScene() != null
                 && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
-            return showInAppModal(stage, overlay, title, fields);
+            result = showInAppModal(stage, overlay, title, fields);
+        } else {
+            result = showFallbackDialog(owner, title, fields);
         }
-
-        return showFallbackDialog(owner, title, fields);
+        // Esc / backdrop dismiss in ModalOverlay yields null; callers expect a non-null Optional.
+        return result == null ? Optional.empty() : result;
     }
 
     private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields) {
@@ -140,12 +143,7 @@ public final class FormDialog {
                     if (closeCallback != null) closeCallback.accept(Optional.empty());
                 });
 
-                String actionName = title.startsWith("Add ") || title.startsWith("Create ") ? title : "Confirm";
-                if (title.contains("Card Details") || title.contains("Wallet Details")) actionName = "Continue";
-                if (title.startsWith("Register")) actionName = "Register";
-                if (title.startsWith("Reschedule")) actionName = "Reschedule";
-
-                Button submitBtn = new Button(actionName);
+                Button submitBtn = new Button(submitButtonLabel(title));
                 submitBtn.getStyleClass().addAll("btn", "btn-primary");
                 submitBtn.setOnAction(e -> submit());
 
@@ -235,16 +233,30 @@ public final class FormDialog {
             }
             case COMBO -> {
                 ComboBox<String> cb = new ComboBox<>();
-                for (Object opt : field.options()) {
-                    if (opt instanceof Object[] arr) {
-                        for (Object item : arr) cb.getItems().add(item.toString());
-                    } else if (opt instanceof Collection<?> col) {
-                        for (Object item : col) cb.getItems().add(item.toString());
-                    } else {
-                        cb.getItems().add(opt.toString());
+                Object[] opts = field.options();
+                String initialSelection = null;
+
+                if (opts.length > 0 && (opts[0] instanceof Collection<?> || opts[0] instanceof Object[])) {
+                    addComboItems(cb, opts[0]);
+                    if (opts.length >= 2 && opts[1] instanceof String init && !init.isBlank()) {
+                        initialSelection = init;
+                    }
+                } else {
+                    for (Object opt : opts) {
+                        addComboItems(cb, opt);
                     }
                 }
-                if (!cb.getItems().isEmpty()) cb.getSelectionModel().selectFirst();
+
+                if (!field.required()) {
+                    cb.getItems().add(0, "");
+                    cb.setPromptText("None (optional)");
+                }
+
+                if (initialSelection != null && cb.getItems().contains(initialSelection)) {
+                    cb.getSelectionModel().select(initialSelection);
+                } else if (field.required() && !cb.getItems().isEmpty()) {
+                    cb.getSelectionModel().selectFirst();
+                }
                 yield cb;
             }
             case DATE -> {
@@ -274,6 +286,9 @@ public final class FormDialog {
                 CheckBox cb = new CheckBox();
                 if (field.options().length > 0 && field.options()[0] instanceof String label) {
                     cb.setText(label);
+                }
+                if (field.options().length >= 2 && field.options()[1] instanceof Boolean checked) {
+                    cb.setSelected(checked);
                 }
                 yield cb;
             }
@@ -332,7 +347,8 @@ public final class FormDialog {
             case COMBO -> {
                 @SuppressWarnings("unchecked")
                 ComboBox<String> cb = (ComboBox<String>) control;
-                yield cb.getValue();
+                String val = cb.getValue();
+                yield (val == null || val.isBlank()) ? null : val;
             }
             case DATE -> {
                 DatePicker dp = (DatePicker) control;
@@ -342,5 +358,53 @@ public final class FormDialog {
             case TEXTAREA -> ((TextArea) control).getText().trim();
             case CHECKBOX -> ((CheckBox) control).isSelected();
         };
+    }
+
+    private static void addComboItems(ComboBox<String> cb, Object opt) {
+        if (opt instanceof Object[] arr) {
+            for (Object item : arr) {
+                if (item != null) cb.getItems().add(item.toString());
+            }
+        } else if (opt instanceof Collection<?> col) {
+            for (Object item : col) {
+                if (item != null) cb.getItems().add(item.toString());
+            }
+        } else if (opt != null) {
+            cb.getItems().add(opt.toString());
+        }
+    }
+
+    private static String submitButtonLabel(String title) {
+        if (title == null || title.isBlank()) {
+            return "Confirm";
+        }
+        if (title.contains("Card Details") || title.contains("Wallet Details")) {
+            return "Continue";
+        }
+        if (title.startsWith("Add ") || title.startsWith("Create ")) {
+            return title;
+        }
+        if (title.startsWith("Edit ") || title.startsWith("Update ")) {
+            return "Save";
+        }
+        if (title.startsWith("Register")) {
+            return "Register";
+        }
+        if (title.startsWith("Reschedule")) {
+            return "Reschedule";
+        }
+        if (title.startsWith("Donate")) {
+            return "Donate";
+        }
+        if (title.startsWith("Pay ")) {
+            return "Pay";
+        }
+        if (title.startsWith("Send ")) {
+            return "Send";
+        }
+        if (title.startsWith("Become ")) {
+            return "Join as Volunteer";
+        }
+        return "Confirm";
     }
 }

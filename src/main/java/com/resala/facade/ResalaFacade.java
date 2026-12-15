@@ -8,6 +8,7 @@ import com.resala.admin.NeedType;
 import com.resala.admin.RealAdminService;
 import com.resala.admin.Skill;
 import com.resala.auth.AuthService;
+import com.resala.auth.Role;
 import com.resala.auth.SessionManager;
 import com.resala.auth.User;
 import com.resala.beneficiary.Beneficiary;
@@ -73,12 +74,14 @@ public class ResalaFacade {
     private final CommandManager commands;
     private ReportGenerator reports;
     private final Notifier notifier;
+    private final EmailStrategy emailStrategy;
     private final List<ModelObserver> observers = new ArrayList<>();
 
     public ResalaFacade(Connection conn) {
         SessionManager session = new SessionManager();
         this.auth = new AuthService(conn, session);
-        this.notifier = new Notifier(conn, new EmailStrategy());
+        this.emailStrategy = new EmailStrategy();
+        this.notifier = new Notifier(conn, emailStrategy);
         this.donations = new DonationService(conn, notifier);
         this.payments = new PaymentService(conn, new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
         this.events = new EventService(conn);
@@ -199,6 +202,13 @@ public class ResalaFacade {
 
     public User registerAccount(String username, String password) {
         return auth.register(username, password);
+    }
+
+    public User registerAccount(String username, String email, String password) {
+        if (email == null || email.isBlank()) {
+            return auth.register(username, password);
+        }
+        return auth.register(username, email, password, Role.USER);
     }
 
     public User currentUser() {
@@ -362,6 +372,31 @@ public class ResalaFacade {
         return addVolunteer(v);
     }
 
+    /** Updates the logged-in user's own volunteer profile while preserving id and userId. */
+    public Volunteer updateMyVolunteer(String name, String phone, List<Skill> skills, List<EventType> preferences, boolean available) {
+        Volunteer existing = myVolunteer()
+            .orElseThrow(() -> new IllegalStateException("Please register as a volunteer first."));
+        Volunteer updated = new Volunteer(existing.getId(), existing.getUserId(), name, phone, available);
+        updated.setSkills(skills == null ? List.of() : skills);
+        updated.setPreferredTypes(preferences == null ? List.of() : preferences);
+        volunteers.updateVolunteer(existing.getId(), updated);
+        notifyObservers();
+        return volunteers.getVolunteer(existing.getId());
+    }
+
+    /** Self-assigns the logged-in volunteer to an open event. */
+    public VolunteerAssignment volunteerForEvent(long eventId, String task) {
+        Volunteer me = myVolunteer()
+            .orElseThrow(() -> new IllegalStateException("Please register as a volunteer first."));
+        Event event = events.getEvent(eventId);
+        if (!"OPEN".equals(event.getStatus())) {
+            throw new IllegalStateException("You can only volunteer for open events.");
+        }
+        VolunteerAssignment assignment = volunteers.assign(me.getId(), eventId, task);
+        notifyObservers();
+        return assignment;
+    }
+
     public List<Skill> skills() { return volunteers.listSkills(); }
 
     // ================================================================ beneficiaries
@@ -457,11 +492,19 @@ public class ResalaFacade {
         NotificationStrategy strategy = switch (name == null ? "" : name.toUpperCase()) {
             case "SMS" -> new SmsStrategy();
             case "SOCIAL" -> new SocialStrategy();
-            default -> new EmailStrategy();
+            default -> emailStrategy;
         };
         notifier.setStrategy(strategy);
         notifyObservers();
     }
 
     public String channel() { return notifier.getStrategy().getName(); }
+
+    public boolean isEmailConfigured() {
+        return emailStrategy.isConfigured() || EmailStrategy.hasConfiguredApiKey();
+    }
+
+    public String lastEmailDeliveryStatus() {
+        return emailStrategy.getLastDeliveryStatus();
+    }
 }
