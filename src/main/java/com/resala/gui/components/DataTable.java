@@ -88,7 +88,7 @@ public final class DataTable<T> {
             for (ColumnSpec<T> spec : columns) {
                 TableColumn<T, String> col = new TableColumn<>(spec.name);
                 col.setPrefWidth(spec.width);
-                col.setMinWidth(Math.min(spec.width, 135));
+                col.setMinWidth(Math.min(spec.width, 60));
 
                 col.setCellValueFactory(cellData ->
                     new SimpleStringProperty(spec.mapper.apply(cellData.getValue())));

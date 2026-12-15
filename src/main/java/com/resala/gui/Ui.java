@@ -17,6 +17,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -50,6 +51,11 @@ public class Ui {
     public static final String ICON_CALENDAR = "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
     public static final String ICON_VOLUNTEERS = "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75";
     public static final String ICON_ARROW_LEFT = "M19 12H5 M12 19l-7-7 7-7";
+    public static final String ICON_EDIT = "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z M15 5l4 4";
+    public static final String ICON_TRASH = "M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6";
+    public static final String ICON_RECEIPT = "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8";
+    public static final String ICON_SEND = "M22 2L11 13 M22 2l-7 20-4-9-9-4 20-7z";
+    public static final String ICON_PLUS = "M5 12h14 M12 5v14";
 
     private final Stage stage;
     private final Controller controller;
@@ -192,6 +198,28 @@ public class Ui {
         }
         btn.setText(dark ? "Light mode" : "Dark mode");
         btn.setGraphic(icon(dark ? ICON_SUN : ICON_MOON, 15));
+    }
+
+    public static Button iconThemeToggleButton(BooleanSupplier isDarkTheme, Runnable onToggle) {
+        Button btn = new Button();
+        btn.getStyleClass().addAll("btn-icon-quiet", "theme-toggle-icon-btn");
+        syncIconThemeButton(btn, isDarkTheme != null && isDarkTheme.getAsBoolean());
+        btn.setOnAction(e -> {
+            if (onToggle != null) {
+                onToggle.run();
+            }
+            syncIconThemeButton(btn, isDarkTheme != null && isDarkTheme.getAsBoolean());
+        });
+        return btn;
+    }
+
+    public static void syncIconThemeButton(Button btn, boolean dark) {
+        if (btn == null) {
+            return;
+        }
+        btn.setText(null);
+        btn.setGraphic(icon(dark ? ICON_SUN : ICON_MOON, 16));
+        btn.setTooltip(new Tooltip(dark ? "Switch to light mode" : "Switch to dark mode"));
     }
 
     // ---------------------------------------------------------------- widgets

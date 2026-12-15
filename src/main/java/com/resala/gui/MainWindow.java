@@ -161,8 +161,8 @@ public class MainWindow implements ModelObserver {
     }
 
     private Region loginScreen() {
-        Button themeBtn = Ui.themeToggleButton(this::isDarkTheme, this::toggleTheme);
-        themeSync = () -> Ui.syncThemeButton(themeBtn, darkTheme);
+        Button themeBtn = Ui.iconThemeToggleButton(this::isDarkTheme, this::toggleTheme);
+        themeSync = () -> Ui.syncIconThemeButton(themeBtn, darkTheme);
 
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);

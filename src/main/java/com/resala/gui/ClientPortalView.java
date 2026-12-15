@@ -119,9 +119,7 @@ public class ClientPortalView {
     }
 
     public void syncTheme() {
-        boolean dark = isDarkTheme.getAsBoolean();
-        themeBtn.setGraphic(Ui.icon(dark ? Ui.ICON_SUN : Ui.ICON_MOON, 16));
-        themeBtn.setTooltip(new Tooltip(dark ? "Switch to light mode" : "Switch to dark mode"));
+        Ui.syncIconThemeButton(themeBtn, isDarkTheme.getAsBoolean());
     }
 
     /** Called when the model changes: rebuild the screen that is showing. */
@@ -135,9 +133,10 @@ public class ClientPortalView {
     // ---------------------------------------------------------------- top navbar
 
     private HBox buildTopBar() {
-        backBtn = new Button("Back", Ui.icon(Ui.ICON_ARROW_LEFT, 14));
-        backBtn.getStyleClass().addAll("btn", "btn-ghost", "portal-back-btn");
-        backBtn.setGraphicTextGap(6);
+        backBtn = new Button();
+        backBtn.getStyleClass().add("btn-icon-quiet");
+        backBtn.setGraphic(Ui.icon(Ui.ICON_ARROW_LEFT, 16));
+        backBtn.setTooltip(new Tooltip("Back to Home"));
         backBtn.setOnAction(e -> showHome());
 
         Label brand = new Label("Resala");
@@ -145,16 +144,16 @@ public class ClientPortalView {
         brand.setCursor(Cursor.HAND);
         brand.setOnMouseClicked(e -> showHome());
 
-        HBox left = new HBox(12, backBtn, brand);
+        HBox left = new HBox(10, backBtn, brand);
         left.setAlignment(Pos.CENTER_LEFT);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         notifBtn = new Button();
-        notifBtn.getStyleClass().addAll("btn", "btn-ghost", "icon-btn");
+        notifBtn.getStyleClass().add("btn-icon-quiet");
         notifBtn.setGraphic(Ui.icon(Ui.ICON_BELL, 16));
-        notifBtn.setTooltip(new Tooltip("Inbox notifications"));
+        notifBtn.setTooltip(new Tooltip("Inbox"));
         notifBtn.setOnAction(e -> handleNotificationsClick());
 
         notifBadge = new Label();
@@ -163,29 +162,29 @@ public class ClientPortalView {
         notifBadge.setVisible(false);
         notifBadge.setManaged(false);
         StackPane.setAlignment(notifBadge, Pos.TOP_RIGHT);
-        StackPane.setMargin(notifBadge, new Insets(-4, -4, 0, 0));
+        StackPane.setMargin(notifBadge, new Insets(-2, -2, 0, 0));
 
         StackPane notifWrap = new StackPane(notifBtn, notifBadge);
         notifWrap.setPickOnBounds(false);
 
-        themeBtn = new Button();
-        themeBtn.getStyleClass().addAll("btn", "btn-ghost", "icon-btn");
-        themeBtn.setOnAction(e -> {
+        themeBtn = Ui.iconThemeToggleButton(this.isDarkTheme, () -> {
             onToggleTheme.run();
             syncTheme();
         });
 
-        profileBtn = new Button("Profile", Ui.icon(Ui.ICON_USER, 15));
-        profileBtn.getStyleClass().addAll("btn", "btn-ghost", "portal-nav-btn");
-        profileBtn.setGraphicTextGap(7);
+        profileBtn = new Button();
+        profileBtn.getStyleClass().add("btn-icon-quiet");
+        profileBtn.setGraphic(Ui.icon(Ui.ICON_USER, 16));
+        profileBtn.setTooltip(new Tooltip("Profile"));
         profileBtn.setOnAction(e -> showProfile());
 
-        Button logoutBtn = new Button("Log out", Ui.icon(Ui.ICON_LOGOUT, 15));
-        logoutBtn.getStyleClass().addAll("btn", "btn-ghost", "portal-nav-btn");
-        logoutBtn.setGraphicTextGap(7);
+        Button logoutBtn = new Button();
+        logoutBtn.getStyleClass().add("btn-icon-quiet");
+        logoutBtn.setGraphic(Ui.icon(Ui.ICON_LOGOUT, 16));
+        logoutBtn.setTooltip(new Tooltip("Log out"));
         logoutBtn.setOnAction(e -> onLogout.run());
 
-        HBox right = new HBox(10, notifWrap, themeBtn, profileBtn, logoutBtn);
+        HBox right = new HBox(6, notifWrap, themeBtn, profileBtn, logoutBtn);
         right.setAlignment(Pos.CENTER_RIGHT);
 
         HBox bar = new HBox(16, left, spacer, right);
@@ -1066,7 +1065,7 @@ public class ClientPortalView {
         Label k = new Label(key);
         k.getStyleClass().add("detail-key");
         VBox box = new VBox(3, k, valueNode);
-        box.setAlignment(Pos.CENTER_LEFT);
+        box.setAlignment(Pos.TOP_LEFT);
         return box;
     }
 

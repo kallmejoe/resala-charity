@@ -52,6 +52,7 @@ public class GuiSnapshots {
         seed(facade, conn);
 
         Stage stage = new Stage();
+        stage.setResizable(false);
         MainWindow window = new MainWindow(stage, new AppController(facade));
         facade.registerObserver(window);
         window.showLogin();

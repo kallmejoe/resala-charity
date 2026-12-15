@@ -87,7 +87,7 @@ public class ConfirmDialog {
                         || title.toLowerCase().contains("archive") || message.toLowerCase().contains("archive");
 
                 Button confirmBtn = new Button(isDelete ? "Delete" : "Confirm");
-                confirmBtn.getStyleClass().addAll("btn", isDelete ? "btn-danger" : "btn-primary");
+                confirmBtn.getStyleClass().addAll("btn", isDelete ? "btn-danger-solid" : "btn-primary");
                 confirmBtn.setOnAction(e -> {
                     if (closeCallback != null) closeCallback.accept(true);
                 });

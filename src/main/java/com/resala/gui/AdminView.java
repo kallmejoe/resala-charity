@@ -95,10 +95,11 @@ public class AdminView {
         if (undoScope != null) {
             String next = ui.ask("nextUndo");
             if (next != null && undoMatchesScope(undoScope, next)) {
-                Button undoBtn = Toolbar.ghost("Undo", e -> undoLastAction());
-                undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 14));
-                undoBtn.setGraphicTextGap(6);
+                Button undoBtn = new Button();
+                undoBtn.getStyleClass().add("btn-icon-quiet");
+                undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
                 undoBtn.setTooltip(new Tooltip("Undo: " + next));
+                undoBtn.setOnAction(e -> undoLastAction());
                 list.add(undoBtn);
             }
         }
@@ -172,14 +173,14 @@ public class AdminView {
             col("Status", 110, d -> d.getStatus().name()));
 
         HBox donorSelectionActions = Toolbar.whenSelected(donorTable,
-            Toolbar.ghost("Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
+            Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
             Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(d -> {
                 String text = ui.ask("yearlyStatement", "donorId", d.getId(), "year", LocalDate.now().getYear());
                 if (text != null) {
                     ui.preview("Yearly statement", text);
                 }
             }, this::selectFirst)),
-            Toolbar.danger("Delete", e -> selected(donorTable).ifPresentOrElse(d -> {
+            Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(donorTable).ifPresentOrElse(d -> {
                 if (ui.confirm("Delete donor", "Delete " + d.getName() + "?") && ui.run("deleteDonor", "id", d.getId())) {
                     ui.ok("Donor deleted.");
                 }
@@ -294,12 +295,12 @@ public class AdminView {
             regTable.getItems().setAll(e == null ? List.of() : ui.<EventRegistration>list("registrationsFor", "eventId", e.getId())));
 
         HBox eventActions = Toolbar.whenSelected(eventTable,
-            Toolbar.ghost("Edit", e -> selected(eventTable).ifPresentOrElse(this::eventForm, this::selectFirst)),
+            Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(eventTable).ifPresentOrElse(this::eventForm, this::selectFirst)),
             Toolbar.ghost("Open", e -> eventAction(eventTable, "openEvent", "Registration is open.")),
             Toolbar.ghost("Start", e -> eventAction(eventTable, "startEvent", "Event started.")),
             Toolbar.ghost("Complete", e -> eventAction(eventTable, "completeEvent", "Event completed.")),
             Toolbar.ghost("Send reminder", e -> eventAction(eventTable, "sendReminder", "Reminder sent to attendees.")),
-            Toolbar.danger("Delete", e -> selected(eventTable).ifPresentOrElse(ev -> {
+            Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(eventTable).ifPresentOrElse(ev -> {
                 if (ui.confirm("Delete event", "Delete " + ev.getTitle() + "? Attendees will be told.")) {
                     eventAction(eventTable, "deleteEvent", "Event deleted.");
                 }
@@ -367,7 +368,7 @@ public class AdminView {
             assignTable.getItems().setAll(v == null ? List.of() : ui.<VolunteerAssignment>list("assignmentsOf", "volunteerId", v.getId())));
 
         HBox volActions = Toolbar.whenSelected(volTable,
-            Toolbar.ghost("Edit", e -> selected(volTable).ifPresentOrElse(this::volunteerForm, this::selectFirst)),
+            Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(volTable).ifPresentOrElse(this::volunteerForm, this::selectFirst)),
             Toolbar.ghost("Assign to event", e -> selected(volTable).ifPresentOrElse(v -> assignForm(v, events), this::selectFirst)),
             Toolbar.ghost("Certificate", e -> selected(volTable).ifPresentOrElse(v -> {
                 Certificate c = ui.ask("certificate", "volunteerId", v.getId());
@@ -375,7 +376,7 @@ public class AdminView {
                     ui.preview("Certificate", c.text());
                 }
             }, this::selectFirst)),
-            Toolbar.danger("Delete", e -> selected(volTable).ifPresentOrElse(v -> {
+            Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(volTable).ifPresentOrElse(v -> {
                 if (ui.confirm("Delete volunteer", "Delete " + v.getName() + "?") && ui.run("deleteVolunteer", "id", v.getId())) {
                     ui.ok("Volunteer deleted.");
                 }
@@ -463,9 +464,9 @@ public class AdminView {
         });
 
         HBox beneficiaryActions = Toolbar.whenSelected(table,
-            Toolbar.ghost("Edit", e -> selected(table).ifPresentOrElse(this::beneficiaryForm, this::selectFirst)),
+            Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(table).ifPresentOrElse(this::beneficiaryForm, this::selectFirst)),
             Toolbar.ghost("Give aid", e -> selected(table).ifPresentOrElse(this::giveAidForm, this::selectFirst)),
-            Toolbar.danger("Delete", e -> selected(table).ifPresentOrElse(b -> {
+            Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(table).ifPresentOrElse(b -> {
                 if (ui.confirm("Delete beneficiary", "Delete " + b.getName() + "?") && ui.run("deleteBeneficiary", "id", b.getId())) {
                     ui.ok("Beneficiary deleted.");
                 }
@@ -578,6 +579,30 @@ public class AdminView {
             }
         });
 
+        Button sendMsgBtn = Toolbar.primary("Send message", e -> selected(table).ifPresentOrElse(u -> ui.form("Message to " + u.getUsername(),
+                field("text", "Message", Type.TEXTAREA, true)).ifPresent(f -> {
+            if (ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"))) {
+                if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
+                    String status = ui.ask("lastEmailStatus");
+                    if ("SENT".equals(status)) {
+                        ui.ok("Email delivered via Resend and saved to inbox.");
+                    } else if ("SKIPPED_NO_API_KEY".equals(status)) {
+                        ui.ok("Saved to in-app inbox (no Resend API key configured — external email skipped).");
+                    } else if ("SKIPPED_LOCAL_ADDRESS".equals(status)) {
+                        ui.ok("Saved to in-app inbox (local address — external email skipped).");
+                    } else if (status != null && status.startsWith("FAILED:")) {
+                        ui.info("Saved to in-app inbox (Resend delivery failed: " + status + ").");
+                    } else {
+                        ui.ok("Sent by " + channel.getValue() + ".");
+                    }
+                } else {
+                    ui.ok("Sent by " + channel.getValue() + ".");
+                }
+            }
+        }), this::selectFirst));
+        sendMsgBtn.setGraphic(Ui.icon(Ui.ICON_SEND, 14));
+        sendMsgBtn.setGraphicTextGap(7);
+
         HBox userActions = Toolbar.whenSelected(table,
             Toolbar.ghost("Make admin / user", e -> selected(table).ifPresentOrElse(u -> {
                 String role = u.getRole() == Role.ADMIN ? "USER" : "ADMIN";
@@ -590,27 +615,7 @@ public class AdminView {
                     ui.ok(u.getUsername() + (u.isActive() ? " disabled." : " enabled."));
                 }
             }, this::selectFirst)),
-            Toolbar.primary("Send message", e -> selected(table).ifPresentOrElse(u -> ui.form("Message to " + u.getUsername(),
-                    field("text", "Message", Type.TEXTAREA, true)).ifPresent(f -> {
-                if (ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"))) {
-                    if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
-                        String status = ui.ask("lastEmailStatus");
-                        if ("SENT".equals(status)) {
-                            ui.ok("Email delivered via Resend and saved to inbox.");
-                        } else if ("SKIPPED_NO_API_KEY".equals(status)) {
-                            ui.ok("Saved to in-app inbox (no Resend API key configured — external email skipped).");
-                        } else if ("SKIPPED_LOCAL_ADDRESS".equals(status)) {
-                            ui.ok("Saved to in-app inbox (local address — external email skipped).");
-                        } else if (status != null && status.startsWith("FAILED:")) {
-                            ui.info("Saved to in-app inbox (Resend delivery failed: " + status + ").");
-                        } else {
-                            ui.ok("Sent by " + channel.getValue() + ".");
-                        }
-                    } else {
-                        ui.ok("Sent by " + channel.getValue() + ".");
-                    }
-                }
-            }), this::selectFirst)));
+            sendMsgBtn);
 
         HBox channelRow = new HBox(12, channel, resendStatus);
         channelRow.setAlignment(Pos.CENTER_LEFT);
@@ -646,7 +651,7 @@ public class AdminView {
                     ui.ok("Renamed.");
                 }
             }), this::selectFirst)),
-            Toolbar.danger("Delete", e -> selected(table).ifPresentOrElse(r -> {
+            Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(table).ifPresentOrElse(r -> {
                 if (ui.confirm("Delete", "Delete '" + r + "'?") && ui.run("deleteLookup", "table", lookupTable, "id", lookupId(r))) {
                     ui.ok("Deleted.");
                 }

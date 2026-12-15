@@ -1,5 +1,6 @@
 package com.resala.gui.components;
 
+import com.resala.gui.Ui;
 import javafx.beans.binding.BooleanBinding;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -8,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 
 public final class Toolbar {
@@ -57,6 +59,28 @@ public final class Toolbar {
     public static Button danger(String text, EventHandler<ActionEvent> onAction) {
         Button btn = new Button(text);
         btn.getStyleClass().addAll("btn", "btn-danger");
+        btn.setOnAction(onAction);
+        return btn;
+    }
+
+    public static Button icon(String svgPath, String tooltip, EventHandler<ActionEvent> onAction) {
+        Button btn = new Button();
+        btn.getStyleClass().addAll("btn-icon-quiet", "toolbar-icon-btn");
+        btn.setGraphic(Ui.icon(svgPath, 15));
+        if (tooltip != null && !tooltip.isBlank()) {
+            btn.setTooltip(new Tooltip(tooltip));
+        }
+        btn.setOnAction(onAction);
+        return btn;
+    }
+
+    public static Button iconDanger(String svgPath, String tooltip, EventHandler<ActionEvent> onAction) {
+        Button btn = new Button();
+        btn.getStyleClass().addAll("btn-icon-quiet", "btn-icon-danger", "toolbar-icon-btn");
+        btn.setGraphic(Ui.icon(svgPath, 15));
+        if (tooltip != null && !tooltip.isBlank()) {
+            btn.setTooltip(new Tooltip(tooltip));
+        }
         btn.setOnAction(onAction);
         return btn;
     }

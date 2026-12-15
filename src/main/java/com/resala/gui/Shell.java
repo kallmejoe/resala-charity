@@ -6,7 +6,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -45,31 +47,43 @@ public class Shell {
         nav.setPadding(new Insets(12, 8, 12, 8));
         VBox.setVgrow(nav, Priority.ALWAYS);
 
-        VBox userBox = new VBox(3);
-        userBox.getStyleClass().add("sidebar-user-box");
         Label name = new Label(user.getUsername());
         name.getStyleClass().add("sidebar-user-name");
+        name.setTextOverrun(OverrunStyle.ELLIPSIS);
+        name.setMinWidth(0);
         Label role = new Label(user.getRole().name());
         role.getStyleClass().addAll("role-badge", user.getRole().name().equals("ADMIN") ? "role-badge-admin" : "role-badge-user");
+        role.setMinWidth(Region.USE_PREF_SIZE);
         HBox nameRow = new HBox(6, name, role);
         nameRow.setAlignment(Pos.CENTER_LEFT);
+        nameRow.setMinWidth(0);
         Label email = new Label(user.getEmail());
         email.getStyleClass().add("sidebar-user-meta");
-        userBox.getChildren().addAll(nameRow, email);
+        email.setTextOverrun(OverrunStyle.ELLIPSIS);
+        email.setMinWidth(0);
+        VBox userInfo = new VBox(2, nameRow, email);
+        userInfo.setMinWidth(0);
+        HBox.setHgrow(userInfo, Priority.ALWAYS);
 
-        themeButton = Ui.themeToggleButton(this.isDarkTheme, onToggleTheme);
-        themeButton.setMaxWidth(Double.MAX_VALUE);
-        themeButton.setAlignment(Pos.CENTER_LEFT);
+        themeButton = Ui.iconThemeToggleButton(this.isDarkTheme, onToggleTheme);
+        themeButton.getStyleClass().add("sidebar-icon-btn");
 
-        Button logout = new Button("Log out", Ui.icon(Ui.ICON_LOGOUT, 14));
-        logout.getStyleClass().addAll("btn", "btn-ghost");
-        logout.setGraphicTextGap(8);
-        logout.setMaxWidth(Double.MAX_VALUE);
-        logout.setAlignment(Pos.CENTER_LEFT);
+        Button logout = new Button();
+        logout.getStyleClass().addAll("btn-icon-quiet", "sidebar-icon-btn");
+        logout.setGraphic(Ui.icon(Ui.ICON_LOGOUT, 15));
+        logout.setTooltip(new Tooltip("Log out"));
         logout.setOnAction(e -> onLogout.run());
 
+        HBox iconActions = new HBox(2, themeButton, logout);
+        iconActions.setAlignment(Pos.CENTER_RIGHT);
+        iconActions.setMinWidth(Region.USE_PREF_SIZE);
+
+        HBox userBox = new HBox(8, userInfo, iconActions);
+        userBox.getStyleClass().add("sidebar-user-box");
+        userBox.setAlignment(Pos.CENTER_LEFT);
+
         footer.setPadding(new Insets(8, 8, 12, 8));
-        footer.getChildren().addAll(userBox, themeButton, logout);
+        footer.getChildren().add(userBox);
 
         VBox sidebar = new VBox(logo, nav, footer);
         sidebar.getStyleClass().add("sidebar");
@@ -98,6 +112,7 @@ public class Shell {
         content.setPadding(new Insets(20, 24, 24, 24));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("content-area");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
@@ -133,7 +148,7 @@ public class Shell {
     }
 
     public void syncTheme() {
-        Ui.syncThemeButton(themeButton, isDarkTheme.getAsBoolean());
+        Ui.syncIconThemeButton(themeButton, isDarkTheme.getAsBoolean());
     }
 
     public void show(String navLabel, String heading, String sub, Node... nodes) {
