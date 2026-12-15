@@ -9,25 +9,45 @@ import com.resala.gui.components.StatCard;
 import com.resala.gui.components.Toast;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
 /**
  * Small helper the views share (not a pattern): sends user actions to the Controller, shows errors as
- * toasts, and builds the common widgets (tables, cards, forms).
+ * toasts, and builds the common widgets (tables, sections, icons, forms).
  */
 public class Ui {
+
+    // Lucide-style 24x24 SVG path data (crisp vector icons, zero emojis)
+    public static final String ICON_MOON = "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z";
+    public static final String ICON_SUN = "M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41 M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z";
+    public static final String ICON_UNDO = "M3 7v6h6 M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13";
+    public static final String ICON_LOGOUT = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9";
+    public static final String ICON_CHECK = "M20 6L9 17l-5-5";
+    public static final String ICON_BELL = "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0";
+    public static final String ICON_USER = "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
+    public static final String ICON_DONATE = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
+    public static final String ICON_CALENDAR = "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
+    public static final String ICON_VOLUNTEERS = "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75";
 
     private final Stage stage;
     private final Controller controller;
@@ -119,6 +139,49 @@ public class Ui {
         return items.stream().filter(i -> i.toString().equals(chosen.toString())).findFirst().orElse(null);
     }
 
+    // ---------------------------------------------------------------- icons & theme toggle
+
+    public static Node icon(String svgPathData) {
+        return icon(svgPathData, 15);
+    }
+
+    public static Node icon(String svgPathData, double size) {
+        SVGPath path = new SVGPath();
+        path.setContent(svgPathData);
+        path.getStyleClass().add("ui-icon");
+        double scale = size / 24.0;
+        path.setScaleX(scale);
+        path.setScaleY(scale);
+
+        StackPane box = new StackPane(new Group(path));
+        box.setMinSize(size, size);
+        box.setPrefSize(size, size);
+        box.setMaxSize(size, size);
+        return box;
+    }
+
+    public static Button themeToggleButton(BooleanSupplier isDarkTheme, Runnable onToggle) {
+        Button btn = new Button();
+        btn.getStyleClass().addAll("btn", "btn-ghost", "theme-toggle-btn");
+        btn.setGraphicTextGap(8);
+        syncThemeButton(btn, isDarkTheme != null && isDarkTheme.getAsBoolean());
+        btn.setOnAction(e -> {
+            if (onToggle != null) {
+                onToggle.run();
+            }
+            syncThemeButton(btn, isDarkTheme != null && isDarkTheme.getAsBoolean());
+        });
+        return btn;
+    }
+
+    public static void syncThemeButton(Button btn, boolean dark) {
+        if (btn == null) {
+            return;
+        }
+        btn.setText(dark ? "Light mode" : "Dark mode");
+        btn.setGraphic(icon(dark ? ICON_SUN : ICON_MOON, 15));
+    }
+
     // ---------------------------------------------------------------- widgets
 
     public record Column<T>(String name, int width, Function<T, String> text) {}
@@ -139,6 +202,38 @@ public class Ui {
         return table;
     }
 
+    /** Flat section without nested box-inside-box borders: section title + content. */
+    public static VBox section(String title, Node... children) {
+        return sectionWithActions(title, null, children);
+    }
+
+    /** Flat section without nested box-inside-box borders: section title + right action bar + content. */
+    public static VBox sectionWithActions(String title, Node actionBar, Node... children) {
+        VBox box = new VBox(8);
+        box.getStyleClass().add("flat-section");
+        if ((title != null && !title.isBlank()) || actionBar != null) {
+            HBox header = new HBox(12);
+            header.getStyleClass().add("section-header");
+            header.setAlignment(Pos.CENTER_LEFT);
+            header.setMinHeight(32);
+            if (title != null && !title.isBlank()) {
+                Label heading = new Label(title);
+                heading.getStyleClass().add("section-title");
+                header.getChildren().add(heading);
+            }
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            header.getChildren().add(spacer);
+            if (actionBar != null) {
+                header.getChildren().add(actionBar);
+            }
+            box.getChildren().add(header);
+        }
+        box.getChildren().addAll(children);
+        return box;
+    }
+
+    /** Kept for backward compatibility with ClientPortalView until its separate redesign. */
     public static VBox card(String title, Node... children) {
         Label heading = new Label(title);
         heading.getStyleClass().add("card-title");
@@ -147,6 +242,13 @@ public class Ui {
         box.getStyleClass().add("section-card");
         box.setPadding(new Insets(16));
         return box;
+    }
+
+    public static Label statusPill(String text, boolean ok) {
+        Label pill = new Label(text);
+        pill.getStyleClass().addAll("status-pill", ok ? "status-pill-ok" : "status-pill-muted");
+        pill.setWrapText(true);
+        return pill;
     }
 
     public static FlowPane stats(String... labelValuePairs) {

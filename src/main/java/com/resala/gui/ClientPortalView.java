@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 import static com.resala.gui.Ui.col;
 import static com.resala.gui.Ui.field;
@@ -36,13 +37,21 @@ public class ClientPortalView {
     private TableView<Event> openEventTable;
 
     public ClientPortalView(Ui ui, User user, Runnable onLogout) {
+        this(ui, user, onLogout, () -> false, () -> {});
+    }
+
+    public ClientPortalView(Ui ui, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.ui = ui;
-        this.shell = new Shell(user, onLogout);
+        this.shell = new Shell(user, onLogout, isDarkTheme, onToggleTheme);
         shell.addNav("My donations", this::showMyDonations);
         shell.addNav("Events", this::showMyEvents);
         shell.addNav("Volunteering", this::showMyHours);
         shell.addNav("Inbox", this::showInbox);
         showMyDonations();
+    }
+
+    public void syncTheme() {
+        shell.syncTheme();
     }
 
     public Region getRoot() {

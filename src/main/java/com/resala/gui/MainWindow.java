@@ -11,6 +11,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -31,9 +33,12 @@ public class MainWindow implements ModelObserver {
     private final Stage stage;
     private final Ui ui;
     private final StackPane screen = new StackPane();
+    private final StackPane root;
     private ClientPortalView portal;
     private AdminView adminView;
     private boolean refreshing;
+    private boolean darkTheme = false;
+    private Runnable themeSync;
 
     public MainWindow(Stage stage, Controller controller) {
         this.stage = stage;
@@ -44,14 +49,32 @@ public class MainWindow implements ModelObserver {
         overlay.getStyleClass().add("modal-overlay");
         overlay.setVisible(false);
         overlay.setManaged(false);
-        StackPane root = new StackPane(screen, overlay);
-        root.getStyleClass().add("root");
+        this.root = new StackPane(screen, overlay);
+        this.root.getStyleClass().add("root");
 
         Scene scene = new Scene(root, 1280, 800);
         scene.getProperties().put(ModalOverlay.OVERLAY_PROPERTY, overlay);
         scene.getStylesheets().add(MainWindow.class.getResource("/styles.css").toExternalForm());
         stage.setScene(scene);
         stage.setTitle("Resala Charity System");
+    }
+
+    public boolean isDarkTheme() {
+        return darkTheme;
+    }
+
+    public void toggleTheme() {
+        darkTheme = !darkTheme;
+        if (darkTheme) {
+            if (!root.getStyleClass().contains("dark-theme")) {
+                root.getStyleClass().add("dark-theme");
+            }
+        } else {
+            root.getStyleClass().remove("dark-theme");
+        }
+        if (themeSync != null) {
+            themeSync.run();
+        }
     }
 
     public void showLogin() {
@@ -65,12 +88,14 @@ public class MainWindow implements ModelObserver {
     public void showFor(Role role) {
         if (role == Role.ADMIN) {
             portal = null;
-            adminView = new AdminView(ui, currentUser, this::logout);
+            adminView = new AdminView(ui, currentUser, this::logout, this::isDarkTheme, this::toggleTheme);
+            themeSync = adminView::syncTheme;
             screen.getChildren().setAll(adminView.getRoot());
             stage.setTitle("Resala Charity System - Admin");
         } else {
             adminView = null;
-            portal = new ClientPortalView(ui, currentUser, this::logout);
+            portal = new ClientPortalView(ui, currentUser, this::logout, this::isDarkTheme, this::toggleTheme);
+            themeSync = portal::syncTheme;
             screen.getChildren().setAll(portal.getRoot());
             stage.setTitle("Resala Charity System - My portal");
         }
@@ -128,51 +153,211 @@ public class MainWindow implements ModelObserver {
     }
 
     private Region loginScreen() {
+        Button themeBtn = Ui.themeToggleButton(this::isDarkTheme, this::toggleTheme);
+        themeSync = () -> Ui.syncThemeButton(themeBtn, darkTheme);
+
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+        HBox topBar = new HBox(topSpacer, themeBtn);
+        topBar.getStyleClass().add("auth-topbar");
+        topBar.setAlignment(Pos.CENTER_RIGHT);
+
         Label title = new Label("Resala");
         title.getStyleClass().add("auth-brand-title");
-        Label subtitle = new Label("Charity management system");
+        Label subtitle = new Label("Sign in to your account");
         subtitle.getStyleClass().add("auth-brand-subtitle");
+        VBox brandBlock = new VBox(4, title, subtitle);
 
-        TextField username = new TextField();
-        username.setPromptText("Username");
-        username.getStyleClass().add("input");
-        PasswordField password = new PasswordField();
-        password.setPromptText("Password");
-        password.getStyleClass().add("input");
+        Button signInTab = new Button("Sign In");
+        signInTab.getStyleClass().addAll("auth-tab", "active");
+        signInTab.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(signInTab, Priority.ALWAYS);
 
-        Button login = new Button("Log in");
-        login.getStyleClass().addAll("btn", "btn-primary", "auth-submit-btn");
-        login.setMaxWidth(Double.MAX_VALUE);
-        login.setDefaultButton(true);
-        login.setOnAction(e -> login(username.getText(), password.getText()));
+        Button signUpTab = new Button("Create Account");
+        signUpTab.getStyleClass().add("auth-tab");
+        signUpTab.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(signUpTab, Priority.ALWAYS);
 
-        Button register = new Button("Create an account");
-        register.getStyleClass().addAll("btn", "btn-ghost");
-        register.setMaxWidth(Double.MAX_VALUE);
-        register.setOnAction(e -> {
-            if (username.getText().isBlank() || password.getText().isBlank()) {
-                ui.info("Type a username and a password, then press Create an account.");
-            } else if (ui.ask("register", "username", username.getText(), "password", password.getText()) != null) {
-                login(username.getText(), password.getText());
-            }
-        });
+        HBox tabs = new HBox(4, signInTab, signUpTab);
+        tabs.getStyleClass().add("auth-tabs");
 
-        Label hint = new Label("Demo accounts:  admin / admin   and   user / user");
+        Label errorBanner = new Label();
+        errorBanner.getStyleClass().addAll("auth-banner", "auth-banner-error");
+        errorBanner.setWrapText(true);
+        errorBanner.setMaxWidth(Double.MAX_VALUE);
+        errorBanner.setVisible(false);
+        errorBanner.setManaged(false);
+
+        // ---- Sign In pane
+        TextField signInUser = new TextField();
+        signInUser.setPromptText("Enter your username");
+        signInUser.getStyleClass().add("input");
+
+        PasswordField signInPass = new PasswordField();
+        signInPass.setPromptText("Enter your password");
+        signInPass.getStyleClass().add("input");
+
+        Button signInSubmit = new Button("Sign In");
+        signInSubmit.getStyleClass().addAll("btn", "btn-primary", "auth-submit-btn");
+        signInSubmit.setMaxWidth(Double.MAX_VALUE);
+
+        Label hint = new Label("Demo accounts: admin / admin · user / user");
         hint.getStyleClass().add("auth-hint-text");
+        hint.setWrapText(true);
         VBox hintBox = new VBox(hint);
         hintBox.getStyleClass().add("auth-hint-box");
 
-        VBox card = new VBox(12, title, subtitle, username, password, login, register, hintBox);
+        VBox signInPane = new VBox(12,
+            labeledField("Username", signInUser),
+            labeledField("Password", signInPass),
+            signInSubmit,
+            hintBox);
+
+        Runnable submitSignIn = () -> {
+            String u = signInUser.getText();
+            String p = signInPass.getText();
+            if (u == null || u.isBlank() || p == null || p.isEmpty()) {
+                showAuthError(errorBanner, "Please enter both your username and password.");
+                return;
+            }
+            clearAuthError(errorBanner);
+            if (!login(u.trim(), p)) {
+                showAuthError(errorBanner, "Sign in failed. Check your username and password.");
+            }
+        };
+        signInSubmit.setOnAction(e -> submitSignIn.run());
+        signInUser.setOnAction(e -> signInPass.requestFocus());
+        signInPass.setOnAction(e -> submitSignIn.run());
+
+        // ---- Create Account (Sign Up) pane
+        TextField signUpUser = new TextField();
+        signUpUser.setPromptText("Choose a username");
+        signUpUser.getStyleClass().add("input");
+
+        TextField signUpEmail = new TextField();
+        signUpEmail.setPromptText("you@example.com");
+        signUpEmail.getStyleClass().add("input");
+
+        PasswordField signUpPass = new PasswordField();
+        signUpPass.setPromptText("Create a password");
+        signUpPass.getStyleClass().add("input");
+
+        PasswordField signUpConfirm = new PasswordField();
+        signUpConfirm.setPromptText("Re-enter your password");
+        signUpConfirm.getStyleClass().add("input");
+
+        Button signUpSubmit = new Button("Create Account");
+        signUpSubmit.getStyleClass().addAll("btn", "btn-primary", "auth-submit-btn");
+        signUpSubmit.setMaxWidth(Double.MAX_VALUE);
+
+        VBox signUpPane = new VBox(12,
+            labeledField("Username", signUpUser),
+            labeledField("Email", signUpEmail),
+            labeledField("Password", signUpPass),
+            labeledField("Confirm Password", signUpConfirm),
+            signUpSubmit);
+        signUpPane.setVisible(false);
+        signUpPane.setManaged(false);
+
+        Runnable submitSignUp = () -> {
+            String u = signUpUser.getText() == null ? "" : signUpUser.getText().trim();
+            String em = signUpEmail.getText() == null ? "" : signUpEmail.getText().trim();
+            String p = signUpPass.getText() == null ? "" : signUpPass.getText();
+            String c = signUpConfirm.getText() == null ? "" : signUpConfirm.getText();
+            if (u.isEmpty()) {
+                showAuthError(errorBanner, "Username is required.");
+                return;
+            }
+            if (em.isEmpty() || !em.contains("@") || em.startsWith("@") || em.endsWith("@")) {
+                showAuthError(errorBanner, "Please enter a valid email address (e.g. you@example.com).");
+                return;
+            }
+            if (p.isBlank()) {
+                showAuthError(errorBanner, "Password is required.");
+                return;
+            }
+            if (!p.equals(c)) {
+                showAuthError(errorBanner, "Passwords do not match.");
+                return;
+            }
+            clearAuthError(errorBanner);
+            User created = ui.ask("register", "username", u, "email", em, "password", p);
+            if (created == null) {
+                showAuthError(errorBanner, "Could not create account. Try a different username or email.");
+                return;
+            }
+            login(u, p);
+        };
+        signUpSubmit.setOnAction(e -> submitSignUp.run());
+        signUpUser.setOnAction(e -> signUpEmail.requestFocus());
+        signUpEmail.setOnAction(e -> signUpPass.requestFocus());
+        signUpPass.setOnAction(e -> signUpConfirm.requestFocus());
+        signUpConfirm.setOnAction(e -> submitSignUp.run());
+
+        // ---- Tab switching
+        signInTab.setOnAction(e -> {
+            if (!signInTab.getStyleClass().contains("active")) {
+                signInTab.getStyleClass().add("active");
+            }
+            signUpTab.getStyleClass().remove("active");
+            subtitle.setText("Sign in to your account");
+            clearAuthError(errorBanner);
+            signInPane.setVisible(true);
+            signInPane.setManaged(true);
+            signUpPane.setVisible(false);
+            signUpPane.setManaged(false);
+            signInUser.requestFocus();
+        });
+
+        signUpTab.setOnAction(e -> {
+            if (!signUpTab.getStyleClass().contains("active")) {
+                signUpTab.getStyleClass().add("active");
+            }
+            signInTab.getStyleClass().remove("active");
+            subtitle.setText("Create a new member account");
+            clearAuthError(errorBanner);
+            signUpPane.setVisible(true);
+            signUpPane.setManaged(true);
+            signInPane.setVisible(false);
+            signInPane.setManaged(false);
+            signUpUser.requestFocus();
+        });
+
+        VBox card = new VBox(16, brandBlock, tabs, errorBanner, signInPane, signUpPane);
         card.getStyleClass().add("auth-card");
-        card.setPadding(new Insets(32));
-        card.setMaxWidth(380);
+        card.setPadding(new Insets(30, 34, 30, 34));
+        card.setMaxWidth(410);
+        card.setMinWidth(380);
         card.setMaxHeight(Region.USE_PREF_SIZE);
 
-        StackPane screenPane = new StackPane(card);
-        screenPane.getStyleClass().add("auth-screen");
+        StackPane center = new StackPane(card);
         StackPane.setAlignment(card, Pos.CENTER);
-        VBox.setVgrow(screenPane, Priority.ALWAYS);
-        Platform.runLater(username::requestFocus);
+
+        BorderPane screenPane = new BorderPane();
+        screenPane.getStyleClass().add("auth-screen");
+        screenPane.setTop(topBar);
+        screenPane.setCenter(center);
+        Platform.runLater(signInUser::requestFocus);
         return screenPane;
+    }
+
+    private static VBox labeledField(String labelText, Region field) {
+        Label label = new Label(labelText);
+        label.getStyleClass().add("form-label");
+        VBox box = new VBox(5, label, field);
+        field.setMaxWidth(Double.MAX_VALUE);
+        return box;
+    }
+
+    private static void showAuthError(Label banner, String message) {
+        banner.setText(message);
+        banner.setVisible(true);
+        banner.setManaged(true);
+    }
+
+    private static void clearAuthError(Label banner) {
+        banner.setText("");
+        banner.setVisible(false);
+        banner.setManaged(false);
     }
 }

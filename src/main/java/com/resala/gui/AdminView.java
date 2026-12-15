@@ -19,40 +19,50 @@ import com.resala.payment.Payment;
 import com.resala.volunteer.Certificate;
 import com.resala.volunteer.Volunteer;
 import com.resala.volunteer.VolunteerAssignment;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
 import static com.resala.gui.Ui.col;
 import static com.resala.gui.Ui.field;
 
-/** The ADMIN pages: donations, events, volunteers, beneficiaries, users, lookup tables, audit log, undo. */
+/** The ADMIN pages: dashboard, donations, payments, events, volunteers, beneficiaries, users, lookups, audit log. */
 public class AdminView {
 
     private final Ui ui;
     private final Shell shell;
-    private final Button undoButton;
     private Runnable current;
 
     public AdminView(Ui ui, User user, Runnable onLogout) {
+        this(ui, user, onLogout, () -> false, () -> {});
+    }
+
+    public AdminView(Ui ui, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.ui = ui;
-        this.shell = new Shell(user, onLogout);
+        this.shell = new Shell(user, onLogout, isDarkTheme, onToggleTheme);
         shell.addNav("Dashboard", this::showDashboard);
         shell.addNav("Donations", this::manageDonations);
+        shell.addNav("Payments", this::managePayments);
         shell.addNav("Events", this::manageEvents);
         shell.addNav("Volunteers", this::manageVolunteers);
         shell.addNav("Beneficiaries", this::manageBeneficiaries);
         shell.addNav("Users & messages", this::showUsers);
         shell.addNav("Lookup tables", this::showLookups);
         shell.addNav("Audit log", this::showAuditLog);
-        undoButton = shell.addFooterButton("Undo", this::undoLastAction);
         showDashboard();
     }
 
@@ -60,10 +70,11 @@ public class AdminView {
         return shell.getRoot();
     }
 
+    public void syncTheme() {
+        shell.syncTheme();
+    }
+
     public void refresh() {
-        String next = ui.ask("nextUndo");
-        undoButton.setText(next == null ? "Undo" : "Undo: " + next);
-        undoButton.setDisable(next == null);
         if (current != null) {
             current.run();
         }
@@ -74,6 +85,27 @@ public class AdminView {
         if (undone != null) {
             ui.ok("Undone: " + undone);
         }
+    }
+
+    private void setPageHeaderActions(boolean allowUndo, Node... actions) {
+        List<Node> list = new ArrayList<>();
+        if (allowUndo) {
+            String next = ui.ask("nextUndo");
+            if (next != null) {
+                Button undoBtn = Toolbar.ghost("Undo: " + next, e -> undoLastAction());
+                undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 14));
+                undoBtn.setGraphicTextGap(6);
+                list.add(undoBtn);
+            }
+        }
+        if (actions != null) {
+            for (Node a : actions) {
+                if (a != null) {
+                    list.add(a);
+                }
+            }
+        }
+        shell.setHeaderActions(list.toArray(Node[]::new));
     }
 
     // ---------------------------------------------------------------- dashboard and reports
@@ -87,13 +119,12 @@ public class AdminView {
                 "Events", String.valueOf(ui.list("listEvents").size()),
                 "Volunteers", String.valueOf(ui.list("listVolunteers").size()),
                 "Beneficiaries", String.valueOf(ui.list("listBeneficiaries").size())),
-            Ui.card("Reports",
-                Ui.hint("All three reports follow the same steps (header, title, body, totals, footer)."),
+            Ui.section("Reports",
+                Ui.hint("Generate formatted summary reports for donations, volunteers, and program impact."),
                 Toolbar.of(
                     Toolbar.primary("Donation report", e -> report("DONATIONS")),
                     Toolbar.ghost("Volunteer report", e -> report("VOLUNTEERS")),
                     Toolbar.ghost("Impact report", e -> report("IMPACT")))));
-        refreshUndoLabel();
     }
 
     private void report(String type) {
@@ -103,12 +134,6 @@ public class AdminView {
         }
     }
 
-    private void refreshUndoLabel() {
-        String next = ui.ask("nextUndo");
-        undoButton.setText(next == null ? "Undo" : "Undo: " + next);
-        undoButton.setDisable(next == null);
-    }
-
     // ---------------------------------------------------------------- donations
 
     public void manageDonations() {
@@ -116,41 +141,66 @@ public class AdminView {
         List<Donor> donors = ui.list("listDonors");
         Map<Long, String> names = donors.stream().collect(Collectors.toMap(Donor::getId, Donor::getName));
         TableView<Donor> donorTable = Ui.table(donors,
-            col("Name", 200, Donor::getName), col("Email", 200, d -> nz(d.getEmail())), col("Phone", 130, d -> nz(d.getPhone())));
+            col("Name", 200, Donor::getName),
+            col("Email", 220, d -> nz(d.getEmail())),
+            col("Phone", 140, d -> nz(d.getPhone())));
         TableView<Donation> donationTable = Ui.table(ui.list("allDonations"),
-            col("Date", 100, d -> d.getDate().toString()),
-            col("Donor", 160, d -> names.getOrDefault(d.getDonorId(), "#" + d.getDonorId())),
-            col("Donation", 300, Donation::describe),
+            col("Date", 110, d -> d.getDate().toString()),
+            col("Donor", 170, d -> names.getOrDefault(d.getDonorId(), "#" + d.getDonorId())),
+            col("Donation", 320, Donation::describe),
             col("Status", 100, d -> d.getStatus().name()));
-        TableView<Payment> paymentTable = Ui.table(ui.list("paymentHistory"),
-            col("Payment", 80, p -> "#" + p.getId()), col("Donation", 80, p -> "#" + p.getDonationId()),
-            col("Amount", 120, p -> Ui.money(p.getAmount())), col("Fee", 100, p -> Ui.money(p.getFee())),
-            col("Method", 90, Payment::getMethodName), col("Status", 90, p -> p.getStatus().name()));
 
-        shell.show("Donations", "Donations", "Donors, donations (online, check, in-kind), receipts and payments",
-            Ui.card("Donors", Toolbar.of(
-                Toolbar.primary("Add donor", e -> donorForm(null)),
-                Toolbar.ghost("Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
-                Toolbar.danger("Delete", e -> selected(donorTable).ifPresentOrElse(d -> {
-                    if (ui.confirm("Delete donor", "Delete " + d.getName() + "?") && ui.run("deleteDonor", "id", d.getId())) {
-                        ui.ok("Donor deleted.");
-                    }
-                }, this::selectFirst)),
-                Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(d -> {
-                    String text = ui.ask("yearlyStatement", "donorId", d.getId(), "year", LocalDate.now().getYear());
-                    if (text != null) {
-                        ui.preview("Yearly statement", text);
-                    }
-                }, this::selectFirst))), donorTable),
-            Ui.card("Donations", Toolbar.of(
-                Toolbar.primary("Record donation", e -> recordDonation(donors)),
-                Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst)),
-                Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
-                    if (ui.run("cancelDonation", "donationId", d.getId())) {
-                        ui.ok("Donation cancelled.");
-                    }
-                }, this::selectFirst))), donationTable),
-            Ui.card("Payments", paymentTable));
+        HBox donorSelectionActions = Toolbar.whenSelected(donorTable,
+            Toolbar.ghost("Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
+            Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(d -> {
+                String text = ui.ask("yearlyStatement", "donorId", d.getId(), "year", LocalDate.now().getYear());
+                if (text != null) {
+                    ui.preview("Yearly statement", text);
+                }
+            }, this::selectFirst)),
+            Toolbar.danger("Delete", e -> selected(donorTable).ifPresentOrElse(d -> {
+                if (ui.confirm("Delete donor", "Delete " + d.getName() + "?") && ui.run("deleteDonor", "id", d.getId())) {
+                    ui.ok("Donor deleted.");
+                }
+            }, this::selectFirst)));
+        HBox donorHeaderActions = Toolbar.of(donorSelectionActions, Toolbar.ghost("Add donor", e -> donorForm(null)));
+
+        HBox donationHeaderActions = Toolbar.whenSelected(donationTable,
+            Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst)),
+            Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
+                if (ui.run("cancelDonation", "donationId", d.getId())) {
+                    ui.ok("Donation cancelled.");
+                }
+            }, this::selectFirst)));
+
+        shell.show("Donations", "Donations", "Manage donors, record donations, and issue tax receipts",
+            Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
+            Ui.sectionWithActions("Donations", donationHeaderActions, donationTable));
+        setPageHeaderActions(true, Toolbar.primary("Record donation", e -> recordDonation(donors)));
+    }
+
+    // ---------------------------------------------------------------- payments
+
+    public void managePayments() {
+        current = this::managePayments;
+        List<Payment> payments = ui.list("paymentHistory");
+        double totalPaid = payments.stream().filter(Payment::isPaid).mapToDouble(Payment::getAmount).sum();
+        double totalFees = payments.stream().filter(Payment::isPaid).mapToDouble(Payment::getFee).sum();
+
+        TableView<Payment> paymentTable = Ui.table(payments,
+            col("Payment #", 90, p -> "#" + p.getId()),
+            col("Donation #", 95, p -> "#" + p.getDonationId()),
+            col("Date", 110, p -> p.getDate() == null ? "" : p.getDate().toString()),
+            col("Amount", 130, p -> Ui.money(p.getAmount())),
+            col("Fee", 110, p -> Ui.money(p.getFee())),
+            col("Method", 110, Payment::getMethodName),
+            col("Status", 100, p -> p.getStatus().name()));
+
+        shell.show("Payments", "Payments", "Payment transactions, gateway fees, and settlement status",
+            Ui.stats("Total Paid", Ui.money(totalPaid),
+                "Processing Fees", Ui.money(totalFees),
+                "Transactions", String.valueOf(payments.size())),
+            paymentTable);
     }
 
     private void donorForm(Donor existing) {
@@ -209,34 +259,42 @@ public class AdminView {
         current = this::manageEvents;
         List<Event> events = ui.list("listEvents");
         TableView<Event> eventTable = Ui.table(events,
-            col("Event", 220, Event::getTitle), col("Date", 100, e -> e.getDate().toString()),
-            col("Where", 130, e -> nz(e.getLocation())), col("Type", 110, e -> e.getType() == null ? "" : e.getType().name()),
-            col("Capacity", 80, e -> String.valueOf(e.getCapacity())), col("State", 100, Event::getStatus));
+            col("Event", 220, Event::getTitle),
+            col("Date", 105, e -> e.getDate().toString()),
+            col("Where", 140, e -> nz(e.getLocation())),
+            col("Type", 115, e -> e.getType() == null ? "" : e.getType().name()),
+            col("Capacity", 80, e -> String.valueOf(e.getCapacity())),
+            col("State", 100, Event::getStatus));
         TableView<EventRegistration> regTable = Ui.table(List.of(),
-            col("Ticket", 140, EventRegistration::ticketCode), col("User", 80, r -> "#" + r.userId()),
+            col("Ticket", 150, EventRegistration::ticketCode),
+            col("User", 90, r -> "#" + r.userId()),
             col("Attended", 90, r -> r.attended() ? "yes" : ""));
         eventTable.getSelectionModel().selectedItemProperty().addListener((o, a, e) ->
             regTable.getItems().setAll(e == null ? List.of() : ui.<EventRegistration>list("registrationsFor", "eventId", e.getId())));
 
-        shell.show("Events", "Events", "Planned -> Open -> Ongoing -> Completed; attendees are told about every change",
-            Ui.card("Events", Toolbar.of(
-                Toolbar.primary("New event", e -> eventForm(null)),
-                Toolbar.ghost("Edit", e -> selected(eventTable).ifPresentOrElse(this::eventForm, this::selectFirst)),
-                Toolbar.ghost("Open", e -> eventAction(eventTable, "openEvent", "Registration is open.")),
-                Toolbar.ghost("Start", e -> eventAction(eventTable, "startEvent", "Event started.")),
-                Toolbar.ghost("Complete", e -> eventAction(eventTable, "completeEvent", "Event completed.")),
-                Toolbar.ghost("Send reminder", e -> eventAction(eventTable, "sendReminder", "Reminder sent to attendees.")),
-                Toolbar.danger("Delete", e -> selected(eventTable).ifPresentOrElse(ev -> {
-                    if (ui.confirm("Delete event", "Delete " + ev.getTitle() + "? Attendees will be told.")) {
-                        eventAction(eventTable, "deleteEvent", "Event deleted.");
-                    }
-                }, this::selectFirst))), eventTable),
-            Ui.card("Registrations of the selected event", Toolbar.of(Toolbar.ghost("Mark attended", e ->
-                selected(regTable).ifPresentOrElse(r -> {
-                    if (ui.run("markAttended", "registrationId", r.id())) {
-                        ui.ok("Attendance saved.");
-                    }
-                }, this::selectFirst))), regTable));
+        HBox eventActions = Toolbar.whenSelected(eventTable,
+            Toolbar.ghost("Edit", e -> selected(eventTable).ifPresentOrElse(this::eventForm, this::selectFirst)),
+            Toolbar.ghost("Open", e -> eventAction(eventTable, "openEvent", "Registration is open.")),
+            Toolbar.ghost("Start", e -> eventAction(eventTable, "startEvent", "Event started.")),
+            Toolbar.ghost("Complete", e -> eventAction(eventTable, "completeEvent", "Event completed.")),
+            Toolbar.ghost("Send reminder", e -> eventAction(eventTable, "sendReminder", "Reminder sent to attendees.")),
+            Toolbar.danger("Delete", e -> selected(eventTable).ifPresentOrElse(ev -> {
+                if (ui.confirm("Delete event", "Delete " + ev.getTitle() + "? Attendees will be told.")) {
+                    eventAction(eventTable, "deleteEvent", "Event deleted.");
+                }
+            }, this::selectFirst)));
+
+        HBox regActions = Toolbar.whenSelected(regTable,
+            Toolbar.ghost("Mark attended", e -> selected(regTable).ifPresentOrElse(r -> {
+                if (ui.run("markAttended", "registrationId", r.id())) {
+                    ui.ok("Attendance saved.");
+                }
+            }, this::selectFirst)));
+
+        shell.show("Events", "Events", "Plan events, track lifecycle status, and manage attendee registrations",
+            Ui.sectionWithActions("Schedule", eventActions, eventTable),
+            Ui.sectionWithActions("Selected Event Registrations", regActions, regTable));
+        setPageHeaderActions(false, Toolbar.primary("New event", e -> eventForm(null)));
     }
 
     private void eventAction(TableView<Event> table, String action, String done) {
@@ -249,12 +307,13 @@ public class AdminView {
 
     private void eventForm(Event existing) {
         List<EventType> types = ui.list("eventTypes");
+        String currentType = (existing != null && existing.getType() != null) ? existing.getType().toString() : null;
         ui.form(existing == null ? "New event" : "Edit event (attendees will be told)",
             field("title", "Title", Type.TEXT, true, existing == null ? "" : existing.getTitle()),
             field("date", "Date", Type.DATE, true, existing == null ? LocalDate.now().plusDays(7) : existing.getDate()),
             field("location", "Location", Type.TEXT, false, existing == null ? "" : nz(existing.getLocation())),
             field("capacity", "Capacity", Type.NUMBER, true, existing == null ? "50" : String.valueOf(existing.getCapacity())),
-            field("type", "Type", Type.COMBO, false, types.stream().map(EventType::toString).toList())
+            field("type", "Type", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentType)
         ).ifPresent(f -> {
             EventType type = Ui.pick(types, f.get("type"));
             Object[] values = {"title", f.get("title"), "date", f.get("date"), "location", f.get("location"),
@@ -273,51 +332,60 @@ public class AdminView {
         List<Volunteer> volunteers = ui.list("listVolunteers");
         List<Event> events = ui.list("listEvents");
         TableView<Volunteer> volTable = Ui.table(volunteers,
-            col("Name", 170, Volunteer::getName), col("Phone", 120, v -> nz(v.getPhone())),
+            col("Name", 170, Volunteer::getName),
+            col("Phone", 120, v -> nz(v.getPhone())),
             col("Skills", 170, v -> v.getSkills().stream().map(Skill::name).collect(Collectors.joining(", "))),
             col("Prefers", 140, v -> v.getPreferredTypes().stream().map(EventType::name).collect(Collectors.joining(", "))),
-            col("Available", 80, v -> v.isAvailable() ? "yes" : "no"), col("Hours", 70, v -> String.valueOf(v.getTotalHours())));
+            col("Available", 85, v -> v.isAvailable() ? "yes" : "no"),
+            col("Hours", 70, v -> String.valueOf(v.getTotalHours())));
         TableView<VolunteerAssignment> assignTable = Ui.table(List.of(),
             col("Event", 220, a -> events.stream().filter(e -> e.getId() == a.eventId()).map(Event::toString).findFirst().orElse("#" + a.eventId())),
-            col("Task", 160, VolunteerAssignment::task), col("Hours", 70, a -> String.valueOf(a.hours())));
+            col("Task", 170, VolunteerAssignment::task),
+            col("Hours", 70, a -> String.valueOf(a.hours())));
         volTable.getSelectionModel().selectedItemProperty().addListener((o, a, v) ->
             assignTable.getItems().setAll(v == null ? List.of() : ui.<VolunteerAssignment>list("assignmentsOf", "volunteerId", v.getId())));
 
-        shell.show("Volunteers", "Volunteers", "Assign qualified volunteers, log hours, issue certificates at "
-                + Certificate.REQUIRED_HOURS + " hours",
-            Ui.card("Volunteers", Toolbar.of(
-                Toolbar.primary("Add volunteer", e -> volunteerForm(null)),
-                Toolbar.ghost("Edit", e -> selected(volTable).ifPresentOrElse(this::volunteerForm, this::selectFirst)),
-                Toolbar.ghost("Assign to event", e -> selected(volTable).ifPresentOrElse(v -> assignForm(v, events), this::selectFirst)),
-                Toolbar.ghost("Certificate", e -> selected(volTable).ifPresentOrElse(v -> {
-                    Certificate c = ui.ask("certificate", "volunteerId", v.getId());
-                    if (c != null) {
-                        ui.preview("Certificate", c.text());
-                    }
-                }, this::selectFirst)),
-                Toolbar.danger("Delete", e -> selected(volTable).ifPresentOrElse(v -> {
-                    if (ui.confirm("Delete volunteer", "Delete " + v.getName() + "?") && ui.run("deleteVolunteer", "id", v.getId())) {
-                        ui.ok("Volunteer deleted.");
-                    }
-                }, this::selectFirst))), volTable),
-            Ui.card("Assignments of the selected volunteer", Toolbar.of(Toolbar.ghost("Log hours", e ->
-                selected(assignTable).ifPresentOrElse(a -> ui.form("Log hours",
-                        field("hours", "Hours worked", Type.NUMBER, true)).ifPresent(f -> {
-                    if (ui.run("logHours", "assignmentId", a.id(), "hours", f.get("hours"))) {
-                        ui.ok("Hours logged.");
-                    }
-                }), this::selectFirst))), assignTable));
+        HBox volActions = Toolbar.whenSelected(volTable,
+            Toolbar.ghost("Edit", e -> selected(volTable).ifPresentOrElse(this::volunteerForm, this::selectFirst)),
+            Toolbar.ghost("Assign to event", e -> selected(volTable).ifPresentOrElse(v -> assignForm(v, events), this::selectFirst)),
+            Toolbar.ghost("Certificate", e -> selected(volTable).ifPresentOrElse(v -> {
+                Certificate c = ui.ask("certificate", "volunteerId", v.getId());
+                if (c != null) {
+                    ui.preview("Certificate", c.text());
+                }
+            }, this::selectFirst)),
+            Toolbar.danger("Delete", e -> selected(volTable).ifPresentOrElse(v -> {
+                if (ui.confirm("Delete volunteer", "Delete " + v.getName() + "?") && ui.run("deleteVolunteer", "id", v.getId())) {
+                    ui.ok("Volunteer deleted.");
+                }
+            }, this::selectFirst)));
+
+        HBox assignActions = Toolbar.whenSelected(assignTable,
+            Toolbar.ghost("Log hours", e -> selected(assignTable).ifPresentOrElse(a -> ui.form("Log hours",
+                    field("hours", "Hours worked", Type.NUMBER, true)).ifPresent(f -> {
+                if (ui.run("logHours", "assignmentId", a.id(), "hours", f.get("hours"))) {
+                    ui.ok("Hours logged.");
+                }
+            }), this::selectFirst)));
+
+        shell.show("Volunteers", "Volunteers",
+            "Assign qualified volunteers, log hours, and issue certificates at " + Certificate.REQUIRED_HOURS + " hours",
+            Ui.sectionWithActions("Roster", volActions, volTable),
+            Ui.sectionWithActions("Selected Volunteer Assignments", assignActions, assignTable));
+        setPageHeaderActions(true, Toolbar.primary("Add volunteer", e -> volunteerForm(null)));
     }
 
     private void volunteerForm(Volunteer existing) {
         List<Skill> skills = ui.list("skills");
         List<EventType> types = ui.list("eventTypes");
+        String currentSkill = (existing != null && !existing.getSkills().isEmpty()) ? existing.getSkills().get(0).toString() : null;
+        String currentPref = (existing != null && !existing.getPreferredTypes().isEmpty()) ? existing.getPreferredTypes().get(0).toString() : null;
         ui.form(existing == null ? "Add volunteer" : "Edit volunteer",
             field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
             field("phone", "Phone", Type.TEXT, false, existing == null ? "" : nz(existing.getPhone())),
-            field("skill", "Main skill", Type.COMBO, false, skills.stream().map(Skill::toString).toList()),
-            field("preference", "Preferred kind of event", Type.COMBO, false, types.stream().map(EventType::toString).toList()),
-            field("available", "Available", Type.CHECKBOX, false, "Available for assignments")
+            field("skill", "Main skill", Type.COMBO, false, skills.stream().map(Skill::toString).toList(), currentSkill),
+            field("preference", "Preferred kind of event", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
+            field("available", "Available", Type.CHECKBOX, false, "Available for assignments", existing == null ? Boolean.TRUE : Boolean.valueOf(existing.isAvailable()))
         ).ifPresent(f -> {
             Skill skill = Ui.pick(skills, f.get("skill"));
             EventType pref = Ui.pick(types, f.get("preference"));
@@ -351,12 +419,15 @@ public class AdminView {
         current = this::manageBeneficiaries;
         List<Beneficiary> people = ui.list("listBeneficiaries");
         TableView<Beneficiary> table = Ui.table(people,
-            col("Name", 180, Beneficiary::getName), col("Family", 70, b -> String.valueOf(b.getFamilySize())),
-            col("Needs", 110, b -> b.getNeedType() == null ? "" : b.getNeedType().name()),
-            col("Need level", 90, b -> b.getNeedLevel() + "/5"), col("Since", 100, b -> b.getRegisteredOn().toString()));
+            col("Name", 190, Beneficiary::getName),
+            col("Family", 75, b -> String.valueOf(b.getFamilySize())),
+            col("Needs", 120, b -> b.getNeedType() == null ? "" : b.getNeedType().name()),
+            col("Need level", 95, b -> b.getNeedLevel() + "/5"),
+            col("Since", 105, b -> b.getRegisteredOn().toString()));
         TableView<Distribution> history = Ui.table(List.of(),
-            col("Date", 100, d -> d.date().toString()), col("Aid", 140, Distribution::item),
-            col("Quantity", 80, d -> String.valueOf(d.quantity())));
+            col("Date", 110, d -> d.date().toString()),
+            col("Aid", 160, Distribution::item),
+            col("Quantity", 85, d -> String.valueOf(d.quantity())));
         table.getSelectionModel().selectedItemProperty().addListener((o, a, b) ->
             history.getItems().setAll(b == null ? List.of() : ui.<Distribution>list("aidHistory", "beneficiaryId", b.getId())));
 
@@ -370,31 +441,37 @@ public class AdminView {
             }
         });
 
+        HBox beneficiaryActions = Toolbar.whenSelected(table,
+            Toolbar.ghost("Edit", e -> selected(table).ifPresentOrElse(this::beneficiaryForm, this::selectFirst)),
+            Toolbar.ghost("Give aid", e -> selected(table).ifPresentOrElse(this::giveAidForm, this::selectFirst)),
+            Toolbar.danger("Delete", e -> selected(table).ifPresentOrElse(b -> {
+                if (ui.confirm("Delete beneficiary", "Delete " + b.getName() + "?") && ui.run("deleteBeneficiary", "id", b.getId())) {
+                    ui.ok("Beneficiary deleted.");
+                }
+            }, this::selectFirst)));
+
+        HBox distributeControls = new HBox(10, policyBox, Toolbar.primary("Distribute...", e -> distributeForm()));
+        distributeControls.setAlignment(Pos.CENTER_LEFT);
+
         shell.show("Beneficiaries", "Beneficiaries", "Who needs what, what they received, and the impact of our programs",
-            Ui.card("Beneficiaries", Toolbar.of(
-                Toolbar.primary("Add", e -> beneficiaryForm(null)),
-                Toolbar.ghost("Edit", e -> selected(table).ifPresentOrElse(this::beneficiaryForm, this::selectFirst)),
-                Toolbar.ghost("Give aid", e -> selected(table).ifPresentOrElse(this::giveAidForm, this::selectFirst)),
-                Toolbar.danger("Delete", e -> selected(table).ifPresentOrElse(b -> {
-                    if (ui.confirm("Delete beneficiary", "Delete " + b.getName() + "?") && ui.run("deleteBeneficiary", "id", b.getId())) {
-                        ui.ok("Beneficiary deleted.");
-                    }
-                }, this::selectFirst))), table),
-            Ui.card("Aid history of the selected beneficiary", history),
-            Ui.card("Distribute to everyone who needs it",
-                Ui.hint("Pick how items are split, then distribute. Nobody gets the same aid twice within 30 days."),
-                new HBox(10, policyBox, Toolbar.primary("Distribute...", e -> distributeForm()))),
-            Ui.card("Program impact", Toolbar.of(
-                Toolbar.primary("Add impact note", e -> impactForm()),
+            Ui.sectionWithActions("Registry", beneficiaryActions, table),
+            Ui.section("Selected Beneficiary Aid History", history),
+            Ui.section("Aid Distribution",
+                Ui.hint("Select an allocation policy, then distribute available units. Nobody receives the same aid twice within 30 days."),
+                distributeControls),
+            Ui.section("Program Impact", Toolbar.of(
+                Toolbar.ghost("Add impact note", e -> impactForm()),
                 Toolbar.ghost("Impact report", e -> report("IMPACT")))));
+        setPageHeaderActions(true, Toolbar.primary("Add beneficiary", e -> beneficiaryForm(null)));
     }
 
     private void beneficiaryForm(Beneficiary existing) {
         List<NeedType> needs = ui.list("needTypes");
+        String currentNeed = (existing != null && existing.getNeedType() != null) ? existing.getNeedType().toString() : null;
         ui.form(existing == null ? "Add beneficiary" : "Edit beneficiary",
             field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
             field("familySize", "Family size", Type.NUMBER, true, existing == null ? "1" : String.valueOf(existing.getFamilySize())),
-            field("needType", "Main need", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
+            field("needType", "Main need", Type.COMBO, true, needs.stream().map(NeedType::toString).toList(), currentNeed),
             field("needLevel", "Need level (1 low - 5 urgent)", Type.NUMBER, true, existing == null ? "3" : String.valueOf(existing.getNeedLevel()))
         ).ifPresent(f -> {
             Object[] values = {"id", existing == null ? 0 : existing.getId(), "name", f.get("name"), "familySize", f.get("familySize"),
@@ -449,36 +526,79 @@ public class AdminView {
         current = this::showUsers;
         List<User> users = ui.list("users");
         TableView<User> table = Ui.table(users,
-            col("Username", 150, User::getUsername), col("Email", 220, User::getEmail),
-            col("Role", 80, u -> u.getRole().name()), col("Active", 70, u -> u.isActive() ? "yes" : "no"));
+            col("Username", 160, User::getUsername),
+            col("Email", 230, User::getEmail),
+            col("Role", 85, u -> u.getRole().name()),
+            col("Active", 75, u -> u.isActive() ? "yes" : "no"));
+
         ComboBox<String> channel = new ComboBox<>();
         channel.getItems().setAll("EMAIL", "SMS", "SOCIAL");
-        channel.setValue(ui.ask("channel"));
+        String currentChannel = ui.ask("channel");
+        channel.setValue(currentChannel);
+
+        Boolean emailConfigured = ui.ask("emailConfigured");
+        boolean resendReady = Boolean.TRUE.equals(emailConfigured);
+        Label resendStatus = Ui.statusPill(
+            resendReady
+                ? "Resend API connected — emails will be delivered externally and saved to inbox."
+                : "Local inbox mode — RESEND_API_KEY is not set; messages are saved to the user's in-app inbox silently.",
+            resendReady);
+        boolean isEmail = "EMAIL".equalsIgnoreCase(currentChannel);
+        resendStatus.setVisible(isEmail);
+        resendStatus.setManaged(isEmail);
+
         channel.setOnAction(e -> {
-            if (ui.run("setChannel", "channel", channel.getValue())) {
-                ui.ok("Messages now go out by " + channel.getValue());
+            String selectedChannel = channel.getValue();
+            if (ui.run("setChannel", "channel", selectedChannel)) {
+                boolean emailMode = "EMAIL".equalsIgnoreCase(selectedChannel);
+                resendStatus.setVisible(emailMode);
+                resendStatus.setManaged(emailMode);
+                ui.ok("Messages now go out by " + selectedChannel);
             }
         });
-        shell.show("Users & messages", "Users & messages", "Accounts, roles and messaging (CR7: one message screen)",
-            Ui.card("Users", Toolbar.of(
-                Toolbar.ghost("Make admin / user", e -> selected(table).ifPresentOrElse(u -> {
-                    String role = u.getRole() == Role.ADMIN ? "USER" : "ADMIN";
-                    if (ui.run("manageUser", "user", u, "role", role)) {
-                        ui.ok(u.getUsername() + " is now " + role + ".");
-                    }
-                }, this::selectFirst)),
-                Toolbar.ghost("Enable / disable", e -> selected(table).ifPresentOrElse(u -> {
-                    if (ui.run("manageUser", "user", u, "active", !u.isActive())) {
-                        ui.ok(u.getUsername() + (u.isActive() ? " disabled." : " enabled."));
-                    }
-                }, this::selectFirst)),
-                Toolbar.primary("Send message", e -> selected(table).ifPresentOrElse(u -> ui.form("Message to " + u.getUsername(),
-                        field("text", "Message", Type.TEXTAREA, true)).ifPresent(f -> {
-                    if (ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"))) {
+
+        HBox userActions = Toolbar.whenSelected(table,
+            Toolbar.ghost("Make admin / user", e -> selected(table).ifPresentOrElse(u -> {
+                String role = u.getRole() == Role.ADMIN ? "USER" : "ADMIN";
+                if (ui.run("manageUser", "user", u, "role", role)) {
+                    ui.ok(u.getUsername() + " is now " + role + ".");
+                }
+            }, this::selectFirst)),
+            Toolbar.ghost("Enable / disable", e -> selected(table).ifPresentOrElse(u -> {
+                if (ui.run("manageUser", "user", u, "active", !u.isActive())) {
+                    ui.ok(u.getUsername() + (u.isActive() ? " disabled." : " enabled."));
+                }
+            }, this::selectFirst)),
+            Toolbar.primary("Send message", e -> selected(table).ifPresentOrElse(u -> ui.form("Message to " + u.getUsername(),
+                    field("text", "Message", Type.TEXTAREA, true)).ifPresent(f -> {
+                if (ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"))) {
+                    if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
+                        String status = ui.ask("lastEmailStatus");
+                        if ("SENT".equals(status)) {
+                            ui.ok("Email delivered via Resend and saved to inbox.");
+                        } else if ("SKIPPED_NO_API_KEY".equals(status)) {
+                            ui.ok("Saved to in-app inbox (no Resend API key configured — external email skipped).");
+                        } else if ("SKIPPED_LOCAL_ADDRESS".equals(status)) {
+                            ui.ok("Saved to in-app inbox (local address — external email skipped).");
+                        } else if (status != null && status.startsWith("FAILED:")) {
+                            ui.info("Saved to in-app inbox (Resend delivery failed: " + status + ").");
+                        } else {
+                            ui.ok("Sent by " + channel.getValue() + ".");
+                        }
+                    } else {
                         ui.ok("Sent by " + channel.getValue() + ".");
                     }
-                }), this::selectFirst))), table),
-            Ui.card("Channel", Ui.hint("Switch how every message is delivered (email, SMS or social media)."), channel));
+                }
+            }), this::selectFirst)));
+
+        HBox channelRow = new HBox(12, channel, resendStatus);
+        channelRow.setAlignment(Pos.CENTER_LEFT);
+
+        shell.show("Users & messages", "Users & messages", "Manage accounts, roles, and outgoing notifications",
+            Ui.sectionWithActions("Accounts", userActions, table),
+            Ui.section("Messaging Channel",
+                Ui.hint("Choose how outgoing notifications and messages are delivered."),
+                channelRow));
     }
 
     // ---------------------------------------------------------------- lookup tables
@@ -496,25 +616,34 @@ public class AdminView {
             showLookups();
         });
         List<Object> rows = ui.list("lookups", "table", lookupTable);
-        TableView<Object> table = Ui.table(rows, col("Name", 300, Object::toString));
-        shell.show("Lookup tables", "Lookup tables", "Staff keep these lists up to date themselves (CR6)",
-            Ui.card("Lookup table", tableChoice, Toolbar.of(
-                Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
-                    if (ui.run("addLookup", "table", lookupTable, "name", f.get("name"))) {
-                        ui.ok("Added.");
-                    }
-                })),
-                Toolbar.ghost("Rename", e -> selected(table).ifPresentOrElse(r -> ui.form("Rename",
-                        field("name", "New name", Type.TEXT, true, r.toString())).ifPresent(f -> {
-                    if (ui.run("updateLookup", "table", lookupTable, "id", lookupId(r), "name", f.get("name"))) {
-                        ui.ok("Renamed.");
-                    }
-                }), this::selectFirst)),
-                Toolbar.danger("Delete", e -> selected(table).ifPresentOrElse(r -> {
-                    if (ui.confirm("Delete", "Delete '" + r + "'?") && ui.run("deleteLookup", "table", lookupTable, "id", lookupId(r))) {
-                        ui.ok("Deleted.");
-                    }
-                }, this::selectFirst))), table));
+        TableView<Object> table = Ui.table(rows, col("Name", 340, Object::toString));
+
+        HBox lookupSelectionActions = Toolbar.whenSelected(table,
+            Toolbar.ghost("Rename", e -> selected(table).ifPresentOrElse(r -> ui.form("Rename",
+                    field("name", "New name", Type.TEXT, true, r.toString())).ifPresent(f -> {
+                if (ui.run("updateLookup", "table", lookupTable, "id", lookupId(r), "name", f.get("name"))) {
+                    ui.ok("Renamed.");
+                }
+            }), this::selectFirst)),
+            Toolbar.danger("Delete", e -> selected(table).ifPresentOrElse(r -> {
+                if (ui.confirm("Delete", "Delete '" + r + "'?") && ui.run("deleteLookup", "table", lookupTable, "id", lookupId(r))) {
+                    ui.ok("Deleted.");
+                }
+            }, this::selectFirst)));
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox filterBar = new HBox(12, tableChoice, spacer, lookupSelectionActions);
+        filterBar.setAlignment(Pos.CENTER_LEFT);
+        filterBar.setMinHeight(34);
+
+        shell.show("Lookup tables", "Lookup tables", "Manage event types, volunteer skills, and beneficiary need categories",
+            new VBox(10, filterBar, table));
+        setPageHeaderActions(false, Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
+            if (ui.run("addLookup", "table", lookupTable, "name", f.get("name"))) {
+                ui.ok("Added.");
+            }
+        })));
     }
 
     private static long lookupId(Object row) {
@@ -528,9 +657,10 @@ public class AdminView {
 
     public void showAuditLog() {
         current = this::showAuditLog;
-        shell.show("Audit log", "Audit log", "Every admin change and event change, newest first",
-            Ui.card("Audit log", Ui.table(ui.<AuditLog>list("auditLog"),
-                col("When", 160, AuditLog::time), col("What happened", 620, AuditLog::action))));
+        TableView<AuditLog> auditTable = Ui.table(ui.<AuditLog>list("auditLog"),
+            col("When", 170, AuditLog::time),
+            col("What happened", 620, AuditLog::action));
+        shell.show("Audit log", "Audit log", "System and event activity log, newest first", auditTable);
     }
 
     // ---------------------------------------------------------------- helpers

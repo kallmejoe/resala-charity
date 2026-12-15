@@ -1,35 +1,60 @@
 package com.resala.gui.components;
 
+import javafx.beans.binding.BooleanBinding;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 
 public final class Toolbar {
 
     private Toolbar() {}
 
-    public static HBox of(Button... buttons) {
-        HBox toolbar = new HBox(10);
+    public static HBox of(Node... nodes) {
+        HBox toolbar = new HBox(8);
         toolbar.getStyleClass().add("toolbar");
-        toolbar.setPadding(new javafx.geometry.Insets(0, 0, 12, 0));
-        toolbar.getChildren().addAll(buttons);
+        toolbar.setAlignment(Pos.CENTER_LEFT);
+        toolbar.setPadding(Insets.EMPTY);
+        toolbar.getChildren().addAll(nodes);
         return toolbar;
     }
 
-    public static Button primary(String text, javafx.event.EventHandler<javafx.event.ActionEvent> onAction) {
+    /** Binds visibility and layout management of contextual controls to table row selection. */
+    public static void showWhenSelected(TableView<?> table, Node... nodes) {
+        BooleanBinding hasSelection = table.getSelectionModel().selectedItemProperty().isNotNull();
+        for (Node node : nodes) {
+            node.visibleProperty().bind(hasSelection);
+            node.managedProperty().bind(hasSelection);
+        }
+    }
+
+    /** Convenience HBox of contextual actions shown only when a row is selected in the table. */
+    public static HBox whenSelected(TableView<?> table, Node... nodes) {
+        HBox box = new HBox(8, nodes);
+        box.setAlignment(Pos.CENTER_LEFT);
+        showWhenSelected(table, box);
+        return box;
+    }
+
+    public static Button primary(String text, EventHandler<ActionEvent> onAction) {
         Button btn = new Button(text);
         btn.getStyleClass().addAll("btn", "btn-primary");
         btn.setOnAction(onAction);
         return btn;
     }
 
-    public static Button ghost(String text, javafx.event.EventHandler<javafx.event.ActionEvent> onAction) {
+    public static Button ghost(String text, EventHandler<ActionEvent> onAction) {
         Button btn = new Button(text);
         btn.getStyleClass().addAll("btn", "btn-ghost");
         btn.setOnAction(onAction);
         return btn;
     }
 
-    public static Button danger(String text, javafx.event.EventHandler<javafx.event.ActionEvent> onAction) {
+    public static Button danger(String text, EventHandler<ActionEvent> onAction) {
         Button btn = new Button(text);
         btn.getStyleClass().addAll("btn", "btn-danger");
         btn.setOnAction(onAction);

@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /** The layout both portals share (helper, not a pattern): sidebar with navigation, header, scrolling content. */
 public class Shell {
@@ -22,13 +23,21 @@ public class Shell {
     private final BorderPane root = new BorderPane();
     private final Label title = new Label();
     private final Label subtitle = new Label();
-    private final VBox content = new VBox(16);
+    private final HBox headerActions = new HBox(8);
+    private final VBox content = new VBox(18);
     private final VBox nav = new VBox(2);
     private final Map<String, Button> navButtons = new LinkedHashMap<>();
     private final VBox footer = new VBox(6);
+    private final Button themeButton;
+    private final BooleanSupplier isDarkTheme;
 
     public Shell(User user, Runnable onLogout) {
-        root.getStyleClass().add("root");
+        this(user, onLogout, () -> false, () -> {});
+    }
+
+    public Shell(User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
+        this.isDarkTheme = isDarkTheme == null ? () -> false : isDarkTheme;
+        root.getStyleClass().add("shell-root");
 
         Label logo = new Label("Resala");
         logo.getStyleClass().add("logo");
@@ -47,12 +56,19 @@ public class Shell {
         email.getStyleClass().add("sidebar-user-meta");
         userBox.getChildren().addAll(nameRow, email);
 
-        Button logout = new Button("Log out");
+        themeButton = Ui.themeToggleButton(this.isDarkTheme, onToggleTheme);
+        themeButton.setMaxWidth(Double.MAX_VALUE);
+        themeButton.setAlignment(Pos.CENTER_LEFT);
+
+        Button logout = new Button("Log out", Ui.icon(Ui.ICON_LOGOUT, 14));
         logout.getStyleClass().addAll("btn", "btn-ghost");
+        logout.setGraphicTextGap(8);
         logout.setMaxWidth(Double.MAX_VALUE);
+        logout.setAlignment(Pos.CENTER_LEFT);
         logout.setOnAction(e -> onLogout.run());
+
         footer.setPadding(new Insets(8, 8, 12, 8));
-        footer.getChildren().addAll(userBox, logout);
+        footer.getChildren().addAll(userBox, themeButton, logout);
 
         VBox sidebar = new VBox(logo, nav, footer);
         sidebar.getStyleClass().add("sidebar");
@@ -62,11 +78,19 @@ public class Shell {
 
         title.getStyleClass().add("header-title");
         subtitle.getStyleClass().add("header-subtitle");
-        VBox header = new VBox(2, title, subtitle);
+        VBox titleBlock = new VBox(2, title, subtitle);
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+        headerActions.setAlignment(Pos.CENTER_RIGHT);
+        headerActions.setVisible(false);
+        headerActions.setManaged(false);
+
+        HBox header = new HBox(16, titleBlock, headerSpacer, headerActions);
+        header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("header-bar");
 
         content.getStyleClass().add("content-area");
-        content.setPadding(new Insets(20));
+        content.setPadding(new Insets(20, 24, 24, 24));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("content-area");
@@ -86,14 +110,20 @@ public class Shell {
         nav.getChildren().add(b);
     }
 
-    /** Extra button above the user box (e.g. Undo). */
-    public Button addFooterButton(String label, Runnable action) {
-        Button b = new Button(label);
-        b.getStyleClass().addAll("btn", "btn-primary");
-        b.setMaxWidth(Double.MAX_VALUE);
-        b.setOnAction(e -> action.run());
-        footer.getChildren().add(0, b);
-        return b;
+    public void setHeaderActions(Node... actions) {
+        headerActions.getChildren().clear();
+        if (actions != null && actions.length > 0) {
+            headerActions.getChildren().addAll(actions);
+            headerActions.setVisible(true);
+            headerActions.setManaged(true);
+        } else {
+            headerActions.setVisible(false);
+            headerActions.setManaged(false);
+        }
+    }
+
+    public void syncTheme() {
+        Ui.syncThemeButton(themeButton, isDarkTheme.getAsBoolean());
     }
 
     public void show(String navLabel, String heading, String sub, Node... nodes) {
@@ -102,6 +132,7 @@ public class Shell {
         if (active != null) {
             active.getStyleClass().add("active");
         }
+        setHeaderActions();
         title.setText(heading);
         subtitle.setText(sub);
         content.getChildren().setAll(nodes);

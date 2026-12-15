@@ -62,6 +62,7 @@ public class GuiSnapshots {
         steps.add(new Object[]{"00-login", (Runnable) () -> {}});
         steps.add(new Object[]{"10-admin-dashboard", (Runnable) () -> check(window.login("admin", "admin"), "admin login")});
         steps.add(new Object[]{"11-admin-donations", (Runnable) () -> window.adminView().manageDonations()});
+        steps.add(new Object[]{"11b-admin-payments", (Runnable) () -> window.adminView().managePayments()});
         steps.add(new Object[]{"12-admin-events", (Runnable) () -> window.adminView().manageEvents()});
         steps.add(new Object[]{"13-admin-volunteers", (Runnable) () -> window.adminView().manageVolunteers()});
         steps.add(new Object[]{"14-admin-beneficiaries", (Runnable) () -> window.adminView().manageBeneficiaries()});
