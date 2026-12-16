@@ -49,8 +49,8 @@ public final class FormDialog {
             public Node getNode() {
                 VBox card = new VBox();
                 card.getStyleClass().add("modal-card");
-                card.setMaxWidth(480);
-                card.setMinWidth(420);
+                card.setMaxWidth(520);
+                card.setMinWidth(460);
 
                 double maxH = 580;
                 if (stage != null && stage.getHeight() > 200) {
@@ -233,6 +233,7 @@ public final class FormDialog {
             }
             case COMBO -> {
                 ComboBox<String> cb = new ComboBox<>();
+                com.resala.gui.Ui.attachDarkPopupSync(cb);
                 Object[] opts = field.options();
                 String initialSelection = null;
 
@@ -250,6 +251,20 @@ public final class FormDialog {
                 if (!field.required()) {
                     cb.getItems().add(0, "");
                     cb.setPromptText("None (optional)");
+                    cb.setCellFactory(lv -> new ListCell<>() {
+                        @Override
+                        protected void updateItem(String item, boolean empty) {
+                            super.updateItem(item, empty);
+                            setText(empty ? null : (item == null || item.isEmpty() ? "None (optional)" : item));
+                        }
+                    });
+                    cb.setButtonCell(new ListCell<>() {
+                        @Override
+                        protected void updateItem(String item, boolean empty) {
+                            super.updateItem(item, empty);
+                            setText((empty || item == null || item.isEmpty()) ? "None (optional)" : item);
+                        }
+                    });
                 }
 
                 if (initialSelection != null && cb.getItems().contains(initialSelection)) {
@@ -261,6 +276,7 @@ public final class FormDialog {
             }
             case DATE -> {
                 DatePicker dp = new DatePicker();
+                com.resala.gui.Ui.attachDarkPopupSync(dp);
                 dp.setPromptText("YYYY-MM-DD");
                 if (field.options().length > 0 && field.options()[0] != null) {
                     if (field.options()[0] instanceof LocalDate ld) {

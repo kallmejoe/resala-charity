@@ -722,11 +722,10 @@ public class ClientPortalView {
                 if (!earned) {
                     certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
                 }
-                Button closeBtn = Toolbar.ghost("Close", e -> close(HubAction.CLOSE));
 
                 Region fSpacer = new Region();
                 HBox.setHgrow(fSpacer, Priority.ALWAYS);
-                HBox footer = new HBox(8, eventBtn, editBtn, fSpacer, certBtn, closeBtn);
+                HBox footer = new HBox(8, eventBtn, editBtn, fSpacer, certBtn);
                 footer.getStyleClass().add("modal-footer");
                 footer.setAlignment(Pos.CENTER_LEFT);
 

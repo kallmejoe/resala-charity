@@ -456,6 +456,7 @@ public class AdminView {
 
         List<DistributionPolicy> policies = ui.list("policies");
         ComboBox<String> policyBox = new ComboBox<>();
+        Ui.attachDarkPopupSync(policyBox);
         policyBox.getItems().setAll(policies.stream().map(DistributionPolicy::getName).toList());
         policyBox.setValue(ui.ask("policyName"));
         policyBox.setOnAction(e -> {
@@ -561,6 +562,7 @@ public class AdminView {
             col("Active", 75, u -> u.isActive() ? "yes" : "no"));
 
         ComboBox<String> channel = new ComboBox<>();
+        Ui.attachDarkPopupSync(channel);
         channel.getItems().setAll("EMAIL", "SMS", "SOCIAL");
         String currentChannel = ui.ask("channel");
         channel.setValue(currentChannel);
@@ -641,6 +643,7 @@ public class AdminView {
     public void showLookups() {
         current = this::showLookups;
         ComboBox<String> tableChoice = new ComboBox<>();
+        Ui.attachDarkPopupSync(tableChoice);
         Map<String, String> tables = Map.of("Event types", "event_types", "Skills", "skills", "Need types", "need_types");
         tableChoice.getItems().setAll("Event types", "Skills", "Need types");
         tableChoice.setValue(tables.entrySet().stream().filter(e -> e.getValue().equals(lookupTable)).findFirst().orElseThrow().getKey());

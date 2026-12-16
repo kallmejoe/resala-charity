@@ -8,6 +8,7 @@ import com.resala.gui.components.ModalOverlay;
 import com.resala.gui.components.PreviewDialog;
 import com.resala.gui.components.StatCard;
 import com.resala.gui.components.Toast;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
@@ -15,6 +16,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
@@ -24,7 +26,9 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -199,6 +203,35 @@ public class Ui {
         }
         btn.setText(dark ? "Light mode" : "Dark mode");
         btn.setGraphic(icon(dark ? ICON_SUN : ICON_MOON, 15));
+    }
+
+    /** Syncs .dark-theme onto JavaFX ComboBox/DatePicker PopupWindows so dropdown lists stay readable. */
+    public static void attachDarkPopupSync(ComboBoxBase<?> control) {
+        if (control == null) {
+            return;
+        }
+        control.showingProperty().addListener((obs, wasShowing, isShowing) -> {
+            if (!isShowing || control.getScene() == null || control.getScene().getRoot() == null) {
+                return;
+            }
+            boolean dark = control.getScene().getRoot().getStyleClass().contains("dark-theme");
+            Window owner = control.getScene().getWindow();
+            Platform.runLater(() -> {
+                for (Window w : Window.getWindows()) {
+                    if (w instanceof PopupWindow pw && pw.isShowing() && pw.getOwnerWindow() == owner
+                            && pw.getScene() != null && pw.getScene().getRoot() != null) {
+                        var classes = pw.getScene().getRoot().getStyleClass();
+                        if (dark) {
+                            if (!classes.contains("dark-theme")) {
+                                classes.add("dark-theme");
+                            }
+                        } else {
+                            classes.remove("dark-theme");
+                        }
+                    }
+                }
+            });
+        });
     }
 
     public static Button iconThemeToggleButton(BooleanSupplier isDarkTheme, Runnable onToggle) {
