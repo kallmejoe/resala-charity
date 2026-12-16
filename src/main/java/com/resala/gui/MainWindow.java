@@ -6,6 +6,7 @@ import com.resala.gui.components.ModalOverlay;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,6 +18,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.util.Map;
@@ -53,10 +55,27 @@ public class MainWindow implements ModelObserver {
         this.root = new StackPane(screen, overlay);
         this.root.getStyleClass().add("root");
 
-        Scene scene = new Scene(root, 1280, 800);
+        double width = 1280;
+        double height = 720;
+        try {
+            Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+            if (bounds != null && bounds.getWidth() > 0 && bounds.getHeight() > 0) {
+                width = Math.min(1360, Math.max(960, Math.round(bounds.getWidth() * 0.86)));
+                height = Math.round(width * 9.0 / 16.0);
+                if (height > bounds.getHeight() * 0.88) {
+                    height = Math.max(600, Math.round(bounds.getHeight() * 0.88));
+                    width = Math.min(bounds.getWidth() * 0.92, Math.round(height * 16.0 / 9.0));
+                }
+            }
+        } catch (Exception ignored) {}
+
+        Scene scene = new Scene(root, width, height);
         scene.getProperties().put(ModalOverlay.OVERLAY_PROPERTY, overlay);
         scene.getStylesheets().add(MainWindow.class.getResource("/styles.css").toExternalForm());
         stage.setScene(scene);
+        stage.setMinWidth(960);
+        stage.setMinHeight(600);
+        stage.centerOnScreen();
         stage.setTitle("Resala Charity System");
     }
 
