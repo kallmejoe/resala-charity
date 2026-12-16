@@ -56,7 +56,7 @@ public final class FormDialog {
                 if (stage != null && stage.getHeight() > 200) {
                     maxH = Math.min(620, stage.getHeight() * 0.85);
                 }
-                card.setMaxHeight(maxH);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
 
                 HBox header = new HBox();
                 header.getStyleClass().add("modal-header");
@@ -128,7 +128,7 @@ public final class FormDialog {
                 scroll.setFitToWidth(true);
                 scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
                 scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-                VBox.setVgrow(scroll, Priority.ALWAYS);
+                scroll.setMaxHeight(Math.max(220, maxH - 120));
 
                 HBox footer = new HBox(8);
                 footer.getStyleClass().add("modal-footer");

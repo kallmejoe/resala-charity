@@ -42,6 +42,7 @@ public class ConfirmDialog {
                 card.getStyleClass().add("modal-card");
                 card.setMaxWidth(420);
                 card.setMinWidth(360);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
 
                 HBox header = new HBox();
                 header.getStyleClass().add("modal-header");

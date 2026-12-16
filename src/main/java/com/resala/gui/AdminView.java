@@ -135,18 +135,19 @@ public class AdminView {
     public void showDashboard() {
         current = this::showDashboard;
         Double raised = ui.ask("totalRaised");
+
+        HBox reportTiles = new HBox(12,
+            Ui.actionTile(Ui.ICON_DONATE, "Donation report", "Totals, methods & donor breakdown", () -> report("DONATIONS")),
+            Ui.actionTile(Ui.ICON_VOLUNTEERS, "Volunteer report", "Active roster, events & logged hours", () -> report("VOLUNTEERS")),
+            Ui.actionTile(Ui.ICON_RECEIPT, "Impact report", "Distributions & beneficiary ratings", () -> report("IMPACT")));
+
         shell.show("Dashboard", "Dashboard", "Resala at a glance",
             Ui.stats("Raised", Ui.money(raised == null ? 0 : raised),
                 "Donors", String.valueOf(ui.list("listDonors").size()),
                 "Events", String.valueOf(ui.list("listEvents").size()),
                 "Volunteers", String.valueOf(ui.list("listVolunteers").size()),
                 "Beneficiaries", String.valueOf(ui.list("listBeneficiaries").size())),
-            Ui.section("Reports",
-                Ui.hint("Generate formatted summary reports for donations, volunteers, and program impact."),
-                Toolbar.of(
-                    Toolbar.primary("Donation report", e -> report("DONATIONS")),
-                    Toolbar.ghost("Volunteer report", e -> report("VOLUNTEERS")),
-                    Toolbar.ghost("Impact report", e -> report("IMPACT")))));
+            Ui.section("Reports", reportTiles));
     }
 
     private void report(String type) {
@@ -472,18 +473,24 @@ public class AdminView {
                 }
             }, this::selectFirst)));
 
-        HBox distributeControls = new HBox(10, policyBox, Toolbar.primary("Distribute...", e -> distributeForm()));
-        distributeControls.setAlignment(Pos.CENTER_LEFT);
+        Button distributeBtn = Toolbar.primary("Distribute aid", e -> distributeForm());
+        distributeBtn.setMinWidth(Region.USE_PREF_SIZE);
+        Button impactNoteBtn = Toolbar.ghost("Add impact note", e -> impactForm());
+        impactNoteBtn.setGraphic(Ui.icon(Ui.ICON_PLUS, 14));
+        impactNoteBtn.setGraphicTextGap(6);
+        Button impactReportBtn = Toolbar.ghost("Impact report", e -> report("IMPACT"));
+        impactReportBtn.setGraphic(Ui.icon(Ui.ICON_RECEIPT, 14));
+        impactReportBtn.setGraphicTextGap(6);
 
         shell.show("Beneficiaries", "Beneficiaries", "Who needs what, what they received, and the impact of our programs",
             Ui.sectionWithActions("Registry", beneficiaryActions, table),
             Ui.section("Selected Beneficiary Aid History", history),
-            Ui.section("Aid Distribution",
-                Ui.hint("Select an allocation policy, then distribute available units. Nobody receives the same aid twice within 30 days."),
-                distributeControls),
-            Ui.section("Program Impact", Toolbar.of(
-                Toolbar.ghost("Add impact note", e -> impactForm()),
-                Toolbar.ghost("Impact report", e -> report("IMPACT")))));
+            Ui.inlinePanel("Aid Distribution",
+                "Allocation policy · max once per 30 days per item",
+                policyBox, distributeBtn),
+            Ui.inlinePanel("Program Impact",
+                "Record beneficiary outcomes and generate impact summaries",
+                impactNoteBtn, impactReportBtn));
         setPageHeaderActions("BENEFICIARIES", Toolbar.primary("Add beneficiary", e -> beneficiaryForm(null)));
     }
 
@@ -617,14 +624,14 @@ public class AdminView {
             }, this::selectFirst)),
             sendMsgBtn);
 
-        HBox channelRow = new HBox(12, channel, resendStatus);
-        channelRow.setAlignment(Pos.CENTER_LEFT);
+        HBox channelControls = new HBox(10, resendStatus, channel);
+        channelControls.setAlignment(Pos.CENTER_RIGHT);
 
         shell.show("Users & messages", "Users & messages", "Manage accounts, roles, and outgoing notifications",
             Ui.sectionWithActions("Accounts", userActions, table),
-            Ui.section("Messaging Channel",
-                Ui.hint("Choose how outgoing notifications and messages are delivered."),
-                channelRow));
+            Ui.inlinePanel("Messaging Channel",
+                "Choose how outgoing notifications and messages are delivered",
+                channelControls));
     }
 
     // ---------------------------------------------------------------- lookup tables

@@ -89,6 +89,8 @@ public class GuiSnapshots {
             check(window.login("admin", "admin"), "admin login");
             window.adminView().manageDonations();
         }});
+        steps.add(new Object[]{"33-dark-admin-dashboard", (Runnable) () -> window.adminView().showDashboard()});
+        steps.add(new Object[]{"34-dark-admin-beneficiaries", (Runnable) () -> window.adminView().manageBeneficiaries()});
         runSteps(stage, out, steps, 0);
     }
 

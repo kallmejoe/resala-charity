@@ -56,6 +56,7 @@ public class Ui {
     public static final String ICON_RECEIPT = "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8";
     public static final String ICON_SEND = "M22 2L11 13 M22 2l-7 20-4-9-9-4 20-7z";
     public static final String ICON_PLUS = "M5 12h14 M12 5v14";
+    public static final String ICON_CHEVRON_RIGHT = "M9 18l6-6-6-6";
 
     private final Stage stage;
     private final Controller controller;
@@ -295,6 +296,59 @@ public class Ui {
         }
         box.getChildren().addAll(children);
         return box;
+    }
+
+    /** Single-row horizontal action panel with title + subtitle on left and controls on right. */
+    public static HBox inlinePanel(String title, String subtitle, Node... rightControls) {
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("section-title");
+        VBox textCol = new VBox(3, titleLabel);
+        if (subtitle != null && !subtitle.isBlank()) {
+            Label subLabel = hint(subtitle);
+            textCol.getChildren().add(subLabel);
+        }
+        HBox.setHgrow(textCol, Priority.ALWAYS);
+
+        HBox controls = new HBox(10, rightControls);
+        controls.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox row = new HBox(16, textCol, controls);
+        row.getStyleClass().add("inline-panel");
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** Equal-peer clickable horizontal card tile (e.g. Dashboard reports). */
+    public static HBox actionTile(String svgPathData, String title, String subtitle, Runnable action) {
+        StackPane iconWrap = new StackPane(icon(svgPathData, 18));
+        iconWrap.getStyleClass().add("action-tile-icon");
+
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("action-tile-title");
+        Label subLabel = new Label(subtitle);
+        subLabel.getStyleClass().add("action-tile-subtitle");
+        subLabel.setWrapText(true);
+
+        VBox textCol = new VBox(2, titleLabel, subLabel);
+        HBox.setHgrow(textCol, Priority.ALWAYS);
+
+        Node chevron = icon(ICON_CHEVRON_RIGHT, 15);
+        chevron.getStyleClass().add("action-tile-chevron");
+
+        HBox tile = new HBox(12, iconWrap, textCol, chevron);
+        tile.getStyleClass().add("action-tile");
+        tile.setAlignment(Pos.CENTER_LEFT);
+        tile.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(tile, Priority.ALWAYS);
+        tile.setFocusTraversable(true);
+        tile.setOnMouseClicked(e -> action.run());
+        tile.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ENTER || e.getCode() == javafx.scene.input.KeyCode.SPACE) {
+                e.consume();
+                action.run();
+            }
+        });
+        return tile;
     }
 
     /** Kept for backward compatibility with ClientPortalView until its separate redesign. */

@@ -404,7 +404,7 @@ public class ClientPortalView {
                 card.getStyleClass().add("modal-card");
                 card.setMinWidth(440);
                 card.setMaxWidth(540);
-                card.setMaxHeight(480);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
 
                 HBox header = buildModalHeader("Message", () -> close(null));
 
@@ -424,7 +424,7 @@ public class ClientPortalView {
                 bodyScroll.setFitToWidth(true);
                 bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
                 bodyScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-                VBox.setVgrow(bodyScroll, Priority.ALWAYS);
+                bodyScroll.setMaxHeight(340);
 
                 VBox body = new VBox(14, metaRow, bodyScroll);
                 body.getStyleClass().add("modal-body");
@@ -460,7 +460,7 @@ public class ClientPortalView {
                 card.getStyleClass().add("modal-card");
                 card.setMinWidth(520);
                 card.setMaxWidth(640);
-                card.setMaxHeight(520);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
 
                 HBox header = buildModalHeader("Inbox (" + inbox.size() + ")", () -> close(null));
 
@@ -485,7 +485,7 @@ public class ClientPortalView {
                 bodyScroll.setFitToWidth(true);
                 bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
                 bodyScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-                VBox.setVgrow(bodyScroll, Priority.ALWAYS);
+                bodyScroll.setMaxHeight(380);
 
                 VBox body = new VBox(bodyScroll);
                 body.getStyleClass().add("modal-body");
@@ -652,6 +652,7 @@ public class ClientPortalView {
                 card.getStyleClass().add("modal-card");
                 card.setMinWidth(480);
                 card.setMaxWidth(560);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
 
                 HBox header = buildModalHeader("My Volunteering", () -> close(HubAction.CLOSE));
 
