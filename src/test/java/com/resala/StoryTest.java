@@ -70,7 +70,7 @@ class StoryTest {
         assertTrue(receipt.contains("Tax section") && receipt.contains("Thank you"));
         List<Message> inbox = call("inbox");                                                           // Strategy (email)
         assertTrue(inbox.get(0).text().startsWith("Thank you"));
-        String statement = call("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear()); // Iterator
+        String statement = call("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
         assertTrue(statement.endsWith("Total: 500.00 EGP"));
         assertTrue(viewRefreshes.get() >= 3, "the views were told about each change (MVC Observer)");
     }

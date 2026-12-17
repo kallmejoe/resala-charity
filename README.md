@@ -59,7 +59,6 @@ xvfb-run -a java -cp "target/classes:target/test-classes:$(cat cp.txt)" com.resa
 | State | `event`: Event + EventState (Planned / Open / Ongoing / Completed) |
 | Factory Method | `donation`: DonationCreator + Online/Check/InKind creators |
 | Decorator | `donation`: Receipt, BasicReceipt, ReceiptDecorator, Tax/ThankYou decorators |
-| Iterator | `donation`: DonationCollection, DonationHistory, DonationIterator + 2 iterators |
 | Adapter | `payment`: PaymentGateway, FakePaymentGatewayAdapter, FakePaymentProvider |
 | Command | `command`: CommandManager, Command, RecordDonation/AssignVolunteer/RecordDistribution commands |
 | Template Method | `report`: ReportGenerator + Donation/Volunteer/Impact reports |

@@ -33,12 +33,13 @@ _Agreed in Stage 1. Plain words only, no patterns yet._
 | 6 | Client requirements | Keep the **CR1–CR7 already submitted in Phase 1** (`docs/requirements/client-requirements.md`) | They were already graded; the design covers all of them (see §5). |
 | 7 | Official rubric | `PROJECT.md` (the original brief) | Confirmed by the user. Team-spec extras (idempotency/retry, DonationType lookup) are left out to keep it simple. |
 | 8 | Event lifecycle | 4 states: Planned → Open → Ongoing → Completed | Matches the team spec for Events. |
+| 9 | Iterator pattern | **Removed** (2026-12-18) | No longer required. Donations are read straight from the database, like every other module. |
 
 ### Client requirements (from Phase 1)
 
 | ID | Requirement (short) | Covered by |
 |---|---|---|
-| CR1 | Year-end statement per donor | `DonationService.yearlyStatement`, `DonorDonationIterator` |
+| CR1 | Year-end statement per donor | `DonationService.yearlyStatement`, `DonationService.donationsOf` |
 | CR2 | Assignments checked against availability and skill | `Volunteer.isQualifiedFor`, `VolunteerService.assign` |
 | CR3 | Certificate only after 20 verified hours | `Certificate`, `VolunteerService.getCertificate` |
 | CR4 | Attendees told automatically when an event changes | `EventSubject.notifyObservers`, `AttendeeNotificationObserver` |
@@ -62,7 +63,6 @@ Each pattern has the same five parts. **Problem** is the problem in Resala that 
 ### Phase 2
 #### Adapter
 #### State
-#### Iterator
 #### Template Method
 #### Command
 #### Proxy
@@ -134,7 +134,6 @@ Check: every name in backticks below exists in `class-diagram-v2.drawio`.
 | Adapter | `PaymentGateway`, `FakePaymentGatewayAdapter`, `FakePaymentProvider` |
 | Facade | `ResalaFacade` |
 | Template Method | `ReportGenerator`, `DonationReport`, `VolunteerReport`, `ImpactReport` |
-| Iterator | `DonationCollection`, `DonationHistory`, `DonationIterator`, `AllDonationsIterator`, `DonorDonationIterator` |
 | State | `EventState`, `PlannedState`, `OpenState`, `OngoingState`, `CompletedState` |
 | Proxy | `AdminService`, `AdminServiceProxy`, `RealAdminService` |
 | Admin pages | `AdminView`, `AdminService.manageUser`, `AdminService.viewAuditLog`, `AuditLog` |
@@ -157,7 +156,6 @@ The grader follows *Head First Design Patterns*, so every pattern uses the same 
 | Adapter | `FakePaymentGatewayAdapter` | TurkeyAdapter (ch.7) | adapter implements the target and wraps the adaptee |
 | Facade | `ResalaFacade` | HomeTheaterFacade (ch.7) | one simple class in front of many subsystem classes |
 | Template Method | `ReportGenerator.generate()` | CaffeineBeverage.prepareRecipe() (ch.8) | final template method, abstract steps, a hook (`includeTotals()`) |
-| Iterator | `DonationHistory`, `DonationIterator`, client `DonationService` | DinerMenu, DinerMenuIterator, Waitress (ch.9) | aggregate creates its iterator; iterator has `position` |
 | State | `Event` + `EventState` + 4 states | GumballMachine (ch.10) | context holds one object per state + current state; states keep the context |
 | Proxy | `AdminServiceProxy` | protection proxy (ch.11) | proxy and real subject implement the same interface |
 | MVC | `MainWindow`, `AppController`, `ResalaFacade` | DJ View (ch.12) | view ↔ controller via an interface (Strategy); model notifies view (Observer) |
@@ -169,7 +167,7 @@ and the diagram was not changed to fit the code.
 
 - `docs/phase2/check_diagram.py` checks every diagram class against the compiled code. It reports any missing
   class, wrong kind, missing field or method, wrong visibility or static/abstract/final, wrong parameter count,
-  missing extends/implements, or a missing arrow. Result: **89/89 classes and 104/104 relationships match**.
+  missing extends/implements, or a missing arrow. Result: **84/84 classes and 97/97 relationships match**.
 - Extra code the diagram does not draw (allowed by the legend): helper DTOs (`DonationRequest`, `EventRequest`),
   exceptions, the `Db`/`Money` helpers, GUI widgets (`gui/components`, `Ui`, `Shell`), the `Main`/`Launcher`
   entry points, and extra read-only service methods that the screens use.

@@ -13,14 +13,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Donations module. It is the client of three patterns:
- * FACTORY METHOD (DonationCreator), DECORATOR (Receipt) and ITERATOR (DonationCollection / DonationIterator).
+ * Donations module. It is the client of two patterns:
+ * FACTORY METHOD (DonationCreator) and DECORATOR (Receipt).
  * Thank-you messages go out through the Notifier.
  */
 public class DonationService {
 
     private final Connection conn;
-    private final DonationHistory history;
     private final Notifier notifier;
     private final Map<String, DonationCreator> creators = Map.of(
         "ONLINE", new OnlineDonationCreator(),
@@ -30,7 +29,6 @@ public class DonationService {
     public DonationService(Connection conn, Notifier notifier) {
         this.conn = conn;
         this.notifier = notifier;
-        this.history = new DonationHistory(loadAll());
     }
 
     // ---------------------------------------------------------------- donors
@@ -86,7 +84,6 @@ public class DonationService {
             donation.setStatus(DonationStatus.PAID);
         }
         save(donation);
-        history.add(donation);
         if (donation.getStatus() == DonationStatus.PAID) {
             thank(donation);
         }
@@ -125,14 +122,12 @@ public class DonationService {
         return receipt;
     }
 
-    /** CR1: a donor's paid money donations for one year, walked with the donor iterator. */
+    /** CR1: a donor's paid money donations for one year. */
     public String yearlyStatement(long donorId, int year) {
         Donor donor = getDonor(donorId);
         StringBuilder text = new StringBuilder("YEARLY STATEMENT " + year + "\nDonor: " + donor.getName() + "\n");
         double total = 0;
-        DonationIterator it = history.createDonorIterator(donorId);
-        while (it.hasNext()) {
-            Donation d = it.next();
+        for (Donation d : donationsOf(donorId)) {
             if (d.getDate().getYear() == year && d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
                 text.append(d.getDate()).append("  ").append(d.describe()).append('\n');
                 total += d.getAmount();
@@ -141,13 +136,10 @@ public class DonationService {
         return text.append(String.format("Total: %.2f EGP", total)).toString();
     }
 
-    /** Sum of all paid money donations, walked with the general iterator. */
+    /** Sum of all paid money donations (goods are not counted). */
     public double totalRaised() {
-        DonationCollection collection = history;
-        DonationIterator it = collection.createIterator();
         double total = 0;
-        while (it.hasNext()) {
-            Donation d = it.next();
+        for (Donation d : allDonations()) {
             if (d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
                 total += d.getAmount();
             }
@@ -156,36 +148,16 @@ public class DonationService {
     }
 
     public Donation getDonation(long id) {
-        DonationIterator it = history.createIterator();
-        while (it.hasNext()) {
-            Donation d = it.next();
-            if (d.getId() == id) {
-                return d;
-            }
-        }
-        throw new IllegalArgumentException("Donation #" + id + " not found.");
+        return Db.one(conn, SELECT_DONATION + " WHERE id = ?", DonationService::donation, id)
+            .orElseThrow(() -> new IllegalArgumentException("Donation #" + id + " not found."));
     }
 
     public List<Donation> donationsOf(long donorId) {
-        List<Donation> out = new ArrayList<>();
-        DonationIterator it = history.createDonorIterator(donorId);
-        while (it.hasNext()) {
-            out.add(it.next());
-        }
-        return out;
+        return Db.list(conn, SELECT_DONATION + " WHERE donor_id = ? ORDER BY donation_date, id", DonationService::donation, donorId);
     }
 
     public List<Donation> allDonations() {
-        List<Donation> out = new ArrayList<>();
-        DonationIterator it = history.createIterator();
-        while (it.hasNext()) {
-            out.add(it.next());
-        }
-        return out;
-    }
-
-    public DonationHistory getHistory() {
-        return history;
+        return Db.list(conn, SELECT_DONATION + " ORDER BY donation_date, id", DonationService::donation);
     }
 
     /** Used by RecordDonationCommand.undo(): removes a donation that has no payment yet. */
@@ -195,7 +167,6 @@ public class DonationService {
         }
         Db.update(conn, "DELETE FROM payments WHERE donation_id = ?", id);
         Db.update(conn, "DELETE FROM donations WHERE id = ?", id);
-        history.remove(id);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -225,12 +196,9 @@ public class DonationService {
         d.setId(id);
     }
 
-    private List<Donation> loadAll() {
-        return Db.list(conn, """
-                SELECT id, donor_id, donation_type, amount_minor, donation_date, status, campaign_event_id,
-                       transaction_ref, check_number, bank_name, item_description, quantity
-                FROM donations ORDER BY donation_date, id""", DonationService::donation);
-    }
+    private static final String SELECT_DONATION =
+        "SELECT id, donor_id, donation_type, amount_minor, donation_date, status, campaign_event_id, "
+        + "transaction_ref, check_number, bank_name, item_description, quantity FROM donations";
 
     private static Donation donation(ResultSet rs) throws SQLException {
         long donorId = rs.getLong("donor_id");
