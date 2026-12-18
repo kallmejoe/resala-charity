@@ -142,7 +142,7 @@ public class AuthService {
         if (username == null || username.isBlank()) {
             return Optional.empty();
         }
-        String sql = "SELECT id, username, email, password_hash, role, active, created_at FROM users WHERE username = ?";
+        String sql = "SELECT id, username, email, password_hash, role, active, created_at FROM users WHERE LOWER(username) = LOWER(?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username.trim());
             try (ResultSet rs = ps.executeQuery()) {
