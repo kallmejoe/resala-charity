@@ -998,10 +998,7 @@ public class ClientPortalView {
             ui.info("Select a donation first.");
             return;
         }
-        String text = ui.ask("receipt", "donationId", selected.getId(), "tax", true, "thanks", true);
-        if (text != null) {
-            ui.preview("Receipt", text);
-        }
+        ReceiptBuilder.open(ui, selected, true, true);
     }
 
     private void statement() {

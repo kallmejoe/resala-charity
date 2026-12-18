@@ -1176,6 +1176,9 @@
 .activity-meta { -fx-font-size: 11.5px; -fx-text-fill: #8A8984; }
 .activity-text { -fx-font-size: 13px; -fx-text-fill: #2C2C29; }
 
+/* Receipt builder: the decorator layers line */
+.receipt-layers { -fx-font-family: "JetBrains Mono", "Fira Code", monospace; -fx-font-size: 12px; -fx-text-fill: #4338CA; }
+
 .status-pill {
     -fx-font-size: 12px;
     -fx-padding: 5 10;
@@ -2269,6 +2272,8 @@
 .dark-theme .chart-card .default-color2.chart-pie { -fx-pie-color: #FBBF24; }
 .dark-theme .activity-meta { -fx-text-fill: #7A7975; }
 .dark-theme .activity-text { -fx-text-fill: #DAD9D5; }
+
+.dark-theme .receipt-layers { -fx-text-fill: #C7D2FE; }
 
 .dark-theme .status-pill-ok {
     -fx-background-color: rgba(16, 185, 129, 0.12);

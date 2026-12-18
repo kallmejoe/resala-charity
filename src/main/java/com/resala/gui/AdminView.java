@@ -286,16 +286,9 @@ public class AdminView {
             field("quantity", "Quantity (in-kind)", Type.WHOLE, false, null, 1));
     }
 
+    /** Live receipt: tick the tax section or thank-you note and see the Decorator layers change. */
     private void receiptForm(Donation d) {
-        ui.form("Receipt for donation #" + d.getId(),
-            field("tax", "Add the tax section", Type.CHECKBOX, false, "Tax section"),
-            field("thanks", "Add a thank-you note", Type.CHECKBOX, false, "Thank-you note")
-        ).ifPresent(f -> {
-            String text = ui.ask("receipt", "donationId", d.getId(), "tax", f.get("tax"), "thanks", f.get("thanks"));
-            if (text != null) {
-                ui.preview("Receipt", text);
-            }
-        });
+        ReceiptBuilder.open(ui, d, false, false);
     }
 
     // ---------------------------------------------------------------- events
