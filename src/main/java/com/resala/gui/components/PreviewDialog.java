@@ -12,8 +12,12 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.function.Consumer;
 
 // Small read-only text popup used by receipts, statements and reports.
@@ -73,12 +77,16 @@ public final class PreviewDialog {
                     footer.getStyleClass().add("modal-footer");
                     footer.setAlignment(Pos.CENTER_RIGHT);
 
+                    Button saveBtn = new Button("Save as .txt");
+                    saveBtn.getStyleClass().addAll("btn", "btn-ghost");
+                    saveBtn.setOnAction(e -> saveAsText(stage, title, text, saveBtn));
+
                     Button doneBtn = new Button("Close");
                     doneBtn.getStyleClass().addAll("btn", "btn-ghost");
                     doneBtn.setOnAction(e -> {
                         if (closeCallback != null) closeCallback.accept(null);
                     });
-                    footer.getChildren().add(doneBtn);
+                    footer.getChildren().addAll(saveBtn, doneBtn);
 
                     card.getChildren().addAll(header, body, footer);
                     return card;
@@ -104,5 +112,23 @@ public final class PreviewDialog {
         area.setPrefRowCount(16);
         dialog.getDialogPane().setContent(area);
         dialog.showAndWait();
+    }
+
+    /** Lets the user keep a report, statement or certificate as a text file. */
+    private static void saveAsText(Stage stage, String title, String text, Button saveBtn) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Save " + title);
+        chooser.setInitialFileName(title.toLowerCase().replaceAll("[^a-z0-9]+", "-") + ".txt");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text file", "*.txt"));
+        File file = chooser.showSaveDialog(stage);
+        if (file == null) {
+            return;
+        }
+        try {
+            Files.writeString(file.toPath(), text);
+            saveBtn.setText("Saved ✓");
+        } catch (IOException ex) {
+            saveBtn.setText("Could not save");
+        }
     }
 }

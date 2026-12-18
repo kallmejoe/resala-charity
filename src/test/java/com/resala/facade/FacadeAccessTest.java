@@ -37,4 +37,14 @@ class FacadeAccessTest {
         facade.login("admin", "admin");
         assertFalse(facade.canUndo());
     }
+
+    @Test
+    void aUserCanChangeTheirOwnPassword() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("user", "user");
+        assertThrows(RuntimeException.class, () -> facade.changePassword("wrong", "secret1"));
+        facade.changePassword("user", "secret1");
+        facade.logout();
+        assertNotNull(facade.login("user", "secret1"));
+    }
 }

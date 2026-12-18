@@ -70,7 +70,8 @@ public class AdminView {
         shell.addNav("Users & messages", this::showUsers);
         shell.addNav("Lookup tables", this::showLookups);
         shell.addNav("Audit log", this::showAuditLog);
-        shell.addNav("Pattern X-ray", ui::toggleXray);   // demo: shows which patterns each action used
+        shell.addNav("Pattern X-ray", ui::toggleXray);
+        shell.addNav("Change my password", ui::changePasswordForm);   // demo: shows which patterns each action used
         showDashboard();
     }
 
@@ -178,12 +179,8 @@ public class AdminView {
 
         HBox donorSelectionActions = Toolbar.whenSelected(donorTable,
             Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
-            Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(d -> {
-                String text = ui.ask("yearlyStatement", "donorId", d.getId(), "year", LocalDate.now().getYear());
-                if (text != null) {
-                    ui.preview("Yearly statement", text);
-                }
-            }, this::selectFirst)),
+            Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(d -> ui.yearlyStatementFor(d.getId()),
+                this::selectFirst)),
             Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(donorTable).ifPresentOrElse(d -> {
                 if (ui.confirm("Delete donor", "Delete " + d.getName() + "?") && ui.run("deleteDonor", "id", d.getId())) {
                     ui.ok("Donor deleted.");

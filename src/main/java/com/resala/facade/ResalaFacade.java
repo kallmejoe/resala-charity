@@ -231,6 +231,11 @@ public class ResalaFacade {
         return auth.register(username, email, password, Role.USER);
     }
 
+    /** The logged-in user changes their own password (the old one must be right). */
+    public void changePassword(String oldPassword, String newPassword) {
+        auth.changePassword(requireUser().getId(), oldPassword, newPassword);
+    }
+
     public User currentUser() {
         return auth.getSession().getCurrentUser();
     }

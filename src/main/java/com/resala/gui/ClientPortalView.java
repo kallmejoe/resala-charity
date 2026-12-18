@@ -29,6 +29,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.ScrollPane;
@@ -47,7 +48,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 
-import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -859,7 +859,11 @@ public class ClientPortalView {
         Label email = new Label(user.getEmail() == null ? "" : user.getEmail());
         email.getStyleClass().add("profile-email");
 
-        VBox identityCol = new VBox(3, nameRow, email);
+        Hyperlink changePassword = new Hyperlink("Change password");
+        changePassword.getStyleClass().add("profile-link");
+        changePassword.setOnAction(e -> ui.changePasswordForm());
+
+        VBox identityCol = new VBox(3, nameRow, email, changePassword);
         identityCol.setAlignment(Pos.CENTER_LEFT);
 
         HBox left = new HBox(16, avatar, identityCol);
@@ -998,10 +1002,7 @@ public class ClientPortalView {
     private void statement() {
         Donor me = ui.ask("myDonor");
         if (me != null) {
-            String text = ui.ask("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
-            if (text != null) {
-                ui.preview("Yearly statement", text);
-            }
+            ui.yearlyStatementFor(me.getId());
         }
     }
 

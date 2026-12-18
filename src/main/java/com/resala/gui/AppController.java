@@ -43,6 +43,7 @@ public class AppController implements Controller {
             case "logout": facade.logout(); return null;
             case "register": return facade.registerAccount(str(in, "username"), str(in, "email"), str(in, "password"));
             case "currentUser": return facade.currentUser();
+            case "changePassword": facade.changePassword(str(in, "oldPassword"), str(in, "newPassword")); return null;
             // ---- donations and payments
             case "myDonations": return facade.myDonations();
             case "myDonor": return facade.myDonor();

@@ -149,6 +149,46 @@ public class Ui {
         }
     }
 
+    /** A check the screen makes itself failed: shown in the open form (or as a toast). Always returns false. */
+    public boolean refuse(String message) {
+        if (showErrorsInForm) {
+            formError = message;
+        } else {
+            toast.show(stage, message, Toast.Type.ERROR);
+        }
+        return false;
+    }
+
+    /**
+     * Change-password form for whoever is logged in. Used by the admin sidebar and the user's profile.
+     */
+    public void changePasswordForm() {
+        form("Change my password", f -> {
+            if (!String.valueOf(f.get("newPassword")).equals(String.valueOf(f.get("confirm")))) {
+                return refuse("The new passwords do not match.");
+            }
+            boolean ok = run("changePassword", "oldPassword", f.get("oldPassword"), "newPassword", f.get("newPassword"));
+            if (ok) {
+                ok("Password changed.");
+            }
+            return ok;
+        },
+            field("oldPassword", "Current password", FormDialog.Type.PASSWORD, true),
+            field("newPassword", "New password", FormDialog.Type.PASSWORD, true),
+            field("confirm", "New password again", FormDialog.Type.PASSWORD, true));
+    }
+
+    /** Asks for a year (this year by default), then shows that donor's yearly statement (CR1). */
+    public void yearlyStatementFor(long donorId) {
+        form("Yearly statement", field("year", "Year", FormDialog.Type.WHOLE, true,
+            String.valueOf(java.time.LocalDate.now().getYear()), 2000)).ifPresent(f -> {
+            String text = ask("yearlyStatement", "donorId", donorId, "year", f.get("year"));
+            if (text != null) {
+                preview("Yearly statement " + f.get("year"), text);
+            }
+        });
+    }
+
     /** The message of the last askQuietly that failed. */
     public String lastError() {
         return lastError;
