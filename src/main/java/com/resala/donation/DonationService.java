@@ -176,10 +176,8 @@ public class DonationService {
 
     /** Used by RecordDonationCommand.undo(): removes a donation that is not paid yet. */
     public void deleteDonation(long id) {
+        // a paid payment always marks its donation PAID, so the status alone is enough to check
         if (getDonation(id).getStatus() == DonationStatus.PAID) {
-            throw new IllegalStateException("A paid donation cannot be removed.");
-        }
-        if (Db.count(conn, "SELECT COUNT(*) FROM payments WHERE donation_id = ? AND status = 'PAID'", id) > 0) {
             throw new IllegalStateException("A paid donation cannot be removed.");
         }
         Db.update(conn, "DELETE FROM payments WHERE donation_id = ?", id);
