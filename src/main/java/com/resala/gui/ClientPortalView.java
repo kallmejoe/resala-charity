@@ -543,20 +543,14 @@ public class ClientPortalView {
 
     private void payFor(Donation donation) {
         List<PaymentMethod> methods = ui.list("paymentMethods");
-        Optional<Map<String, Object>> form = ui.form(String.format("Pay %s", Ui.money(donation.getAmount())),
-            field("method", "Method (card 2.75% fee, wallet 1.5%, cash free)", Type.COMBO, true,
-                methods.stream().map(PaymentMethod::getName).toList()),
-            field("details", "Card number (16 digits) or wallet phone (01...)", Type.TEXT, false));
-        form.ifPresent(f -> {
-            Payment p = ui.ask("pay", "donationId", donation.getId(), "method", f.get("method"), "details", f.get("details"));
-            if (p != null) {
-                if (p.isPaid()) {
-                    ui.ok(String.format("Paid. Fee %s. Thank you!", Ui.money(p.getFee())));
-                } else {
-                    ui.info("The payment provider declined the payment.");
-                }
+        Payment p = PaymentWindow.open(ui, donation, methods);   // shows each method's fee live (Strategy)
+        if (p != null) {
+            if (p.isPaid()) {
+                ui.ok(String.format("Paid. Fee %s. Thank you!", Ui.money(p.getFee())));
+            } else {
+                ui.info("The payment provider declined the payment.");
             }
-        });
+        }
     }
 
     private void registerEventForm() {
