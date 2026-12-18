@@ -80,9 +80,10 @@ public class AdminView {
         shell.syncTheme();
     }
 
+    /** After a change: draw the current page again, keeping the selected rows and the scroll position. */
     public void refresh() {
         if (current != null) {
-            current.run();
+            shell.redraw(current);
         }
     }
 
