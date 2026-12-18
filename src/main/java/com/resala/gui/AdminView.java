@@ -267,7 +267,7 @@ public class AdminView {
             field("checkNumber", "Check number (checks)", Type.TEXT, false),
             field("bankName", "Bank (checks)", Type.TEXT, false),
             field("item", "Items (in-kind)", Type.TEXT, false),
-            field("quantity", "Quantity (in-kind)", Type.NUMBER, false));
+            field("quantity", "Quantity (in-kind)", Type.WHOLE, false, null, 1));
     }
 
     private void receiptForm(Donation d) {
@@ -364,7 +364,7 @@ public class AdminView {
             field("title", "Title", Type.TEXT, true, existing == null ? "" : existing.getTitle()),
             field("date", "Date", Type.DATE, true, existing == null ? LocalDate.now().plusDays(7) : existing.getDate()),
             field("location", "Location", Type.TEXT, false, existing == null ? "" : nz(existing.getLocation())),
-            field("capacity", "Capacity", Type.NUMBER, true, existing == null ? "50" : String.valueOf(existing.getCapacity())),
+            field("capacity", "Capacity", Type.WHOLE, true, existing == null ? "50" : String.valueOf(existing.getCapacity()), 1),
             field("type", "Type", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentType));
     }
 
@@ -411,7 +411,7 @@ public class AdminView {
                     ui.ok("Hours logged.");
                 }
                 return ok;
-            }, field("hours", "Hours worked", Type.NUMBER, true)), this::selectFirst)));
+            }, field("hours", "Hours worked", Type.WHOLE, true, null, 1)), this::selectFirst)));
 
         shell.show("Volunteers", "Volunteers",
             "Assign qualified volunteers, log hours, and issue certificates at " + Certificate.REQUIRED_HOURS + " hours",
@@ -531,9 +531,9 @@ public class AdminView {
             return ok;
         },
             field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
-            field("familySize", "Family size", Type.NUMBER, true, existing == null ? "1" : String.valueOf(existing.getFamilySize())),
+            field("familySize", "Family size", Type.WHOLE, true, existing == null ? "1" : String.valueOf(existing.getFamilySize()), 1),
             field("needType", "Main need", Type.COMBO, true, needs.stream().map(NeedType::toString).toList(), currentNeed),
-            field("needLevel", "Need level (1 low - 5 urgent)", Type.NUMBER, true, existing == null ? "3" : String.valueOf(existing.getNeedLevel())));
+            field("needLevel", "Need level (1 low - 5 urgent)", Type.WHOLE, true, existing == null ? "3" : String.valueOf(existing.getNeedLevel()), 1, 5));
     }
 
     private void giveAidForm(Beneficiary b) {
@@ -546,7 +546,7 @@ public class AdminView {
             return ok;
         },
             field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
-            field("quantity", "Quantity", Type.NUMBER, true, "1"));
+            field("quantity", "Quantity", Type.WHOLE, true, "1", 1));
     }
 
     private void distributeForm() {
@@ -559,7 +559,7 @@ public class AdminView {
             return given != null;
         },
             field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
-            field("quantity", "Total units available", Type.NUMBER, true));
+            field("quantity", "Total units available", Type.WHOLE, true, null, 1));
     }
 
     private void impactForm() {
@@ -572,7 +572,7 @@ public class AdminView {
         },
             field("program", "Program", Type.TEXT, true),
             field("note", "What changed for the beneficiaries?", Type.TEXTAREA, true),
-            field("rating", "Rating (1-5)", Type.NUMBER, true, "4"));
+            field("rating", "Rating (1-5)", Type.WHOLE, true, "4", 1, 5));
     }
 
     // ---------------------------------------------------------------- users, messages and channel

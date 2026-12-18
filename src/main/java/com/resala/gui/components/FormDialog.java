@@ -24,8 +24,12 @@ public final class FormDialog {
 
     public record Field(String key, String label, Type type, boolean required, Object... options) {}
 
+    /**
+     * WHOLE is a whole number; its options are (initial value, smallest allowed, largest allowed),
+     * e.g. field("rating", "Rating", Type.WHOLE, true, "4", 1, 5). The limits may be left out.
+     */
     public enum Type {
-        TEXT, PASSWORD, NUMBER, COMBO, DATE, TEXTAREA, CHECKBOX
+        TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
@@ -268,7 +272,7 @@ public final class FormDialog {
                 }
                 yield pf;
             }
-            case NUMBER -> {
+            case NUMBER, WHOLE -> {
                 TextField tf = new TextField();
                 tf.setPromptText("0");
                 if (field.options().length > 0 && field.options()[0] != null) {
@@ -373,13 +377,43 @@ public final class FormDialog {
                     try {
                         Double.parseDouble(tf.getText().trim());
                     } catch (NumberFormatException ex) {
-                        showValidationError(control, "Must be a valid number");
+                        showValidationError(control, field.label() + " must be a number");
                         return false;
                     }
                 }
             }
+            if (field.type() == Type.WHOLE) {
+                String problem = wholeNumberProblem(field, ((TextField) control).getText().trim());
+                if (problem != null) {
+                    showValidationError(control, problem);
+                    return false;
+                }
+            }
         }
         return true;
+    }
+
+    /** Null when the text is fine for a WHOLE field, otherwise what is wrong with it. */
+    static String wholeNumberProblem(Field field, String text) {
+        if (text.isEmpty()) {
+            return null; // an empty optional field; "required" is checked before
+        }
+        int value;
+        try {
+            value = Integer.parseInt(text);
+        } catch (NumberFormatException ex) {
+            return field.label() + " must be a whole number";
+        }
+        Object[] options = field.options();
+        Integer min = options.length > 1 && options[1] instanceof Integer m ? m : null;
+        Integer max = options.length > 2 && options[2] instanceof Integer m ? m : null;
+        if (min != null && max != null && (value < min || value > max)) {
+            return field.label() + " must be between " + min + " and " + max;
+        }
+        if (min != null && value < min) {
+            return field.label() + " must be at least " + min;
+        }
+        return null;
     }
 
     private static void showValidationError(Node control, String message) {
@@ -404,7 +438,7 @@ public final class FormDialog {
     private static Object extractValue(Field field, Node control) {
         if (control == null) return null;
         return switch (field.type()) {
-            case TEXT, PASSWORD, NUMBER -> ((TextField) control).getText().trim();
+            case TEXT, PASSWORD, NUMBER, WHOLE -> ((TextField) control).getText().trim();
             case COMBO -> {
                 @SuppressWarnings("unchecked")
                 ComboBox<String> cb = (ComboBox<String>) control;
