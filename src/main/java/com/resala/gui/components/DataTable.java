@@ -41,6 +41,41 @@ public final class DataTable<T> {
         return tableView;
     }
 
+    /**
+     * Sorting a column: "1,000.00 EGP" comes after "200.00 EGP", and "#10" after "#9".
+     * Two cells that both look like a number are compared as numbers; anything else as text.
+     */
+    static int compareCells(String a, String b) {
+        Double x = numberIn(a);
+        Double y = numberIn(b);
+        if (x != null && y != null) {
+            return Double.compare(x, y);
+        }
+        String left = a == null ? "" : a;
+        String right = b == null ? "" : b;
+        return left.compareToIgnoreCase(right);
+    }
+
+    /** The number in "1,250.50 EGP", "#12" or "7", or null when the cell is not just a number (e.g. a date). */
+    private static Double numberIn(String cell) {
+        if (cell == null) {
+            return null;
+        }
+        String text = cell.trim();
+        if (text.startsWith("#")) {
+            text = text.substring(1);
+        }
+        int space = text.indexOf(' ');
+        if (space > 0) {
+            text = text.substring(0, space); // drop a unit such as "EGP" or "h"
+        }
+        text = text.replace(",", "");
+        if (!text.matches("-?\\d+(\\.\\d+)?")) {
+            return null;
+        }
+        return Double.parseDouble(text);
+    }
+
     public static class Builder<T> {
         private final List<ColumnSpec<T>> columns = new ArrayList<>();
         private ObservableList<T> items = FXCollections.observableArrayList();
@@ -92,6 +127,7 @@ public final class DataTable<T> {
 
                 col.setCellValueFactory(cellData ->
                     new SimpleStringProperty(spec.mapper.apply(cellData.getValue())));
+                col.setComparator(DataTable::compareCells);
 
                 table.getColumns().add(col);
             }
