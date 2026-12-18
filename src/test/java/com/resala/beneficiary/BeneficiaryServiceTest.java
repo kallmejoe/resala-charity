@@ -112,4 +112,15 @@ class BeneficiaryServiceTest {
         assertThrows(IllegalStateException.class, () -> service.recordDistribution(d29.getId(), null, "Food", 1));
         assertNotNull(service.recordDistribution(d30.getId(), null, "Food", 1));
     }
+
+    @Test
+    void impactSummaryGroupsItemsIgnoringCase() {
+        Beneficiary a = add("A", 1, 1, 60);
+        Beneficiary b = add("B", 1, 1, 60);
+        givenDaysAgo(a, "Food", 3, 40);
+        givenDaysAgo(b, "food", 2, 40);
+        String summary = service.impactSummary();
+        assertTrue(summary.contains("Food: 5 unit(s)"), summary);
+        assertFalse(summary.contains("food:"), summary);
+    }
 }
