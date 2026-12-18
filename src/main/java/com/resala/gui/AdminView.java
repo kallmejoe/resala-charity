@@ -233,18 +233,18 @@ public class AdminView {
     }
 
     private void donorForm(Donor existing) {
-        ui.form(existing == null ? "Add donor" : "Edit donor",
-            field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
-            field("email", "Email", Type.TEXT, false, existing == null ? "" : nz(existing.getEmail())),
-            field("phone", "Phone", Type.TEXT, false, existing == null ? "" : nz(existing.getPhone()))
-        ).ifPresent(f -> {
+        ui.form(existing == null ? "Add donor" : "Edit donor", f -> {
             boolean ok = existing == null
                 ? ui.ask("addDonor", "name", f.get("name"), "email", f.get("email"), "phone", f.get("phone")) != null
                 : ui.run("updateDonor", "id", existing.getId(), "name", f.get("name"), "email", f.get("email"), "phone", f.get("phone"));
             if (ok) {
                 ui.ok("Donor saved.");
             }
-        });
+            return ok;
+        },
+            field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
+            field("email", "Email", Type.TEXT, false, existing == null ? "" : nz(existing.getEmail())),
+            field("phone", "Phone", Type.TEXT, false, existing == null ? "" : nz(existing.getPhone())));
     }
 
     private void recordDonation(List<Donor> donors) {
@@ -252,22 +252,22 @@ public class AdminView {
             ui.info("Add a donor first.");
             return;
         }
-        ui.form("Record donation (can be undone)",
-            field("donor", "Donor", Type.COMBO, true, donors.stream().map(Donor::toString).toList()),
-            field("type", "Type", Type.COMBO, true, List.of("CHECK", "IN_KIND", "ONLINE")),
-            field("amount", "Amount / estimated value (EGP)", Type.NUMBER, true),
-            field("checkNumber", "Check number (checks)", Type.TEXT, false),
-            field("bankName", "Bank (checks)", Type.TEXT, false),
-            field("item", "Items (in-kind)", Type.TEXT, false),
-            field("quantity", "Quantity (in-kind)", Type.NUMBER, false)
-        ).ifPresent(f -> {
+        ui.form("Record donation (can be undone)", f -> {
             Donor donor = Ui.pick(donors, f.get("donor"));
             Donation d = ui.ask("donate", "type", f.get("type"), "donorId", donor.getId(), "amount", f.get("amount"),
                 "checkNumber", f.get("checkNumber"), "bankName", f.get("bankName"), "item", f.get("item"), "quantity", f.get("quantity"));
             if (d != null) {
                 ui.ok("Recorded: " + d.describe());
             }
-        });
+            return d != null;
+        },
+            field("donor", "Donor", Type.COMBO, true, donors.stream().map(Donor::toString).toList()),
+            field("type", "Type", Type.COMBO, true, List.of("CHECK", "IN_KIND", "ONLINE")),
+            field("amount", "Amount / estimated value (EGP)", Type.NUMBER, true),
+            field("checkNumber", "Check number (checks)", Type.TEXT, false),
+            field("bankName", "Bank (checks)", Type.TEXT, false),
+            field("item", "Items (in-kind)", Type.TEXT, false),
+            field("quantity", "Quantity (in-kind)", Type.NUMBER, false));
     }
 
     private void receiptForm(Donation d) {
@@ -351,13 +351,7 @@ public class AdminView {
     private void eventForm(Event existing) {
         List<EventType> types = ui.list("eventTypes");
         String currentType = (existing != null && existing.getType() != null) ? existing.getType().toString() : null;
-        ui.form(existing == null ? "New event" : "Edit event (attendees will be told)",
-            field("title", "Title", Type.TEXT, true, existing == null ? "" : existing.getTitle()),
-            field("date", "Date", Type.DATE, true, existing == null ? LocalDate.now().plusDays(7) : existing.getDate()),
-            field("location", "Location", Type.TEXT, false, existing == null ? "" : nz(existing.getLocation())),
-            field("capacity", "Capacity", Type.NUMBER, true, existing == null ? "50" : String.valueOf(existing.getCapacity())),
-            field("type", "Type", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentType)
-        ).ifPresent(f -> {
+        ui.form(existing == null ? "New event" : "Edit event (attendees will be told)", f -> {
             EventType type = Ui.pick(types, f.get("type"));
             Object[] values = {"title", f.get("title"), "date", f.get("date"), "location", f.get("location"),
                 "capacity", f.get("capacity"), "type", type, "id", existing == null ? 0 : existing.getId()};
@@ -365,7 +359,13 @@ public class AdminView {
             if (ok) {
                 ui.ok("Event saved.");
             }
-        });
+            return ok;
+        },
+            field("title", "Title", Type.TEXT, true, existing == null ? "" : existing.getTitle()),
+            field("date", "Date", Type.DATE, true, existing == null ? LocalDate.now().plusDays(7) : existing.getDate()),
+            field("location", "Location", Type.TEXT, false, existing == null ? "" : nz(existing.getLocation())),
+            field("capacity", "Capacity", Type.NUMBER, true, existing == null ? "50" : String.valueOf(existing.getCapacity())),
+            field("type", "Type", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentType));
     }
 
     // ---------------------------------------------------------------- volunteers
@@ -405,12 +405,13 @@ public class AdminView {
             }, this::selectFirst)));
 
         HBox assignActions = Toolbar.whenSelected(assignTable,
-            Toolbar.ghost("Log hours", e -> selected(assignTable).ifPresentOrElse(a -> ui.form("Log hours",
-                    field("hours", "Hours worked", Type.NUMBER, true)).ifPresent(f -> {
-                if (ui.run("logHours", "assignmentId", a.id(), "hours", f.get("hours"))) {
+            Toolbar.ghost("Log hours", e -> selected(assignTable).ifPresentOrElse(a -> ui.form("Log hours", f -> {
+                boolean ok = ui.run("logHours", "assignmentId", a.id(), "hours", f.get("hours"));
+                if (ok) {
                     ui.ok("Hours logged.");
                 }
-            }), this::selectFirst)));
+                return ok;
+            }, field("hours", "Hours worked", Type.NUMBER, true)), this::selectFirst)));
 
         shell.show("Volunteers", "Volunteers",
             "Assign qualified volunteers, log hours, and issue certificates at " + Certificate.REQUIRED_HOURS + " hours",
@@ -424,13 +425,7 @@ public class AdminView {
         List<EventType> types = ui.list("eventTypes");
         String currentSkill = (existing != null && !existing.getSkills().isEmpty()) ? existing.getSkills().get(0).toString() : null;
         String currentPref = (existing != null && !existing.getPreferredTypes().isEmpty()) ? existing.getPreferredTypes().get(0).toString() : null;
-        ui.form(existing == null ? "Add volunteer" : "Edit volunteer",
-            field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
-            field("phone", "Phone", Type.TEXT, false, existing == null ? "" : nz(existing.getPhone())),
-            field("skill", "Main skill", Type.COMBO, false, skills.stream().map(Skill::toString).toList(), currentSkill),
-            field("preference", "Preferred kind of event", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
-            field("available", "Available", Type.CHECKBOX, false, "Available for assignments", existing == null ? Boolean.TRUE : Boolean.valueOf(existing.isAvailable()))
-        ).ifPresent(f -> {
+        ui.form(existing == null ? "Add volunteer" : "Edit volunteer", f -> {
             Skill skill = Ui.pick(skills, f.get("skill"));
             EventType pref = Ui.pick(types, f.get("preference"));
             Object[] values = {"id", existing == null ? 0 : existing.getId(), "name", f.get("name"), "phone", f.get("phone"),
@@ -441,20 +436,27 @@ public class AdminView {
             if (ok) {
                 ui.ok("Volunteer saved.");
             }
-        });
+            return ok;
+        },
+            field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
+            field("phone", "Phone", Type.TEXT, false, existing == null ? "" : nz(existing.getPhone())),
+            field("skill", "Main skill", Type.COMBO, false, skills.stream().map(Skill::toString).toList(), currentSkill),
+            field("preference", "Preferred kind of event", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
+            field("available", "Available", Type.CHECKBOX, false, "Available for assignments", existing == null ? Boolean.TRUE : Boolean.valueOf(existing.isAvailable())));
     }
 
     private void assignForm(Volunteer v, List<Event> events) {
         List<Event> active = events.stream().filter(e -> !e.getStatus().equals("COMPLETED")).toList();
-        ui.form("Assign " + v.getName() + " (can be undone)",
-            field("event", "Event", Type.COMBO, true, active.stream().map(Event::toString).toList()),
-            field("task", "Task", Type.TEXT, false, "General help")
-        ).ifPresent(f -> {
+        ui.form("Assign " + v.getName() + " (can be undone)", f -> {
             Event e = Ui.pick(active, f.get("event"));
-            if (ui.ask("assignVolunteer", "volunteerId", v.getId(), "eventId", e.getId(), "task", f.get("task")) != null) {
+            boolean ok = ui.ask("assignVolunteer", "volunteerId", v.getId(), "eventId", e.getId(), "task", f.get("task")) != null;
+            if (ok) {
                 ui.ok(v.getName() + " assigned to " + e.getTitle() + ".");
             }
-        });
+            return ok;
+        },
+            field("event", "Event", Type.COMBO, true, active.stream().map(Event::toString).toList()),
+            field("task", "Task", Type.TEXT, false, "General help"));
     }
 
     // ---------------------------------------------------------------- beneficiaries
@@ -519,56 +521,58 @@ public class AdminView {
     private void beneficiaryForm(Beneficiary existing) {
         List<NeedType> needs = ui.list("needTypes");
         String currentNeed = (existing != null && existing.getNeedType() != null) ? existing.getNeedType().toString() : null;
-        ui.form(existing == null ? "Add beneficiary" : "Edit beneficiary",
-            field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
-            field("familySize", "Family size", Type.NUMBER, true, existing == null ? "1" : String.valueOf(existing.getFamilySize())),
-            field("needType", "Main need", Type.COMBO, true, needs.stream().map(NeedType::toString).toList(), currentNeed),
-            field("needLevel", "Need level (1 low - 5 urgent)", Type.NUMBER, true, existing == null ? "3" : String.valueOf(existing.getNeedLevel()))
-        ).ifPresent(f -> {
+        ui.form(existing == null ? "Add beneficiary" : "Edit beneficiary", f -> {
             Object[] values = {"id", existing == null ? 0 : existing.getId(), "name", f.get("name"), "familySize", f.get("familySize"),
                 "needType", Ui.pick(needs, f.get("needType")), "needLevel", f.get("needLevel")};
             boolean ok = existing == null ? ui.ask("addBeneficiary", values) != null : ui.run("updateBeneficiary", values);
             if (ok) {
                 ui.ok("Beneficiary saved.");
             }
-        });
+            return ok;
+        },
+            field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
+            field("familySize", "Family size", Type.NUMBER, true, existing == null ? "1" : String.valueOf(existing.getFamilySize())),
+            field("needType", "Main need", Type.COMBO, true, needs.stream().map(NeedType::toString).toList(), currentNeed),
+            field("needLevel", "Need level (1 low - 5 urgent)", Type.NUMBER, true, existing == null ? "3" : String.valueOf(existing.getNeedLevel())));
     }
 
     private void giveAidForm(Beneficiary b) {
         List<NeedType> needs = ui.list("needTypes");
-        ui.form("Give aid to " + b.getName() + " (can be undone)",
-            field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
-            field("quantity", "Quantity", Type.NUMBER, true, "1")
-        ).ifPresent(f -> {
-            if (ui.ask("giveAid", "beneficiaryId", b.getId(), "item", f.get("item"), "quantity", f.get("quantity")) != null) {
+        ui.form("Give aid to " + b.getName() + " (can be undone)", f -> {
+            boolean ok = ui.ask("giveAid", "beneficiaryId", b.getId(), "item", f.get("item"), "quantity", f.get("quantity")) != null;
+            if (ok) {
                 ui.ok("Aid recorded.");
             }
-        });
+            return ok;
+        },
+            field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
+            field("quantity", "Quantity", Type.NUMBER, true, "1"));
     }
 
     private void distributeForm() {
         List<NeedType> needs = ui.list("needTypes");
-        ui.form("Distribute",
-            field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
-            field("quantity", "Total units available", Type.NUMBER, true)
-        ).ifPresent(f -> {
+        ui.form("Distribute", f -> {
             List<Distribution> given = ui.ask("distribute", "item", f.get("item"), "quantity", f.get("quantity"));
             if (given != null) {
                 ui.ok("Given to " + given.size() + " beneficiaries.");
             }
-        });
+            return given != null;
+        },
+            field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
+            field("quantity", "Total units available", Type.NUMBER, true));
     }
 
     private void impactForm() {
-        ui.form("Impact note",
-            field("program", "Program", Type.TEXT, true),
-            field("note", "What changed for the beneficiaries?", Type.TEXTAREA, true),
-            field("rating", "Rating (1-5)", Type.NUMBER, true, "4")
-        ).ifPresent(f -> {
-            if (ui.ask("addImpactNote", "program", f.get("program"), "note", f.get("note"), "rating", f.get("rating")) != null) {
+        ui.form("Impact note", f -> {
+            boolean ok = ui.ask("addImpactNote", "program", f.get("program"), "note", f.get("note"), "rating", f.get("rating")) != null;
+            if (ok) {
                 ui.ok("Impact note saved.");
             }
-        });
+            return ok;
+        },
+            field("program", "Program", Type.TEXT, true),
+            field("note", "What changed for the beneficiaries?", Type.TEXTAREA, true),
+            field("rating", "Rating (1-5)", Type.NUMBER, true, "4"));
     }
 
     // ---------------------------------------------------------------- users, messages and channel

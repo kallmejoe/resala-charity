@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public final class FormDialog {
 
@@ -28,22 +29,38 @@ public final class FormDialog {
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
+        return show(owner, title, fields, null);
+    }
+
+    /**
+     * A form that saves itself: Save calls {@code save} with the typed values. It returns null when it worked
+     * (the form closes) or an error message, which is shown inside the form so nothing typed is lost.
+     * Returns true when the values were saved.
+     */
+    public static boolean showAndSave(Window owner, String title, List<Field> fields, Function<Map<String, Object>, String> save) {
+        return show(owner, title, fields, save).isPresent();
+    }
+
+    private static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields,
+                                                     Function<Map<String, Object>, String> save) {
         Optional<Map<String, Object>> result;
         if (owner instanceof Stage stage && stage.getScene() != null
                 && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
-            result = showInAppModal(stage, overlay, title, fields);
+            result = showInAppModal(stage, overlay, title, fields, save);
         } else {
-            result = showFallbackDialog(owner, title, fields);
+            result = showFallbackDialog(owner, title, fields, save);
         }
         // Esc / backdrop dismiss in ModalOverlay yields null; callers expect a non-null Optional.
         return result == null ? Optional.empty() : result;
     }
 
-    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields) {
+    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields,
+                                                                Function<Map<String, Object>, String> save) {
         return ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Optional<Map<String, Object>>> closeCallback;
             private Node firstControl;
             private final Map<String, Node> controls = new LinkedHashMap<>();
+            private final Label saveError = new Label();
 
             @Override
             public Node getNode() {
@@ -78,6 +95,14 @@ public final class FormDialog {
 
                 VBox formBox = new VBox(14);
                 formBox.getStyleClass().add("modal-body");
+
+                // Filled when saving fails, e.g. "already received Food in the last 30 days".
+                saveError.getStyleClass().addAll("auth-banner", "auth-banner-error");
+                saveError.setWrapText(true);
+                saveError.setMaxWidth(Double.MAX_VALUE);
+                saveError.setVisible(false);
+                saveError.setManaged(false);
+                formBox.getChildren().add(saveError);
 
                 for (Field field : fields) {
                     Node control = createControl(field);
@@ -160,6 +185,15 @@ public final class FormDialog {
                 for (Field f : fields) {
                     data.put(f.key(), extractValue(f, controls.get(f.key())));
                 }
+                if (save != null) {
+                    String error = save.apply(data);
+                    if (error != null) {
+                        saveError.setText(error);   // stay open: the user fixes the value and tries again
+                        saveError.setVisible(true);
+                        saveError.setManaged(true);
+                        return;
+                    }
+                }
                 if (closeCallback != null) {
                     closeCallback.accept(Optional.of(data));
                 }
@@ -179,7 +213,8 @@ public final class FormDialog {
         });
     }
 
-    private static Optional<Map<String, Object>> showFallbackDialog(Window owner, String title, List<Field> fields) {
+    private static Optional<Map<String, Object>> showFallbackDialog(Window owner, String title, List<Field> fields,
+                                                                    Function<Map<String, Object>, String> save) {
         Dialog<Map<String, Object>> dialog = new Dialog<>();
         dialog.initOwner(owner);
         dialog.setTitle(title);
@@ -204,7 +239,17 @@ public final class FormDialog {
             }
             return null;
         });
-        return dialog.showAndWait();
+        Optional<Map<String, Object>> result = dialog.showAndWait();
+        if (result.isPresent() && save != null) {
+            String error = save.apply(result.get());
+            if (error != null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
+                alert.initOwner(owner);
+                alert.showAndWait();
+                return Optional.empty();
+            }
+        }
+        return result;
     }
 
     private static Node createControl(Field field) {

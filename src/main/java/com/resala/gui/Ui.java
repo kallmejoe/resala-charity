@@ -37,12 +37,18 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Small helper the views share (not a pattern): sends user actions to the Controller, shows errors as
  * toasts, and builds the common widgets (tables, sections, icons, forms).
  */
 public class Ui {
+
+    /** While a saving form is open, errors go into the form instead of a toast. */
+    private boolean showErrorsInForm;
+    private String formError;
+
 
     // Lucide-style 24x24 SVG path data (crisp vector icons, zero emojis)
     public static final String ICON_MOON = "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z";
@@ -126,11 +132,35 @@ public class Ui {
         while (t.getCause() != null && !(t instanceof AuthException) && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
             t = t.getCause();
         }
-        toast.show(stage, t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage(), Toast.Type.ERROR);
+        String message = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+        if (showErrorsInForm) {
+            formError = message;   // an open form shows it (see form(title, save, fields))
+            return;
+        }
+        toast.show(stage, message, Toast.Type.ERROR);
     }
 
     public Optional<Map<String, Object>> form(String title, FormDialog.Field... fields) {
         return FormDialog.show(stage, title, List.of(fields));
+    }
+
+    /**
+     * A form that stays open until {@code save} works. Inside {@code save}, use ask/run as usual and
+     * return true when it worked: an error does not pop up as a toast, it is shown in the form instead.
+     */
+    public boolean form(String title, Predicate<Map<String, Object>> save, FormDialog.Field... fields) {
+        return FormDialog.showAndSave(stage, title, List.of(fields), values -> {
+            formError = null;
+            showErrorsInForm = true;
+            try {
+                if (save.test(values)) {
+                    return null;
+                }
+                return formError == null ? "This could not be saved." : formError;
+            } finally {
+                showErrorsInForm = false;
+            }
+        });
     }
 
     public boolean confirm(String title, String message) {
