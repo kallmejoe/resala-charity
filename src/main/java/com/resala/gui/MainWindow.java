@@ -22,6 +22,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.util.Map;
+import java.util.prefs.Preferences;
 
 /**
  * MVC view (Head First's DJ View): the one window of the app. It sends every user action to its
@@ -40,6 +41,8 @@ public class MainWindow implements ModelObserver {
     private AdminView adminView;
     private boolean refreshing;
     private boolean darkTheme = false;
+    /** Only the real app remembers the theme (see rememberTheme); tests and snapshots leave the user's settings alone. */
+    private Preferences savedSettings;
     private Runnable themeSync;
     private Runnable switchToSignUp;
 
@@ -83,8 +86,19 @@ public class MainWindow implements ModelObserver {
         return darkTheme;
     }
 
+    /** Starts in the theme the user picked last time, and saves every change from now on. */
+    public void rememberTheme() {
+        savedSettings = Preferences.userNodeForPackage(MainWindow.class);
+        if (savedSettings.getBoolean("darkTheme", false) != darkTheme) {
+            toggleTheme();
+        }
+    }
+
     public void toggleTheme() {
         darkTheme = !darkTheme;
+        if (savedSettings != null) {
+            savedSettings.putBoolean("darkTheme", darkTheme);
+        }
         if (darkTheme) {
             if (!root.getStyleClass().contains("dark-theme")) {
                 root.getStyleClass().add("dark-theme");
