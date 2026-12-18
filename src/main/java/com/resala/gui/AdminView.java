@@ -90,6 +90,11 @@ public class AdminView {
         }
     }
 
+    /** Ctrl+N: the page's main "new ..." button. */
+    public void newRecord() {
+        shell.pressMainButton();
+    }
+
     /** Ctrl+F: jump to the page's search box. */
     public void focusSearch() {
         shell.focusSearch();
@@ -117,6 +122,9 @@ public class AdminView {
         if (actions != null) {
             for (Node a : actions) {
                 if (a != null) {
+                    if (a instanceof Button b && b.getStyleClass().contains("btn-primary") && b.getTooltip() == null) {
+                        b.setTooltip(new Tooltip("Ctrl+N"));
+                    }
                     list.add(a);
                 }
             }

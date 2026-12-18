@@ -87,6 +87,11 @@ public class MainWindow implements ModelObserver {
         scene.getStylesheets().add(MainWindow.class.getResource("/styles.css").toExternalForm());
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.X, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN),
             xray::toggle);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN), () -> {
+            if (adminView != null) {
+                adminView.newRecord();
+            }
+        });
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F, KeyCombination.SHORTCUT_DOWN), () -> {
             if (adminView != null) {
                 adminView.focusSearch();

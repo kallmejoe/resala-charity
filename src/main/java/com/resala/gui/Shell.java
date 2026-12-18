@@ -193,6 +193,16 @@ public class Shell {
         applySearch();
     }
 
+    /** Ctrl+N: presses the page's main button (e.g. "New event"), if the page has one. */
+    public void pressMainButton() {
+        for (Node action : headerActions.getChildren()) {
+            if (action instanceof Button button && button.getStyleClass().contains("btn-primary")) {
+                button.fire();
+                return;
+            }
+        }
+    }
+
     /** Puts the cursor in the search box (Ctrl+F). */
     public void focusSearch() {
         if (search.isVisible()) {
