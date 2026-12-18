@@ -60,10 +60,11 @@ public class BeneficiaryService {
     }
 
     /** Splits `quantity` units of an aid type between the beneficiaries who need it and may receive it now. */
-    public List<Distribution> distribute(String item, int quantity) {
+    public List<Distribution> distribute(String itemTyped, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be more than zero.");
         }
+        String item = itemTyped == null ? "" : itemTyped.trim(); // " Food " is the same item as "Food"
         List<Beneficiary> eligible = listBeneficiaries().stream()
             .filter(b -> b.getNeedType() != null && b.getNeedType().name().equalsIgnoreCase(item))
             .filter(b -> canReceive(b.getId(), item))

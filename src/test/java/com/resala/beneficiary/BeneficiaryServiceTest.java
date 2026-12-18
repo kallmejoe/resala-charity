@@ -90,4 +90,11 @@ class BeneficiaryServiceTest {
         commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
         assertEquals(1, service.history(a.getId()).size());
     }
+
+    @Test
+    void distributeIgnoresSpacesAroundTheItem() {
+        add("A", 2, 1, 10);
+        assertEquals(1, service.distribute(" Food ", 2).size());
+        assertEquals("Food", service.history(service.listBeneficiaries().get(0).getId()).get(0).item());
+    }
 }
