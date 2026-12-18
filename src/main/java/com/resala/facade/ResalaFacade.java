@@ -156,8 +156,10 @@ public class ResalaFacade {
             reports = new VolunteerReport(volunteers);
         } else if (name.equals("IMPACT")) {
             reports = new ImpactReport(beneficiaries);
-        } else {
+        } else if (name.equals("DONATIONS")) {
             reports = new DonationReport(donations);
+        } else {
+            throw new IllegalArgumentException("Unknown report type: " + type + " (use DONATIONS, VOLUNTEERS or IMPACT).");
         }
         return reports.generate();
     }
