@@ -142,6 +142,7 @@ public class AdminView {
     public void showDashboard() {
         current = this::showDashboard;
         Double raised = ui.ask("totalRaised");
+        List<Donation> donations = ui.list("allDonations");
 
         HBox reportTiles = new HBox(12,
             Ui.actionTile(Ui.ICON_DONATE, "Donation report", "Totals, methods & donor breakdown", () -> report("DONATIONS")),
@@ -154,7 +155,9 @@ public class AdminView {
                 "Events", String.valueOf(ui.list("listEvents").size()),
                 "Volunteers", String.valueOf(ui.list("listVolunteers").size()),
                 "Beneficiaries", String.valueOf(ui.list("listBeneficiaries").size())),
-            Ui.section("Reports", reportTiles));
+            DashboardCharts.row(DashboardCharts.perMonth(donations), DashboardCharts.byType(donations)),
+            Ui.section("Reports", reportTiles),
+            DashboardCharts.recentActivity(ui.list("auditLog"), usernames()));
     }
 
     private void report(String type) {

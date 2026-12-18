@@ -1160,6 +1160,22 @@
 .lifecycle-current { -fx-background-color: #2C2C29; -fx-text-fill: #FFFFFF; }
 .lifecycle-arrow { -fx-text-fill: #B5B4AF; -fx-font-size: 14px; }
 
+/* Dashboard charts (DashboardCharts) */
+.chart-card { -fx-padding: 14 16 8 16; }
+.chart-card .chart { -fx-padding: 4 0 0 0; }
+.chart-card .chart-plot-background { -fx-background-color: transparent; }
+.chart-card .chart-vertical-grid-lines { -fx-stroke: transparent; }
+.chart-card .chart-horizontal-grid-lines { -fx-stroke: #ECECE8; }
+.chart-card .chart-bar { -fx-bar-fill: #4F46E5; -fx-background-radius: 6 6 0 0; }
+.chart-card .axis { -fx-tick-label-fill: #706F6B; -fx-tick-label-font-size: 11px; }
+.chart-card .axis-label { -fx-text-fill: #706F6B; }
+.chart-card .chart-pie-label { -fx-fill: #3A3A37; -fx-font-size: 11.5px; }
+.chart-card .default-color0.chart-pie { -fx-pie-color: #4F46E5; }
+.chart-card .default-color1.chart-pie { -fx-pie-color: #10B981; }
+.chart-card .default-color2.chart-pie { -fx-pie-color: #F59E0B; }
+.activity-meta { -fx-font-size: 11.5px; -fx-text-fill: #8A8984; }
+.activity-text { -fx-font-size: 13px; -fx-text-fill: #2C2C29; }
+
 .status-pill {
     -fx-font-size: 12px;
     -fx-padding: 5 10;
@@ -2241,6 +2257,18 @@
 .dark-theme .lifecycle-done { -fx-background-color: rgba(52, 211, 153, 0.14); -fx-text-fill: #6EE7B7; }
 .dark-theme .lifecycle-current { -fx-background-color: #EDEDEA; -fx-text-fill: #1A1A18; }
 .dark-theme .lifecycle-arrow { -fx-text-fill: #5E5D59; }
+
+.dark-theme .chart-card .chart-horizontal-grid-lines { -fx-stroke: #2E2E2B; }
+.dark-theme .chart-card .chart-bar { -fx-bar-fill: #818CF8; }
+.dark-theme .chart-card .axis { -fx-tick-label-fill: #A9A8A3; }
+.dark-theme .chart-card .axis-label { -fx-text-fill: #A9A8A3; }
+.dark-theme .chart-card .chart-pie-label { -fx-fill: #DAD9D5; }
+.dark-theme .chart-card .chart-pie-label-line { -fx-stroke: #5E5D59; }
+.dark-theme .chart-card .default-color0.chart-pie { -fx-pie-color: #818CF8; }
+.dark-theme .chart-card .default-color1.chart-pie { -fx-pie-color: #34D399; }
+.dark-theme .chart-card .default-color2.chart-pie { -fx-pie-color: #FBBF24; }
+.dark-theme .activity-meta { -fx-text-fill: #7A7975; }
+.dark-theme .activity-text { -fx-text-fill: #DAD9D5; }
 
 .dark-theme .status-pill-ok {
     -fx-background-color: rgba(16, 185, 129, 0.12);
