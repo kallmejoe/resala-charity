@@ -71,12 +71,16 @@ public class Event {
         if (status == null) {
             return plannedState;
         }
-        return switch (status) {
-            case "OPEN" -> openState;
-            case "ONGOING" -> ongoingState;
-            case "COMPLETED" -> completedState;
-            default -> plannedState;
-        };
+        switch (status) {
+            case "OPEN":
+                return openState;
+            case "ONGOING":
+                return ongoingState;
+            case "COMPLETED":
+                return completedState;
+            default:
+                return plannedState;
+        }
     }
 
     public long getId() { return id; }

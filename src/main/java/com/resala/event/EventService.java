@@ -80,15 +80,21 @@ public class EventService implements EventSubject {
     }
 
     public void openEvent(long id) {
-        changeState(id, Event::open, "Registration is now open.");
+        Event event = getEvent(id);
+        event.open();                      // State: the current state decides if this is allowed
+        saveStatusAndNotify(event, "Registration is now open.");
     }
 
     public void startEvent(long id) {
-        changeState(id, Event::start, "The event has started.");
+        Event event = getEvent(id);
+        event.start();
+        saveStatusAndNotify(event, "The event has started.");
     }
 
     public void completeEvent(long id) {
-        changeState(id, Event::complete, "The event is completed. Thank you for joining!");
+        Event event = getEvent(id);
+        event.complete();
+        saveStatusAndNotify(event, "The event is completed. Thank you for joining!");
     }
 
     /** Free registration with a ticket code. The event's state decides if registering is allowed. */
@@ -157,14 +163,9 @@ public class EventService implements EventSubject {
 
     // ---------------------------------------------------------------- helpers
 
-    private interface Transition {
-        void apply(Event event);
-    }
-
-    private void changeState(long id, Transition transition, String message) {
-        Event event = getEvent(id);
-        transition.apply(event);
-        Db.update(conn, "UPDATE events SET status = ? WHERE id = ?", event.getStatus(), id);
+    /** Saves the event's new state, then tells every observer (Observer pattern). */
+    private void saveStatusAndNotify(Event event, String message) {
+        Db.update(conn, "UPDATE events SET status = ? WHERE id = ?", event.getStatus(), event.getId());
         notifyObservers(event, message);
     }
 
@@ -180,9 +181,9 @@ public class EventService implements EventSubject {
         }
     }
 
-    private static final String SELECT_EVENT = """
-        SELECT e.id, e.title, e.date, e.location, e.capacity, e.status, t.id AS type_id, t.name AS type_name
-        FROM events e LEFT JOIN event_types t ON t.id = e.event_type_id""";
+    private static final String SELECT_EVENT =
+        "SELECT e.id, e.title, e.date, e.location, e.capacity, e.status, t.id AS type_id, t.name AS type_name "
+        + "FROM events e LEFT JOIN event_types t ON t.id = e.event_type_id";
     private static final String SELECT_REG = "SELECT id, event_id, user_id, ticket_code, attended FROM event_registrations";
 
     private Event event(ResultSet rs) throws SQLException {

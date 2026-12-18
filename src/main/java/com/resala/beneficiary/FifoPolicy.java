@@ -1,6 +1,6 @@
 package com.resala.beneficiary;
 
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,10 +10,18 @@ public class FifoPolicy implements DistributionPolicy {
 
     @Override
     public Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total) {
+        // oldest registration first; same day -> smaller id first
+        List<Beneficiary> queue = new ArrayList<>(people);
+        queue.sort((a, b) -> {
+            int byDate = a.getRegisteredOn().compareTo(b.getRegisteredOn());
+            if (byDate != 0) {
+                return byDate;
+            }
+            return Long.compare(a.getId(), b.getId());
+        });
+
         Map<Beneficiary, Integer> out = new LinkedHashMap<>();
         int left = total;
-        List<Beneficiary> queue = people.stream()
-            .sorted(Comparator.comparing(Beneficiary::getRegisteredOn).thenComparing(Beneficiary::getId)).toList();
         for (Beneficiary b : queue) {
             if (left <= 0) {
                 break;

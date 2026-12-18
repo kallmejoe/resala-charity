@@ -75,11 +75,16 @@ public class PaymentService {
     }
 
     public static PaymentMethod methodNamed(String name) {
-        return switch (name == null ? "" : name.toUpperCase()) {
-            case "CARD" -> new CardPaymentMethod();
-            case "WALLET" -> new WalletPaymentMethod();
-            case "CASH" -> new CashPaymentMethod();
-            default -> throw new IllegalArgumentException("Unknown payment method: " + name);
-        };
+        String method = name == null ? "" : name.toUpperCase();
+        switch (method) {
+            case "CARD":
+                return new CardPaymentMethod();
+            case "WALLET":
+                return new WalletPaymentMethod();
+            case "CASH":
+                return new CashPaymentMethod();
+            default:
+                throw new IllegalArgumentException("Unknown payment method: " + name);
+        }
     }
 }

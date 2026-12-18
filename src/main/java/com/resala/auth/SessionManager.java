@@ -5,35 +5,35 @@ public class SessionManager {
 
     private User currentUser;
 
-    public synchronized void start(User user) {
+    public void start(User user) {
         this.currentUser = user;
     }
 
-    public synchronized void end() {
+    public void end() {
         this.currentUser = null;
     }
 
-    public synchronized User getCurrentUser() {
+    public User getCurrentUser() {
         return currentUser;
     }
 
-    public synchronized boolean isAdmin() {
+    public boolean isAdmin() {
         return hasRole(Role.ADMIN);
     }
 
-    public synchronized boolean isUser() {
+    public boolean isUser() {
         return hasRole(Role.USER);
     }
 
-    public synchronized boolean hasRole(Role role) {
+    public boolean hasRole(Role role) {
         return currentUser != null && currentUser.getRole() == role;
     }
 
-    public synchronized boolean isAuthenticated() {
+    public boolean isAuthenticated() {
         return currentUser != null;
     }
 
-    public synchronized void requireAuthenticated() {
+    public void requireAuthenticated() {
         if (currentUser == null) {
             throw new AuthException(AuthError.ACCESS_DENIED, "Please log in first.");
         }
