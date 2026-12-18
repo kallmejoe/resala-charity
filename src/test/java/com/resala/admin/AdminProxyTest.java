@@ -77,4 +77,26 @@ class AdminProxyTest {
         admin.addLookup("skills", "Cooking");
         assertEquals(me.getId(), admin.viewAuditLog().get(0).userId());
     }
+
+    @Test
+    void manageUserNeedsAnEmailAndARole() {
+        auth.login("admin", "admin");
+        User u = findUser("user");
+        String oldEmail = u.getEmail();
+        u.setEmail("   ");
+        assertThrows(IllegalArgumentException.class, () -> admin.manageUser(u));
+        u.setEmail(oldEmail);
+        u.setRole(null);
+        assertThrows(IllegalArgumentException.class, () -> admin.manageUser(u));
+        assertEquals(oldEmail, findUser("user").getEmail()); // nothing was saved
+    }
+
+    private User findUser(String username) {
+        for (User u : admin.listUsers()) {
+            if (u.getUsername().equals(username)) {
+                return u;
+            }
+        }
+        throw new AssertionError("No user " + username);
+    }
 }

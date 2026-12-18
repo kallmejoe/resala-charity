@@ -28,6 +28,12 @@ public class RealAdminService implements AdminService {
     /** Saves an admin's edit of a user: email, role and whether the account is active. */
     @Override
     public void manageUser(User user) {
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email is required.");
+        }
+        if (user.getRole() == null) {
+            throw new IllegalArgumentException("Role is required.");
+        }
         // An admin may not remove their own admin access, so there is always at least one admin left.
         User me = session.getCurrentUser();
         boolean staysAdmin = user.getRole() == Role.ADMIN && user.isActive();
