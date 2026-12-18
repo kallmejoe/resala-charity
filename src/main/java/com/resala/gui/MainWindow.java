@@ -12,6 +12,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -55,7 +58,14 @@ public class MainWindow implements ModelObserver {
         overlay.getStyleClass().add("modal-overlay");
         overlay.setVisible(false);
         overlay.setManaged(false);
-        this.root = new StackPane(screen, overlay);
+        // Pattern X-ray: a card on the right that explains which patterns the last action used.
+        PatternXrayPanel xray = new PatternXrayPanel();
+        StackPane.setAlignment(xray, Pos.TOP_RIGHT);
+        StackPane.setMargin(xray, new Insets(76, 20, 20, 20));
+        ui.setActionListener(xray::record);
+        ui.setXrayToggle(xray::toggle);
+
+        this.root = new StackPane(screen, xray, overlay);
         this.root.getStyleClass().add("root");
 
         double width = 1280;
@@ -75,6 +85,8 @@ public class MainWindow implements ModelObserver {
         Scene scene = new Scene(root, width, height);
         scene.getProperties().put(ModalOverlay.OVERLAY_PROPERTY, overlay);
         scene.getStylesheets().add(MainWindow.class.getResource("/styles.css").toExternalForm());
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.X, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN),
+            xray::toggle);
         stage.setScene(scene);
         stage.setMinWidth(960);
         stage.setMinHeight(600);
@@ -151,6 +163,11 @@ public class MainWindow implements ModelObserver {
         } finally {
             refreshing = false;
         }
+    }
+
+    /** For GuiSnapshots (same package): run an action the way a button would. */
+    Ui ui() {
+        return ui;
     }
 
     public User getCurrentUser() {

@@ -40,6 +40,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -53,6 +54,9 @@ public class Ui {
     /** While a saving form is open, errors go into the form instead of a toast. */
     private boolean showErrorsInForm;
     private String lastError;
+    /** Told about every action that worked (the Pattern X-ray panel listens). */
+    private BiConsumer<String, Map<String, Object>> actionListener;
+    private Runnable xrayToggle;
     private String formError;
 
 
@@ -62,6 +66,7 @@ public class Ui {
     public static final String ICON_UNDO = "M3 7v6h6 M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13";
     public static final String ICON_LOGOUT = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9";
     public static final String ICON_CHECK = "M20 6L9 17l-5-5";
+    public static final String ICON_LAYERS = "M12 2 2 7l10 5 10-5-10-5Z M2 17l10 5 10-5 M2 12l10 5 10-5";
     public static final String ICON_BELL = "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0";
     public static final String ICON_USER = "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
     public static final String ICON_DONATE = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
@@ -91,7 +96,10 @@ public class Ui {
     @SuppressWarnings("unchecked")
     public <T> T ask(String action, Object... keyValues) {
         try {
-            return (T) controller.handle(action, map(keyValues));
+            Map<String, Object> input = map(keyValues);
+            T result = (T) controller.handle(action, input);
+            worked(action, input);
+            return result;
         } catch (RuntimeException e) {
             error(e);
             return null;
@@ -106,10 +114,34 @@ public class Ui {
     public <T> T askQuietly(String action, Object... keyValues) {
         lastError = null;
         try {
-            return (T) controller.handle(action, map(keyValues));
+            Map<String, Object> input = map(keyValues);
+            T result = (T) controller.handle(action, input);
+            worked(action, input);
+            return result;
         } catch (RuntimeException e) {
             lastError = messageOf(e);
             return null;
+        }
+    }
+
+    private void worked(String action, Map<String, Object> input) {
+        if (actionListener != null) {
+            actionListener.accept(action, input);
+        }
+    }
+
+    public void setActionListener(BiConsumer<String, Map<String, Object>> listener) {
+        this.actionListener = listener;
+    }
+
+    public void setXrayToggle(Runnable toggle) {
+        this.xrayToggle = toggle;
+    }
+
+    /** Shows or hides the Pattern X-ray panel. */
+    public void toggleXray() {
+        if (xrayToggle != null) {
+            xrayToggle.run();
         }
     }
 
@@ -121,7 +153,9 @@ public class Ui {
     /** Runs an action; true if it worked. */
     public boolean run(String action, Object... keyValues) {
         try {
-            controller.handle(action, map(keyValues));
+            Map<String, Object> input = map(keyValues);
+            controller.handle(action, input);
+            worked(action, input);
             return true;
         } catch (RuntimeException e) {
             error(e);

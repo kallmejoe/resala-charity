@@ -72,6 +72,14 @@ public class GuiSnapshots {
         steps.add(new Object[]{"15-admin-users", (Runnable) () -> window.adminView().showUsers()});
         steps.add(new Object[]{"16-admin-lookups", (Runnable) () -> window.adminView().showLookups()});
         steps.add(new Object[]{"17-admin-audit", (Runnable) () -> window.adminView().showAuditLog()});
+        steps.add(new Object[]{"18-admin-xray", (Runnable) () -> {
+            window.adminView().manageDonations();
+            window.ui().toggleXray();
+            long donorId = facade.listDonors().get(0).getId();
+            window.ui().ask("donate", "type", "CHECK", "donorId", donorId, "amount", "750",
+                "checkNumber", "CHK-9001", "bankName", "Banque Misr");
+        }});
+        steps.add(new Object[]{"18b-admin-xray-closed", (Runnable) () -> window.ui().toggleXray()});
         steps.add(new Object[]{"20-user-home", (Runnable) () -> {
             facade.logout();
             window.showLogin();

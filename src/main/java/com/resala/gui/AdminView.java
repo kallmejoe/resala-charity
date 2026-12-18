@@ -71,6 +71,7 @@ public class AdminView {
         shell.addNav("Users & messages", this::showUsers);
         shell.addNav("Lookup tables", this::showLookups);
         shell.addNav("Audit log", this::showAuditLog);
+        shell.addNav("Pattern X-ray", ui::toggleXray);   // demo: shows which patterns each action used
         showDashboard();
     }
 

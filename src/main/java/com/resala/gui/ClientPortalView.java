@@ -184,7 +184,13 @@ public class ClientPortalView {
         logoutBtn.setTooltip(new Tooltip("Log out"));
         logoutBtn.setOnAction(e -> onLogout.run());
 
-        HBox right = new HBox(6, notifWrap, themeBtn, profileBtn, logoutBtn);
+        Button xrayBtn = new Button();
+        xrayBtn.getStyleClass().add("btn-icon-quiet");
+        xrayBtn.setGraphic(Ui.icon(Ui.ICON_LAYERS, 16));
+        xrayBtn.setTooltip(new Tooltip("Pattern X-ray (Ctrl+Shift+X)"));
+        xrayBtn.setOnAction(e -> ui.toggleXray());
+
+        HBox right = new HBox(6, notifWrap, xrayBtn, themeBtn, profileBtn, logoutBtn);
         right.setAlignment(Pos.CENTER_RIGHT);
 
         HBox bar = new HBox(16, left, spacer, right);
