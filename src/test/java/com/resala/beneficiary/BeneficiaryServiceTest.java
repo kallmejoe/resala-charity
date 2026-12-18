@@ -123,4 +123,18 @@ class BeneficiaryServiceTest {
         assertTrue(summary.contains("Food: 5 unit(s)"), summary);
         assertFalse(summary.contains("food:"), summary);
     }
+
+    @Test
+    void cannotDeleteABeneficiaryWithAidHistory() {
+        Beneficiary a = add("A", 1, 1, 60);
+        Beneficiary b = add("B", 1, 1, 60);
+        service.recordDistribution(a.getId(), null, "Food", 1);
+
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> service.deleteBeneficiary(a.getId()));
+        assertEquals("This beneficiary has an aid history and cannot be deleted.", e.getMessage());
+        assertEquals(1, service.history(a.getId()).size());
+
+        service.deleteBeneficiary(b.getId()); // no aid yet: delete is fine
+        assertThrows(IllegalArgumentException.class, () -> service.getBeneficiary(b.getId()));
+    }
 }

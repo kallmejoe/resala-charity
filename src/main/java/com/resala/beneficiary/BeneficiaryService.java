@@ -46,6 +46,10 @@ public class BeneficiaryService {
     }
 
     public void deleteBeneficiary(long id) {
+        // CR5: keep the aid history, so a beneficiary who received aid cannot be deleted
+        if (Db.count(conn, "SELECT COUNT(*) FROM distributions WHERE beneficiary_id = ?", id) > 0) {
+            throw new IllegalStateException("This beneficiary has an aid history and cannot be deleted.");
+        }
         if (Db.update(conn, "DELETE FROM beneficiaries WHERE id = ?", id) == 0) {
             throw new IllegalArgumentException("Beneficiary #" + id + " not found.");
         }
