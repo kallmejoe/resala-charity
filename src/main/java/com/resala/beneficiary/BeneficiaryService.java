@@ -78,6 +78,20 @@ public class BeneficiaryService {
         return given;
     }
 
+    /** What distribute() would give with this policy, without saving anything (shown before the admin confirms). */
+    public Map<Beneficiary, Integer> previewDistribution(String item, int quantity, DistributionPolicy chosen) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be more than zero.");
+        }
+        List<Beneficiary> eligible = new ArrayList<>();
+        for (Beneficiary b : listBeneficiaries()) {
+            if (b.getNeedType() != null && b.getNeedType().name().equalsIgnoreCase(item) && canReceive(b.getId(), item)) {
+                eligible.add(b);
+            }
+        }
+        return chosen.allocate(eligible, quantity);
+    }
+
     public Distribution recordDistribution(long beneficiaryId, Long donationId, String item, int quantity) {
         if (item == null || item.isBlank() || quantity <= 0) {
             throw new IllegalArgumentException("Item and a positive quantity are required.");

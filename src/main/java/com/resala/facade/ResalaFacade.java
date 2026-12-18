@@ -56,6 +56,7 @@ import com.resala.volunteer.VolunteerService;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -542,18 +543,23 @@ public class ResalaFacade {
 
     public void setPolicy(String name) {
         requireAdmin();
-        DistributionPolicy policy = null;
+        beneficiaries.setPolicy(policyNamed(name));
+        notifyObservers();
+    }
+
+    /** Who would get how many with this policy; nothing is saved (the screen shows it before Distribute). */
+    public Map<Beneficiary, Integer> previewDistribution(String item, int quantity, String policyName) {
+        requireAdmin();
+        return beneficiaries.previewDistribution(item, quantity, policyNamed(policyName));
+    }
+
+    private DistributionPolicy policyNamed(String name) {
         for (DistributionPolicy p : beneficiaries.availablePolicies()) {
             if (p.getName().equalsIgnoreCase(name)) {
-                policy = p;
-                break;
+                return p;
             }
         }
-        if (policy == null) {
-            throw new IllegalArgumentException("Unknown policy: " + name);
-        }
-        beneficiaries.setPolicy(policy);
-        notifyObservers();
+        throw new IllegalArgumentException("Unknown policy: " + name);
     }
 
     public String policyName() { return beneficiaries.getPolicy().getName(); }

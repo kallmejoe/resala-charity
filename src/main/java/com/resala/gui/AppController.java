@@ -98,6 +98,7 @@ public class AppController implements Controller {
             case "deleteBeneficiary": facade.deleteBeneficiary(lng(in, "id")); return null;
             case "giveAid": return facade.giveAid(lng(in, "beneficiaryId"), str(in, "item"), (int) lng(in, "quantity"));
             case "distribute": return facade.distribute(str(in, "item"), (int) lng(in, "quantity"));
+            case "previewDistribution": return facade.previewDistribution(str(in, "item"), (int) lng(in, "quantity"), str(in, "policy"));
             case "setPolicy": facade.setPolicy(str(in, "policy")); return null;
             case "policyName": return facade.policyName();
             case "policies": return facade.policies();

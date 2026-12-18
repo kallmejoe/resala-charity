@@ -575,17 +575,12 @@ public class AdminView {
             field("quantity", "Quantity", Type.WHOLE, true, "1", 1));
     }
 
+    /** Shows who would get how many under each policy before anything is given (Strategy, live). */
     private void distributeForm() {
-        List<NeedType> needs = ui.list("needTypes");
-        ui.form("Distribute", f -> {
-            List<Distribution> given = ui.ask("distribute", "item", f.get("item"), "quantity", f.get("quantity"));
-            if (given != null) {
-                ui.ok("Given to " + given.size() + " beneficiaries.");
-            }
-            return given != null;
-        },
-            field("item", "Kind of aid", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
-            field("quantity", "Total units available", Type.WHOLE, true, null, 1));
+        Integer helped = DistributeWindow.open(ui, ui.list("needTypes"), ui.list("policies"), ui.ask("policyName"));
+        if (helped != null) {
+            ui.ok("Given to " + helped + " beneficiaries.");
+        }
     }
 
     private void impactForm() {

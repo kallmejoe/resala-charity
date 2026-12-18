@@ -69,4 +69,18 @@ class BeneficiaryServiceTest {
         assertTrue(summary.contains("Beneficiaries helped: 1"), summary);
         assertTrue(summary.contains("Food boxes: rated 4.0/5"), summary);
     }
+
+    @Test
+    void previewShowsTheSplitWithoutSavingIt() {
+        Beneficiary a = add("A", 2, 1, 10);
+        Beneficiary b = add("B", 4, 5, 5);
+        java.util.Map<Long, Integer> byId = new java.util.HashMap<>();
+        for (java.util.Map.Entry<Beneficiary, Integer> share : service.previewDistribution("Food", 10, new ByNeedPolicy()).entrySet()) {
+            byId.put(share.getKey().getId(), share.getValue());
+        }
+        assertEquals(10, byId.get(a.getId()) + byId.get(b.getId()));
+        assertTrue(byId.get(b.getId()) > byId.get(a.getId()));      // B needs more
+        assertTrue(service.canReceive(a.getId(), "Food")); // nothing was saved
+        assertEquals(0, service.history(b.getId()).size());
+    }
 }
