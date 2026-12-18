@@ -102,6 +102,9 @@ public class BeneficiaryService {
 
     /** CR4/CR5: no one receives the same kind of aid twice within 30 days. */
     public boolean canReceive(long benId, String needType) {
+        if (needType != null) {
+            needType = needType.trim(); // items are stored trimmed
+        }
         String since = LocalDate.now().minusDays(DAYS_BETWEEN_SAME_AID).toString();
         return Db.count(conn, "SELECT COUNT(*) FROM distributions WHERE beneficiary_id = ? AND LOWER(item) = LOWER(?) AND date > ?",
             benId, needType, since) == 0;
