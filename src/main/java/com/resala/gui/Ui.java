@@ -31,6 +31,11 @@ import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -132,7 +137,11 @@ public class Ui {
         while (t.getCause() != null && !(t instanceof AuthException) && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
             t = t.getCause();
         }
-        String message = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+        String message = t.getMessage();
+        if (message == null || message.startsWith("Database error") || message.startsWith("java.")) {
+            System.err.println("[UI] " + t);   // the details are for us, not for the user
+            message = "Something went wrong. Please check the values and try again.";
+        }
         if (showErrorsInForm) {
             formError = message;   // an open form shows it (see form(title, save, fields))
             return;
@@ -472,6 +481,24 @@ public class Ui {
         l.getStyleClass().add("section-subtitle");
         l.setWrapText(true);
         return l;
+    }
+
+    /** The database keeps times in UTC ("2026-12-18 13:05:02"); show them in local time ("2026-12-18 15:05"). */
+    public static String localTime(String utc) {
+        if (utc == null || utc.isBlank()) {
+            return "";
+        }
+        try {
+            LocalDateTime time = LocalDateTime.parse(utc.trim(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            return time.atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        } catch (DateTimeParseException e) {
+            return utc; // not in the usual form: show it as it is
+        }
+    }
+
+    public static String yesNo(boolean value) {
+        return value ? "Yes" : "No";
     }
 
     public static String money(double amount) {

@@ -14,6 +14,7 @@ import com.resala.donation.DonationStatus;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
+import com.resala.gui.components.DataTable;
 import com.resala.gui.components.FormDialog.Type;
 import com.resala.gui.components.Toolbar;
 import com.resala.payment.Payment;
@@ -36,6 +37,7 @@ import javafx.util.Duration;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -217,13 +219,22 @@ public class AdminView {
         double totalPaid = payments.stream().filter(Payment::isPaid).mapToDouble(Payment::getAmount).sum();
         double totalFees = payments.stream().filter(Payment::isPaid).mapToDouble(Payment::getFee).sum();
 
+        Map<Long, String> donorOfDonation = new HashMap<>();
+        Map<Long, String> donorNames = new HashMap<>();
+        for (Donor d : ui.<Donor>list("listDonors")) {
+            donorNames.put(d.getId(), d.getName());
+        }
+        for (Donation d : ui.<Donation>list("allDonations")) {
+            donorOfDonation.put(d.getId(), donorNames.getOrDefault(d.getDonorId(), ""));
+        }
         TableView<Payment> paymentTable = Ui.readOnlyTable(payments, "No payment transactions yet",
             col("Payment", 95, p -> "#" + p.getId()),
             col("Donation", 95, p -> "#" + p.getDonationId()),
+            col("Donor", 150, p -> donorOfDonation.getOrDefault(p.getDonationId(), "")),
             col("Date", 120, p -> p.getDate() == null ? "" : p.getDate().toString()),
             col("Amount", 130, p -> Ui.money(p.getAmount())),
             col("Fee", 110, p -> Ui.money(p.getFee())),
-            col("Method", 105, Payment::getMethodName),
+            col("Method", 105, p -> DataTable.niceWord(p.getMethodName())),
             col("Status", 100, p -> p.getStatus().name()));
 
         shell.show("Payments", "Payments", "Payment transactions, gateway fees, and settlement status",
@@ -295,10 +306,11 @@ public class AdminView {
             col("Type", 115, e -> e.getType() == null ? "" : e.getType().name()),
             col("Capacity", 90, e -> String.valueOf(e.getCapacity())),
             col("State", 115, Event::getStatus));
+        Map<Long, String> names = usernames();
         TableView<EventRegistration> regTable = Ui.table(List.of(), "Select an event above to view its registrations",
             col("Ticket", 150, EventRegistration::ticketCode),
-            col("User", 90, r -> "#" + r.userId()),
-            col("Attended", 90, r -> r.attended() ? "yes" : ""));
+            col("User", 120, r -> names.getOrDefault(r.userId(), "#" + r.userId())),
+            col("Attended", 90, r -> Ui.yesNo(r.attended())));
         eventTable.getSelectionModel().selectedItemProperty().addListener((o, a, e) ->
             regTable.getItems().setAll(e == null ? List.of() : ui.<EventRegistration>list("registrationsFor", "eventId", e.getId())));
 
@@ -388,7 +400,7 @@ public class AdminView {
             col("Phone", 135, v -> nz(v.getPhone())),
             col("Skills", 170, v -> v.getSkills().stream().map(Skill::name).collect(Collectors.joining(", "))),
             col("Prefers", 135, v -> v.getPreferredTypes().stream().map(EventType::name).collect(Collectors.joining(", "))),
-            col("Available", 90, v -> v.isAvailable() ? "yes" : "no"),
+            col("Available", 90, v -> Ui.yesNo(v.isAvailable())),
             col("Hours", 75, v -> String.valueOf(v.getTotalHours())));
         TableView<VolunteerAssignment> assignTable = Ui.table(List.of(), "Select a volunteer above to view assignments",
             col("Event", 220, a -> events.stream().filter(e -> e.getId() == a.eventId()).map(Event::toString).findFirst().orElse("#" + a.eventId())),
@@ -593,7 +605,7 @@ public class AdminView {
             col("Username", 160, User::getUsername),
             col("Email", 230, User::getEmail),
             col("Role", 85, u -> u.getRole().name()),
-            col("Active", 75, u -> u.isActive() ? "yes" : "no"));
+            col("Active", 75, u -> Ui.yesNo(u.isActive())));
 
         ComboBox<String> channel = new ComboBox<>();
         Ui.attachDarkPopupSync(channel);
@@ -748,13 +760,24 @@ public class AdminView {
 
     public void showAuditLog() {
         current = this::showAuditLog;
+        Map<Long, String> names = usernames();
         TableView<AuditLog> auditTable = Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
-            col("When", 185, AuditLog::time),
-            col("What happened", 640, AuditLog::action));
+            col("When", 150, a -> Ui.localTime(a.time())),
+            col("Who", 110, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "#" + a.userId())),
+            col("What happened", 600, AuditLog::action));
         shell.show("Audit log", "Audit log", "System and event activity log, newest first", auditTable);
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /** User id -> username, to show names instead of "#5". */
+    private Map<Long, String> usernames() {
+        Map<Long, String> names = new HashMap<>();
+        for (User u : ui.<User>list("users")) {
+            names.put(u.getId(), u.getUsername());
+        }
+        return names;
+    }
 
     private static <T> java.util.Optional<T> selected(TableView<T> table) {
         return java.util.Optional.ofNullable(table.getSelectionModel().getSelectedItem());

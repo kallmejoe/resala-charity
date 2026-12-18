@@ -369,7 +369,7 @@ public class ClientPortalView {
         preview.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(preview, Priority.ALWAYS);
 
-        Label time = new Label(m.sentAt() == null ? "" : m.sentAt());
+        Label time = new Label(Ui.localTime(m.sentAt()));
         time.getStyleClass().add("inbox-time");
         time.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -914,7 +914,7 @@ public class ClientPortalView {
         TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No event tickets yet",
             col("Event", 420, r -> eventLabelFor(allEvents, r.eventId())),
             col("Ticket", 160, EventRegistration::ticketCode),
-            col("Attended", 100, r -> r.attended() ? "Yes" : "—"));
+            col("Attended", 100, r -> Ui.yesNo(r.attended())));
 
         Button registerBtn = Toolbar.ghost("Register for event", e -> registerEventForm());
         return Ui.sectionWithActions("My Event Tickets", Toolbar.of(registerBtn), ticketTable);
@@ -1053,7 +1053,7 @@ public class ClientPortalView {
     }
 
     private static Label timeLabel(String sentAt) {
-        Label lbl = new Label(sentAt == null ? "" : sentAt);
+        Label lbl = new Label(Ui.localTime(sentAt));
         lbl.getStyleClass().add("inbox-time");
         return lbl;
     }
