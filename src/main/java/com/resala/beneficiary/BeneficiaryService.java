@@ -38,13 +38,17 @@ public class BeneficiaryService {
 
     public void updateBeneficiary(long id, Beneficiary data) {
         validate(data);
-        Db.update(conn, "UPDATE beneficiaries SET name = ?, family_size = ?, need_type_id = ?, need_level = ? WHERE id = ?",
-            data.getName().trim(), data.getFamilySize(), data.getNeedType() == null ? null : data.getNeedType().id(),
-            data.getNeedLevel(), id);
+        if (Db.update(conn, "UPDATE beneficiaries SET name = ?, family_size = ?, need_type_id = ?, need_level = ? WHERE id = ?",
+                data.getName().trim(), data.getFamilySize(), data.getNeedType() == null ? null : data.getNeedType().id(),
+                data.getNeedLevel(), id) == 0) {
+            throw new IllegalArgumentException("Beneficiary #" + id + " not found.");
+        }
     }
 
     public void deleteBeneficiary(long id) {
-        Db.update(conn, "DELETE FROM beneficiaries WHERE id = ?", id);
+        if (Db.update(conn, "DELETE FROM beneficiaries WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("Beneficiary #" + id + " not found.");
+        }
     }
 
     public void setPolicy(DistributionPolicy p) {

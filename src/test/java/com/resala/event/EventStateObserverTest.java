@@ -1,7 +1,7 @@
 package com.resala.event;
 
-import com.resala.auth.SessionManager;
 import com.resala.TestDb;
+import com.resala.auth.SessionManager;
 import com.resala.core.Db;
 import com.resala.notification.EmailStrategy;
 import com.resala.notification.Notifier;
@@ -88,5 +88,20 @@ class EventStateObserverTest {
         events.removeObserver(spy);
         events.sendReminder(e.getId());
         assertEquals("1", spy.toString());
+    }
+
+    @Test
+    void eventRulesProtectRegistrationsAndHistory() {
+        assertThrows(IllegalArgumentException.class, () -> events.createEvent(new EventRequest("Old", LocalDate.now().minusDays(1), "Giza", 5, 0)));
+
+        Event e = newEvent(2);
+        events.openEvent(e.getId());
+        events.register(e.getId(), userId);
+        events.register(e.getId(), TestDb.user(conn, "mona"));
+        assertThrows(EventException.class,
+            () -> events.updateEvent(e.getId(), new EventRequest(e.getTitle(), e.getDate(), "Giza", 1, 0))); // 2 registered
+
+        events.startEvent(e.getId());
+        assertThrows(EventException.class, () -> events.deleteEvent(e.getId())); // keeps attendance and hours
     }
 }

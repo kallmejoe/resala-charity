@@ -42,7 +42,9 @@ public class VolunteerService {
     }
 
     public void deleteVolunteer(long id) {
-        Db.update(conn, "DELETE FROM volunteers WHERE id = ?", id);
+        if (Db.update(conn, "DELETE FROM volunteers WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("Volunteer #" + id + " not found.");
+        }
     }
 
     /** CR2: the volunteer must be available, skilled and (if they said so) like this type of event. */
@@ -65,6 +67,9 @@ public class VolunteerService {
     }
 
     public void unassign(long assignmentId) {
+        if (getAssignment(assignmentId).hours() > 0) {
+            throw new IllegalStateException("Hours were already logged for this assignment, so it cannot be removed.");
+        }
         Db.update(conn, "DELETE FROM volunteer_assignments WHERE id = ?", assignmentId);
     }
 

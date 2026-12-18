@@ -88,7 +88,7 @@ public final class Db {
             return "That record already exists.";
         }
         if (m.contains("FOREIGN KEY")) {
-            return "This record is still used by other records.";
+            return "This record is linked to other records (it is still in use, or it points to something that does not exist).";
         }
         if (m.contains("CHECK")) {
             return "A value is out of the allowed range.";

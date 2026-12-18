@@ -43,15 +43,19 @@ public class DonationService {
 
     public void updateDonor(long id, Donor data) {
         requireName(data.getName());
-        Db.update(conn, "UPDATE donors SET name = ?, email = ?, phone = ? WHERE id = ?",
-            data.getName().trim(), data.getEmail(), data.getPhone(), id);
+        if (Db.update(conn, "UPDATE donors SET name = ?, email = ?, phone = ? WHERE id = ?",
+                data.getName().trim(), data.getEmail(), data.getPhone(), id) == 0) {
+            throw new IllegalArgumentException("Donor #" + id + " not found.");
+        }
     }
 
     public void deleteDonor(long id) {
         if (Db.count(conn, "SELECT COUNT(*) FROM donations WHERE donor_id = ?", id) > 0) {
             throw new IllegalStateException("This donor has donations and cannot be deleted.");
         }
-        Db.update(conn, "DELETE FROM donors WHERE id = ?", id);
+        if (Db.update(conn, "DELETE FROM donors WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("Donor #" + id + " not found.");
+        }
     }
 
     public Donor getDonor(long id) {
@@ -78,6 +82,10 @@ public class DonationService {
             throw new IllegalArgumentException("Unknown donation type: " + type);
         }
         getDonor(data.donorId());
+        if (data.campaignEventId() > 0
+                && Db.count(conn, "SELECT COUNT(*) FROM events WHERE id = ?", data.campaignEventId()) == 0) {
+            throw new IllegalArgumentException("Campaign event #" + data.campaignEventId() + " not found.");
+        }
         Donation donation = creator.record(data);
         // Online donations wait for their payment; checks and goods are received in hand.
         if (!(donation instanceof OnlineDonation)) {
@@ -112,6 +120,9 @@ public class DonationService {
     /** Builds the receipt, adding the tax and/or thank-you parts as decorators. */
     public Receipt getReceipt(long id, boolean tax, boolean thanks) {
         Donation donation = getDonation(id);
+        if (donation.getStatus() != DonationStatus.PAID) {
+            throw new IllegalStateException("A receipt is given once the donation is paid.");
+        }
         Receipt receipt = new BasicReceipt(donation, getDonor(donation.getDonorId()).getName());
         if (tax) {
             receipt = new TaxReceiptDecorator(receipt);

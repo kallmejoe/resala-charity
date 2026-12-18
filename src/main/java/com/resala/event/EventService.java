@@ -49,6 +49,9 @@ public class EventService implements EventSubject {
 
     public Event createEvent(EventRequest data) {
         validate(data);
+        if (data.date().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("The date cannot be in the past.");
+        }
         long id = Db.insert(conn,
             "INSERT INTO events (title, event_type_id, date, location, capacity, status) VALUES (?, ?, ?, ?, ?, 'PLANNED')",
             data.title().trim(), data.typeId() > 0 ? data.typeId() : null, data.date(), data.location(), data.capacity());
@@ -64,6 +67,13 @@ public class EventService implements EventSubject {
         if (before.getStatus().equals("COMPLETED")) {
             throw new EventException("A completed event cannot be edited.");
         }
+        if (!data.date().equals(before.getDate()) && data.date().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("The new date cannot be in the past.");
+        }
+        long registered = Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ?", id);
+        if (data.capacity() < registered) {
+            throw new EventException("Capacity cannot be less than the " + registered + " people already registered.");
+        }
         Db.update(conn, "UPDATE events SET title = ?, event_type_id = ?, date = ?, location = ?, capacity = ? WHERE id = ?",
             data.title().trim(), data.typeId() > 0 ? data.typeId() : null, data.date(), data.location(), data.capacity(), id);
         Event after = getEvent(id);
@@ -75,6 +85,10 @@ public class EventService implements EventSubject {
 
     public void deleteEvent(long id) {
         Event event = getEvent(id);
+        // An event that already ran keeps its history (volunteer hours, attendance).
+        if (event.getStatus().equals("ONGOING") || event.getStatus().equals("COMPLETED")) {
+            throw new EventException("An event that has started cannot be deleted.");
+        }
         notifyObservers(event, "The event was cancelled.");
         Db.update(conn, "DELETE FROM events WHERE id = ?", id);
     }

@@ -154,4 +154,14 @@ class VolunteerServiceTest {
         assertFalse(unavailable.isAvailable());
         assertEquals(userId, unavailable.getUserId());
     }
+
+    @Test
+    void anAssignmentWithLoggedHoursCannotBeRemoved() {
+        Volunteer v = volunteer("Hana", true, true, null);
+        VolunteerAssignment a = volunteers.assign(v.getId(), outreach.getId(), "Packing");
+        events.openEvent(outreach.getId());
+        events.startEvent(outreach.getId());
+        volunteers.logHours(a.id(), 3);
+        assertThrows(IllegalStateException.class, () -> volunteers.unassign(a.id()));
+    }
 }

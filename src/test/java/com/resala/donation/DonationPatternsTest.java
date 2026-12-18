@@ -79,4 +79,12 @@ class DonationPatternsTest {
         assertTrue(statement.endsWith("Total: 300.00 EGP"), statement);
         assertEquals(1000.0, donations.totalRaised(), 0.001);
     }
+
+    @Test
+    void receiptOnlyWhenPaidAndCampaignMustExist() {
+        Donation pending = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 500));
+        assertThrows(IllegalStateException.class, () -> donations.getReceipt(pending.getId(), true, true));
+        assertThrows(IllegalArgumentException.class,
+            () -> donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 50).forCampaign(999)));
+    }
 }
