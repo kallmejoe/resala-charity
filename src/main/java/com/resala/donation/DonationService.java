@@ -103,6 +103,9 @@ public class DonationService {
         if (donation.getStatus() == DonationStatus.CANCELLED) {
             throw new IllegalStateException("A cancelled donation cannot be paid.");
         }
+        if (donation.getStatus() == DonationStatus.PAID) {
+            throw new IllegalStateException("This donation is already paid.");
+        }
         donation.setStatus(DonationStatus.PAID);
         Db.update(conn, "UPDATE donations SET status = 'PAID' WHERE id = ?", donationId);
         thank(donation);
