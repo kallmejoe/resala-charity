@@ -189,4 +189,11 @@ class BeneficiaryServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.distribute("Food", -1));
         assertEquals(0, service.history(a.getId()).size());
     }
+
+    @Test
+    void distributeIgnoresSpacesAroundTheItem() {
+        add("A", 2, 1, 10);
+        assertEquals(1, service.distribute(" Food ", 2).size());
+        assertEquals("Food", service.history(service.listBeneficiaries().get(0).getId()).get(0).item());
+    }
 }
