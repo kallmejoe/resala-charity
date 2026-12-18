@@ -1138,6 +1138,9 @@
 .lifecycle-current { -fx-background-color: #2C2C29; -fx-text-fill: #FFFFFF; }
 .lifecycle-arrow { -fx-text-fill: #B5B4AF; -fx-font-size: 14px; }
 
+/* Receipt builder: the decorator layers line */
+.receipt-layers { -fx-font-family: "JetBrains Mono", "Fira Code", monospace; -fx-font-size: 12px; -fx-text-fill: #4338CA; }
+
 .status-pill {
     -fx-font-size: 12px;
     -fx-padding: 5 10;
@@ -2208,6 +2211,8 @@
 .dark-theme .lifecycle-done { -fx-background-color: rgba(52, 211, 153, 0.14); -fx-text-fill: #6EE7B7; }
 .dark-theme .lifecycle-current { -fx-background-color: #EDEDEA; -fx-text-fill: #1A1A18; }
 .dark-theme .lifecycle-arrow { -fx-text-fill: #5E5D59; }
+
+.dark-theme .receipt-layers { -fx-text-fill: #C7D2FE; }
 
 .dark-theme .status-pill-ok {
     -fx-background-color: rgba(16, 185, 129, 0.12);
