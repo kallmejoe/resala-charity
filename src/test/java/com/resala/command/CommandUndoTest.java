@@ -49,6 +49,8 @@ class CommandUndoTest {
         assertEquals(1, donations.allDonations().size());
         assertEquals(1, volunteers.assignmentsOf(v.getId()).size());
         assertEquals(1, beneficiaries.history(b.getId()).size());
+        assertEquals(3, commands.describeAll().size());
+        assertTrue(commands.describeAll().get(0).startsWith("give 2 Food")); // newest first
 
         assertTrue(commands.undo().startsWith("give 2 Food"));
         assertEquals(0, beneficiaries.history(b.getId()).size());

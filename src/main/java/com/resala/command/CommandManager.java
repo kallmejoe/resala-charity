@@ -1,5 +1,7 @@
 package com.resala.command;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Stack;
 
 /** COMMAND invoker (like Head First's RemoteControl): runs commands and remembers them for undo. */
@@ -29,6 +31,15 @@ public class CommandManager {
 
     public boolean canUndo() {
         return !history.isEmpty();
+    }
+
+    /** What can be undone, newest first (the top of the stack comes first). */
+    public List<String> describeAll() {
+        List<String> all = new ArrayList<>();
+        for (int i = history.size() - 1; i >= 0; i--) {
+            all.add(history.get(i).describe());
+        }
+        return all;
     }
 
     public String peek() {

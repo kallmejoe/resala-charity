@@ -1185,6 +1185,11 @@
 .payment-check-ok { -fx-text-fill: #146C43; }
 .payment-check-bad { -fx-text-fill: #A23B32; }
 
+/* Undo history (UndoWindow) */
+.undo-row { -fx-font-size: 13px; -fx-padding: 8 12; -fx-background-radius: 8; }
+.undo-row-next { -fx-background-color: #EEF0FD; -fx-text-fill: #312E81; -fx-font-weight: 600; }
+.undo-row-later { -fx-background-color: #F6F6F4; -fx-text-fill: #55544F; }
+
 .status-pill {
     -fx-font-size: 12px;
     -fx-padding: 5 10;
@@ -2284,6 +2289,9 @@
 .dark-theme .payment-total { -fx-text-fill: #DAD9D5; -fx-background-color: #2A2A28; }
 .dark-theme .payment-check-ok { -fx-text-fill: #6EE7B7; }
 .dark-theme .payment-check-bad { -fx-text-fill: #FCA5A5; }
+
+.dark-theme .undo-row-next { -fx-background-color: rgba(129, 140, 248, 0.16); -fx-text-fill: #C7D2FE; }
+.dark-theme .undo-row-later { -fx-background-color: #2A2A28; -fx-text-fill: #A9A8A3; }
 
 .dark-theme .status-pill-ok {
     -fx-background-color: rgba(16, 185, 129, 0.12);

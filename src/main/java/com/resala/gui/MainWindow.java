@@ -87,6 +87,12 @@ public class MainWindow implements ModelObserver {
         scene.getStylesheets().add(MainWindow.class.getResource("/styles.css").toExternalForm());
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.X, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN),
             xray::toggle);
+        // Ctrl+Z: undo the newest command (admins only; the user portal has no undo).
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.Z, KeyCombination.SHORTCUT_DOWN), () -> {
+            if (adminView != null) {
+                adminView.undoLastAction();
+            }
+        });
         stage.setScene(scene);
         stage.setMinWidth(960);
         stage.setMinHeight(600);

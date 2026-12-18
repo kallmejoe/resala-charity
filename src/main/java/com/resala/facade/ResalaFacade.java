@@ -623,6 +623,12 @@ public class ResalaFacade {
         return commands.peek();
     }
 
+    /** Everything that can be undone, newest first. */
+    public List<String> undoHistory() {
+        requireAdmin();
+        return commands.describeAll();
+    }
+
     // ================================================================ communication channel (Strategy at runtime)
 
     public void setChannel(String name) {

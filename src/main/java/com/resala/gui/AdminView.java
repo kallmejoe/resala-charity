@@ -39,7 +39,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -97,18 +96,17 @@ public class AdminView {
         }
     }
 
-    private void setPageHeaderActions(String undoScope, Node... actions) {
+    /** Header buttons for a page; the undo button shows on every page while there is something to undo. */
+    private void setPageHeaderActions(Node... actions) {
         List<Node> list = new ArrayList<>();
-        if (undoScope != null) {
-            String next = ui.ask("nextUndo");
-            if (next != null && undoMatchesScope(undoScope, next)) {
-                Button undoBtn = new Button();
-                undoBtn.getStyleClass().add("btn-icon-quiet");
-                undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
-                undoBtn.setTooltip(new Tooltip("Undo: " + next));
-                undoBtn.setOnAction(e -> undoLastAction());
-                list.add(undoBtn);
-            }
+        String next = ui.ask("nextUndo");
+        if (next != null) {
+            Button undoBtn = new Button();
+            undoBtn.getStyleClass().add("btn-icon-quiet");
+            undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
+            undoBtn.setTooltip(new Tooltip("Undo history (next: " + next + ")  ·  Ctrl+Z undoes it"));
+            undoBtn.setOnAction(e -> UndoWindow.open(ui));
+            list.add(undoBtn);
         }
         if (actions != null) {
             for (Node a : actions) {
@@ -118,17 +116,6 @@ public class AdminView {
             }
         }
         shell.setHeaderActions(list.toArray(Node[]::new));
-    }
-
-    private static boolean undoMatchesScope(String scope, String next) {
-        String lower = next.toLowerCase(Locale.ROOT);
-        return switch (scope) {
-            case "DONATIONS" -> lower.contains("donation") || lower.contains("record ");
-            case "VOLUNTEERS" -> lower.contains("assign") || lower.contains("volunteer");
-            case "BENEFICIARIES" -> lower.contains("give ") || lower.contains("beneficiar")
-                || lower.contains("aid") || lower.contains("distribut");
-            default -> false;
-        };
     }
 
     void selectFirstDonation() {
@@ -158,6 +145,7 @@ public class AdminView {
             DashboardCharts.row(DashboardCharts.perMonth(donations), DashboardCharts.byType(donations)),
             Ui.section("Reports", reportTiles),
             DashboardCharts.recentActivity(ui.list("auditLog"), usernames()));
+        setPageHeaderActions();
     }
 
     private void report(String type) {
@@ -212,7 +200,7 @@ public class AdminView {
         shell.show("Donations", "Donations", "Manage donors, record donations, and issue tax receipts",
             Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
             Ui.sectionWithActions("Donations", donationHeaderActions, donationTable));
-        setPageHeaderActions("DONATIONS", Toolbar.primary("Record donation", e -> recordDonation(donors)));
+        setPageHeaderActions(Toolbar.primary("Record donation", e -> recordDonation(donors)));
     }
 
     // ---------------------------------------------------------------- payments
@@ -246,6 +234,7 @@ public class AdminView {
                 "Processing Fees", Ui.money(totalFees),
                 "Transactions", String.valueOf(payments.size())),
             paymentTable);
+        setPageHeaderActions();
     }
 
     private void donorForm(Donor existing) {
@@ -357,7 +346,7 @@ public class AdminView {
             Ui.sectionWithActions("Schedule", eventActions, eventTable),
             lifecycle,
             Ui.sectionWithActions("Selected Event Registrations", regActions, regTable));
-        setPageHeaderActions(null, Toolbar.primary("New event", e -> eventForm(null)));
+        setPageHeaderActions(Toolbar.primary("New event", e -> eventForm(null)));
     }
 
     /** Attendance can be marked once the selected event has started. */
@@ -443,7 +432,7 @@ public class AdminView {
             "Assign qualified volunteers, log hours, and issue certificates at " + Certificate.REQUIRED_HOURS + " hours",
             Ui.sectionWithActions("Roster", volActions, volTable),
             Ui.sectionWithActions("Selected Volunteer Assignments", assignActions, assignTable));
-        setPageHeaderActions("VOLUNTEERS", Toolbar.primary("Add volunteer", e -> volunteerForm(null)));
+        setPageHeaderActions(Toolbar.primary("Add volunteer", e -> volunteerForm(null)));
     }
 
     private void volunteerForm(Volunteer existing) {
@@ -541,7 +530,7 @@ public class AdminView {
             Ui.inlinePanel("Program Impact",
                 "Record beneficiary outcomes and generate impact summaries",
                 impactNoteBtn, impactReportBtn));
-        setPageHeaderActions("BENEFICIARIES", Toolbar.primary("Add beneficiary", e -> beneficiaryForm(null)));
+        setPageHeaderActions(Toolbar.primary("Add beneficiary", e -> beneficiaryForm(null)));
     }
 
     private void beneficiaryForm(Beneficiary existing) {
@@ -670,6 +659,7 @@ public class AdminView {
             Ui.inlinePanel("Messaging Channel",
                 "Choose how outgoing notifications and messages are delivered",
                 channelControls));
+        setPageHeaderActions();
     }
 
     /** How many times (every 300 ms) to look at the email status while it is still being sent: about 10 seconds. */
@@ -741,7 +731,7 @@ public class AdminView {
 
         shell.show("Lookup tables", "Lookup tables", "Manage event types, volunteer skills, and beneficiary need categories",
             new VBox(10, filterBar, table));
-        setPageHeaderActions(null, Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
+        setPageHeaderActions(Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
             if (ui.run("addLookup", "table", lookupTable, "name", f.get("name"))) {
                 ui.ok("Added.");
             }
@@ -765,6 +755,7 @@ public class AdminView {
             col("Who", 110, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "#" + a.userId())),
             col("What happened", 600, AuditLog::action));
         shell.show("Audit log", "Audit log", "System and event activity log, newest first", auditTable);
+        setPageHeaderActions();
     }
 
     // ---------------------------------------------------------------- helpers

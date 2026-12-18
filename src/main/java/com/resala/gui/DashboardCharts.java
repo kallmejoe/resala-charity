@@ -44,6 +44,13 @@ public final class DashboardCharts {
                 }
             }
         }
+        double sum = 0;
+        for (double value : totals.values()) {
+            sum += value;
+        }
+        if (sum == 0) {
+            return card("Money raised per month (EGP)", new Label("No money raised in the last six months yet."));
+        }
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         for (Map.Entry<YearMonth, Double> month : totals.entrySet()) {
             String label = month.getKey().getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
