@@ -457,15 +457,13 @@ public class AdminView {
     private void volunteerForm(Volunteer existing) {
         List<Skill> skills = ui.list("skills");
         List<EventType> types = ui.list("eventTypes");
-        String currentSkill = (existing != null && !existing.getSkills().isEmpty()) ? existing.getSkills().get(0).toString() : null;
-        String currentPref = (existing != null && !existing.getPreferredTypes().isEmpty()) ? existing.getPreferredTypes().get(0).toString() : null;
+        List<Skill> hasSkills = existing == null ? List.of() : existing.getSkills();
+        List<EventType> likes = existing == null ? List.of() : existing.getPreferredTypes();
         ui.form(existing == null ? "Add volunteer" : "Edit volunteer", f -> {
-            Skill skill = Ui.pick(skills, f.get("skill"));
-            EventType pref = Ui.pick(types, f.get("preference"));
             Object[] values = {"id", existing == null ? 0 : existing.getId(), "name", f.get("name"), "phone", f.get("phone"),
                 "available", f.get("available"),
-                "skills", skill == null && existing != null ? existing.getSkills() : skill == null ? List.of() : skill,
-                "preferences", pref == null && existing != null ? existing.getPreferredTypes() : pref == null ? List.of() : pref};
+                "skills", Ui.pickAll(skills, f.get("skills")),
+                "preferences", Ui.pickAll(types, f.get("preferences"))};
             boolean ok = existing == null ? ui.ask("addVolunteer", values) != null : ui.run("updateVolunteer", values);
             if (ok) {
                 ui.ok("Volunteer saved.");
@@ -474,8 +472,8 @@ public class AdminView {
         },
             field("name", "Name", Type.TEXT, true, existing == null ? "" : existing.getName()),
             field("phone", "Phone", Type.TEXT, false, existing == null ? "" : nz(existing.getPhone())),
-            field("skill", "Main skill", Type.COMBO, false, skills.stream().map(Skill::toString).toList(), currentSkill),
-            field("preference", "Preferred kind of event", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
+            field("skills", "Skills", Type.CHOICES, false, Ui.names(skills), Ui.names(hasSkills)),
+            field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), Ui.names(likes)),
             field("available", "Available", Type.CHECKBOX, false, "Available for assignments", existing == null ? Boolean.TRUE : Boolean.valueOf(existing.isAvailable())));
     }
 

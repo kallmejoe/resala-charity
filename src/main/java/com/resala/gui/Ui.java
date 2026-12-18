@@ -39,6 +39,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -300,6 +301,28 @@ public class Ui {
     }
 
     /** Finds the item whose text matches what the user picked in a combo box. */
+    /** The items whose text is in the ticked list of a CHOICES field. */
+    public static <T> List<T> pickAll(List<T> items, Object ticked) {
+        List<T> picked = new ArrayList<>();
+        if (ticked instanceof List<?> names) {
+            for (T item : items) {
+                if (names.contains(item.toString())) {
+                    picked.add(item);
+                }
+            }
+        }
+        return picked;
+    }
+
+    /** The text of each item, for a CHOICES field. */
+    public static <T> List<String> names(List<T> items) {
+        List<String> names = new ArrayList<>();
+        for (T item : items) {
+            names.add(item.toString());
+        }
+        return names;
+    }
+
     public static <T> T pick(List<T> items, Object chosen) {
         if (chosen == null) {
             return null;

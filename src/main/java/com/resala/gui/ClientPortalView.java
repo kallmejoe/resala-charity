@@ -592,20 +592,18 @@ public class ClientPortalView {
         List<com.resala.gui.components.FormDialog.Field> fields = new java.util.ArrayList<>();
         fields.add(field("name", "Full name", Type.TEXT, true, user.getUsername()));
         fields.add(field("phone", "Phone", Type.TEXT, false));
-        fields.add(field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList()));
-        fields.add(field("preference", "Preferred event type (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList()));
+        fields.add(field("skills", "Skills", Type.CHOICES, true, Ui.names(skills), List.of()));
+        fields.add(field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), List.of()));
         if (!openByLabel.isEmpty()) {
             fields.add(field("event", "Volunteer for an open event now (optional)", Type.COMBO, false, List.copyOf(openByLabel.keySet())));
         }
 
         ui.form("Become a volunteer", fields.toArray(com.resala.gui.components.FormDialog.Field[]::new)).ifPresent(f -> {
-            Skill skill = Ui.pick(skills, f.get("skill"));
-            EventType pref = Ui.pick(types, f.get("preference"));
             Volunteer created = ui.ask("becomeVolunteer",
                 "name", f.get("name"),
                 "phone", f.get("phone"),
-                "skills", skill == null ? List.of() : skill,
-                "preferences", pref == null ? List.of() : pref);
+                "skills", Ui.pickAll(skills, f.get("skills")),
+                "preferences", Ui.pickAll(types, f.get("preferences")));
             if (created != null) {
                 Object chosenEvent = f.get("event");
                 if (chosenEvent != null) {
@@ -774,24 +772,19 @@ public class ClientPortalView {
         List<Skill> skills = ui.list("skills");
         List<EventType> types = ui.list("eventTypes");
 
-        String currentSkill = me.getSkills().isEmpty() ? null : me.getSkills().get(0).toString();
-        String currentPref = me.getPreferredTypes().isEmpty() ? null : me.getPreferredTypes().get(0).toString();
-
         ui.form("Edit volunteer profile",
             field("name", "Full name", Type.TEXT, true, me.getName()),
             field("phone", "Phone", Type.TEXT, false, me.getPhone() == null ? "" : me.getPhone()),
-            field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList(), currentSkill),
-            field("preference", "Preferred event type (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
+            field("skills", "Skills", Type.CHOICES, true, Ui.names(skills), Ui.names(me.getSkills())),
+            field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), Ui.names(me.getPreferredTypes())),
             field("available", "Availability", Type.CHECKBOX, false, "Available for events", me.isAvailable())
         ).ifPresent(f -> {
-            Skill skill = Ui.pick(skills, f.get("skill"));
-            EventType pref = Ui.pick(types, f.get("preference"));
             boolean available = Boolean.TRUE.equals(f.get("available"));
             Volunteer updated = ui.ask("updateMyVolunteer",
                 "name", f.get("name"),
                 "phone", f.get("phone"),
-                "skills", skill == null ? List.of() : skill,
-                "preferences", pref == null ? List.of() : pref,
+                "skills", Ui.pickAll(skills, f.get("skills")),
+                "preferences", Ui.pickAll(types, f.get("preferences")),
                 "available", available);
             if (updated != null) {
                 ui.ok("Volunteer profile updated.");

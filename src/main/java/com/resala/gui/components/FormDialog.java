@@ -4,6 +4,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -27,9 +28,11 @@ public final class FormDialog {
     /**
      * WHOLE is a whole number; its options are (initial value, smallest allowed, largest allowed),
      * e.g. field("rating", "Rating", Type.WHOLE, true, "4", 1, 5). The limits may be left out.
+     * CHOICES is a set of check boxes (pick any number); its options are (all choices, the ones ticked at first),
+     * and its value is the list of ticked choices.
      */
     public enum Type {
-        TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX
+        TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX, CHOICES
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
@@ -347,6 +350,18 @@ public final class FormDialog {
                 }
                 yield ta;
             }
+            case CHOICES -> {
+                FlowPane boxes = new FlowPane(14, 8);
+                Object[] opts = field.options();
+                Collection<?> all = opts.length > 0 && opts[0] instanceof Collection<?> c ? c : List.of();
+                Collection<?> ticked = opts.length > 1 && opts[1] instanceof Collection<?> c ? c : List.of();
+                for (Object choice : all) {
+                    CheckBox box = new CheckBox(choice.toString());
+                    box.setSelected(ticked.contains(choice.toString()));
+                    boxes.getChildren().add(box);
+                }
+                yield boxes;
+            }
             case CHECKBOX -> {
                 CheckBox cb = new CheckBox();
                 if (field.options().length > 0 && field.options()[0] instanceof String label) {
@@ -363,6 +378,13 @@ public final class FormDialog {
     private static boolean validate(List<Field> fields, Map<String, Node> controls) {
         for (Field field : fields) {
             Node control = controls.get(field.key());
+            if (field.required() && field.type() == Type.CHOICES) {
+                if (((List<?>) extractValue(field, control)).isEmpty()) {
+                    showValidationError(control, "Tick at least one: " + field.label());
+                    return false;
+                }
+                continue;
+            }
             if (field.required()) {
                 Object val = extractValue(field, control);
                 String value = val != null ? val.toString().trim() : "";
@@ -452,6 +474,15 @@ public final class FormDialog {
             }
             case TEXTAREA -> ((TextArea) control).getText().trim();
             case CHECKBOX -> ((CheckBox) control).isSelected();
+            case CHOICES -> {
+                List<String> ticked = new ArrayList<>();
+                for (Node child : ((FlowPane) control).getChildren()) {
+                    if (child instanceof CheckBox box && box.isSelected()) {
+                        ticked.add(box.getText());
+                    }
+                }
+                yield ticked;
+            }
         };
     }
 
