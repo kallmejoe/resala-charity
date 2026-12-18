@@ -58,4 +58,12 @@ class FacadeAccessTest {
         assertTrue(facade.undo().startsWith("give 1 Food")); // only the first aid was recorded
         assertFalse(facade.canUndo());
     }
+
+    @Test
+    void aMessageToAMissingUserIsRefused() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> facade.sendMessage(999999, "x"));
+        assertEquals("User #999999 not found.", ex.getMessage());
+    }
 }
