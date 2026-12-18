@@ -1,9 +1,10 @@
 -- Resala Charity System, Phase 2 schema (matches docs/phase2/class-diagram-v2.drawio).
 -- Money is stored in minor units (piastres) as INTEGER; the Java models use double pounds.
+-- AUTOINCREMENT: an id is never given again after a delete (receipt numbers stay unique).
 
 -- Accounts ------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
-  id            INTEGER PRIMARY KEY,
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
   username      TEXT    NOT NULL UNIQUE,
   email         TEXT    NOT NULL UNIQUE,
   password_hash TEXT    NOT NULL,
@@ -14,19 +15,19 @@ CREATE TABLE IF NOT EXISTS users (
 
 -- Lookup tables (admin CRUD) ------------------------------------------------
 CREATE TABLE IF NOT EXISTS event_types (
-  id   INTEGER PRIMARY KEY,
+  id   INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS skills (
-  id   INTEGER PRIMARY KEY,
+  id   INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS need_types (
-  id   INTEGER PRIMARY KEY,
+  id   INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS audit_log (
-  id      INTEGER PRIMARY KEY,
+  id      INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,
   action  TEXT NOT NULL,
   time    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -34,14 +35,14 @@ CREATE TABLE IF NOT EXISTS audit_log (
 
 -- Donations and payments ----------------------------------------------------
 CREATE TABLE IF NOT EXISTS donors (
-  id      INTEGER PRIMARY KEY,
+  id      INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   name    TEXT NOT NULL,
   email   TEXT,
   phone   TEXT
 );
 CREATE TABLE IF NOT EXISTS donations (
-  id                INTEGER PRIMARY KEY,
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
   donor_id          INTEGER NOT NULL REFERENCES donors(id),
   donation_type     TEXT    NOT NULL CHECK (donation_type IN ('ONLINE','CHECK','IN_KIND')),
   amount_minor      INTEGER NOT NULL CHECK (amount_minor >= 0),
@@ -55,7 +56,7 @@ CREATE TABLE IF NOT EXISTS donations (
   quantity          INTEGER
 );
 CREATE TABLE IF NOT EXISTS payments (
-  id           INTEGER PRIMARY KEY,
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
   donation_id  INTEGER NOT NULL REFERENCES donations(id),
   amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
   fee_minor    INTEGER NOT NULL DEFAULT 0 CHECK (fee_minor >= 0),
@@ -66,7 +67,7 @@ CREATE TABLE IF NOT EXISTS payments (
 
 -- Communication -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS messages (
-  id      INTEGER PRIMARY KEY,
+  id      INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,
   channel TEXT    NOT NULL,
   text    TEXT    NOT NULL,
@@ -75,7 +76,7 @@ CREATE TABLE IF NOT EXISTS messages (
 
 -- Events --------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS events (
-  id            INTEGER PRIMARY KEY,
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
   title         TEXT    NOT NULL,
   event_type_id INTEGER REFERENCES event_types(id),
   date          TEXT    NOT NULL,
@@ -84,7 +85,7 @@ CREATE TABLE IF NOT EXISTS events (
   status        TEXT    NOT NULL DEFAULT 'PLANNED' CHECK (status IN ('PLANNED','OPEN','ONGOING','COMPLETED'))
 );
 CREATE TABLE IF NOT EXISTS event_registrations (
-  id          INTEGER PRIMARY KEY,
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
   event_id    INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
   user_id     INTEGER NOT NULL REFERENCES users(id),
   ticket_code TEXT    NOT NULL UNIQUE,
@@ -94,7 +95,7 @@ CREATE TABLE IF NOT EXISTS event_registrations (
 
 -- Volunteers ----------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS volunteers (
-  id        INTEGER PRIMARY KEY,
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
   name      TEXT    NOT NULL,
   phone     TEXT,
@@ -111,7 +112,7 @@ CREATE TABLE IF NOT EXISTS volunteer_preferences (
   PRIMARY KEY (volunteer_id, event_type_id)
 );
 CREATE TABLE IF NOT EXISTS volunteer_assignments (
-  id           INTEGER PRIMARY KEY,
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
   volunteer_id INTEGER NOT NULL REFERENCES volunteers(id) ON DELETE CASCADE,
   event_id     INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
   task         TEXT    NOT NULL,
@@ -121,7 +122,7 @@ CREATE TABLE IF NOT EXISTS volunteer_assignments (
 
 -- Beneficiaries -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS beneficiaries (
-  id            INTEGER PRIMARY KEY,
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
   name          TEXT    NOT NULL,
   family_size   INTEGER NOT NULL DEFAULT 1 CHECK (family_size > 0),
   need_type_id  INTEGER REFERENCES need_types(id),
@@ -129,7 +130,7 @@ CREATE TABLE IF NOT EXISTS beneficiaries (
   registered_on TEXT    NOT NULL
 );
 CREATE TABLE IF NOT EXISTS distributions (
-  id             INTEGER PRIMARY KEY,
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
   beneficiary_id INTEGER NOT NULL REFERENCES beneficiaries(id) ON DELETE CASCADE,
   donation_id    INTEGER REFERENCES donations(id) ON DELETE SET NULL,
   item           TEXT    NOT NULL,
@@ -137,7 +138,7 @@ CREATE TABLE IF NOT EXISTS distributions (
   date           TEXT    NOT NULL
 );
 CREATE TABLE IF NOT EXISTS impact_notes (
-  id      INTEGER PRIMARY KEY,
+  id      INTEGER PRIMARY KEY AUTOINCREMENT,
   program TEXT    NOT NULL,
   note    TEXT    NOT NULL,
   rating  INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),

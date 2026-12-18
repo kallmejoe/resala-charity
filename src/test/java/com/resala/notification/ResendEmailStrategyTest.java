@@ -81,7 +81,7 @@ class ResendEmailStrategyTest {
             assertTrue(strategy.isConfigured());
 
             String msg = "Line 1 \"quoted\" \\ backslash\nLine 2\tTabbed\u0007";
-            strategy.send("donor@example.com", msg);
+            strategy.post("donor@example.com", msg); // the HTTP part of send(), without the background thread
 
             assertEquals(EmailStrategy.STATUS_SENT, strategy.getLastDeliveryStatus());
             assertEquals("POST", methodRef.get());
@@ -103,7 +103,7 @@ class ResendEmailStrategyTest {
     }
 
     @Test
-    void httpErrorsFailSilentlyAndStillSaveInboxMessage() throws IOException {
+    void httpErrorsFailSilentlyAndStillSaveInboxMessage() throws Exception {
         for (int status : List.of(422, 500)) {
             HttpServer server = startServer(status, "{\"message\":\"error\"}", (m, p, a, c, b) -> {});
             try {
@@ -115,6 +115,7 @@ class ResendEmailStrategyTest {
                 Notifier notifier = new Notifier(conn, strategy);
 
                 assertDoesNotThrow(() -> notifier.send(userId, "Receipt attached"));
+                waitWhileSending(strategy); // send() posts on a background thread
                 assertNotNull(strategy.getLastDeliveryStatus());
                 assertTrue(strategy.getLastDeliveryStatus().startsWith("FAILED: HTTP " + status),
                     "Unexpected status: " + strategy.getLastDeliveryStatus());
@@ -144,6 +145,12 @@ class ResendEmailStrategyTest {
         assertNotNull(status);
         if (!facade.isEmailConfigured()) {
             assertEquals(EmailStrategy.STATUS_SKIPPED_NO_API_KEY, status);
+        }
+    }
+
+    private static void waitWhileSending(EmailStrategy strategy) throws InterruptedException {
+        for (int i = 0; i < 100 && EmailStrategy.STATUS_SENDING.equals(strategy.getLastDeliveryStatus()); i++) {
+            Thread.sleep(50);
         }
     }
 

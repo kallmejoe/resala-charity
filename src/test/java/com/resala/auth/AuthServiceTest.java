@@ -92,6 +92,7 @@ class AuthServiceTest {
         AuthException dupUser = assertThrows(AuthException.class,
             () -> authService.register("bob", "other@resala.local", "pass123", Role.USER));
         assertEquals(AuthError.USERNAME_TAKEN, dupUser.error());
+        assertThrows(AuthException.class, () -> authService.register("BOB", "bob2@resala.local", "pass123", Role.USER));
 
         AuthException dupEmail = assertThrows(AuthException.class,
             () -> authService.register("charlie", "BOB@resala.local", "pass123", Role.USER));

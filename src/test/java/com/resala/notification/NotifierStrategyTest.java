@@ -1,9 +1,11 @@
 package com.resala.notification;
 
 import com.resala.TestDb;
+import com.resala.core.Db;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,5 +28,19 @@ class NotifierStrategyTest {
         assertEquals("SMS", inbox.get(0).channel());
         assertEquals("EMAIL", inbox.get(1).channel());
         assertEquals("hello by email", inbox.get(1).text());
+    }
+
+    @Test
+    void smsGoesToThePhoneNumberNotTheEmail() {
+        Connection conn = TestDb.fresh();
+        long user = TestDb.user(conn, "mona");
+        Db.insert(conn, "INSERT INTO volunteers (user_id, name, phone) VALUES (?, ?, ?)", user, "Mona", "01012345678");
+        List<String> sentTo = new ArrayList<>();
+        NotificationStrategy fakeSms = new NotificationStrategy() {
+            public void send(String to, String message) { sentTo.add(to); }
+            public String getName() { return "SMS"; }
+        };
+        new Notifier(conn, fakeSms).send(user, "hi");
+        assertEquals(List.of("01012345678"), sentTo);
     }
 }

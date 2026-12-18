@@ -21,6 +21,7 @@ public class EmailStrategy implements NotificationStrategy {
     public static final String DEFAULT_FROM = "Resala Charity <onboarding@resend.dev>";
     public static final String DEFAULT_SUBJECT = "Resala Charity Notification";
 
+    public static final String STATUS_SENDING = "SENDING";
     public static final String STATUS_SENT = "SENT";
     public static final String STATUS_SKIPPED_NO_API_KEY = "SKIPPED_NO_API_KEY";
     public static final String STATUS_SKIPPED_LOCAL_ADDRESS = "SKIPPED_LOCAL_ADDRESS";
@@ -79,7 +80,15 @@ public class EmailStrategy implements NotificationStrategy {
             lastDeliveryStatus = STATUS_SKIPPED_LOCAL_ADDRESS;
             return;
         }
+        // The HTTP call can take seconds, so it runs on its own thread and the screen does not freeze.
+        lastDeliveryStatus = STATUS_SENDING;
+        Thread sender = new Thread(() -> post(recipient, message));
+        sender.setDaemon(true);
+        sender.start();
+    }
 
+    /** Sends one email and waits for Resend's answer (package-private so the tests can call it directly). */
+    void post(String recipient, String message) {
         String payload = buildPayload(fromAddress, recipient, DEFAULT_SUBJECT, message == null ? "" : message);
         try {
             HttpRequest request = HttpRequest.newBuilder(URI.create(endpointUrl))

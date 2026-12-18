@@ -215,7 +215,7 @@ public class AuthService {
     }
 
     private boolean existsByUsername(String username) {
-        String sql = "SELECT 1 FROM users WHERE username = ? LIMIT 1";
+        String sql = "SELECT 1 FROM users WHERE LOWER(username) = LOWER(?) LIMIT 1";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {

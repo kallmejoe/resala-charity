@@ -30,11 +30,27 @@ public class Notifier {
 
     /** Sends a message to a user through the current channel and saves it in their inbox. */
     public void send(long userId, String text) {
-        String to = Db.one(conn, "SELECT email FROM users WHERE id = ?", rs -> rs.getString(1), userId)
-            .orElse("user #" + userId);
-        strategy.send(to, text);
+        strategy.send(addressFor(userId), text);
         Db.insert(conn, "INSERT INTO messages (user_id, channel, text) VALUES (?, ?, ?)",
             userId, strategy.getName(), text);
+    }
+
+    /** Email for the EMAIL channel, a phone number for SMS (from the volunteer or donor profile), the username otherwise. */
+    private String addressFor(long userId) {
+        String address;
+        if (strategy.getName().equals("EMAIL")) {
+            address = Db.one(conn, "SELECT email FROM users WHERE id = ?", rs -> rs.getString(1), userId).orElse(null);
+        } else if (strategy.getName().equals("SMS")) {
+            address = Db.one(conn, "SELECT phone FROM volunteers WHERE user_id = ? AND phone <> '' "
+                + "UNION ALL SELECT phone FROM donors WHERE user_id = ? AND phone <> ''", rs -> rs.getString(1), userId, userId)
+                .orElse(null);
+        } else {
+            address = Db.one(conn, "SELECT username FROM users WHERE id = ?", rs -> rs.getString(1), userId).orElse(null);
+        }
+        if (address == null) {
+            return "user #" + userId;
+        }
+        return address;
     }
 
     /** For people without a login (e.g. a walk-in donor): send only, there is no inbox to save to. */
