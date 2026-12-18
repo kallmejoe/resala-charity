@@ -174,8 +174,11 @@ public class DonationService {
         return Db.list(conn, SELECT_DONATION + " ORDER BY donation_date, id", DonationService::donation);
     }
 
-    /** Used by RecordDonationCommand.undo(): removes a donation that has no payment yet. */
+    /** Used by RecordDonationCommand.undo(): removes a donation that is not paid yet. */
     public void deleteDonation(long id) {
+        if (getDonation(id).getStatus() == DonationStatus.PAID) {
+            throw new IllegalStateException("A paid donation cannot be removed.");
+        }
         if (Db.count(conn, "SELECT COUNT(*) FROM payments WHERE donation_id = ? AND status = 'PAID'", id) > 0) {
             throw new IllegalStateException("A paid donation cannot be removed.");
         }
