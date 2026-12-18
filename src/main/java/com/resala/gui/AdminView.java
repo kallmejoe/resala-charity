@@ -197,7 +197,8 @@ public class AdminView {
                 Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst))),
             Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
                 Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
-                    if (ui.run("cancelDonation", "donationId", d.getId())) {
+                    if (ui.confirm("Cancel donation", "Cancel " + d.describe() + "? It can no longer be paid.")
+                            && ui.run("cancelDonation", "donationId", d.getId())) {
                         ui.ok("Donation cancelled.");
                     }
                 }, this::selectFirst))));
@@ -308,9 +309,17 @@ public class AdminView {
             Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("PLANNED"),
                 Toolbar.ghost("Open", e -> eventAction(eventTable, "openEvent", "Registration is open."))),
             Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("OPEN"),
-                Toolbar.ghost("Start", e -> eventAction(eventTable, "startEvent", "Event started."))),
+                Toolbar.ghost("Start", e -> selected(eventTable).ifPresent(ev -> {
+                    if (ui.confirm("Start event", "Start " + ev.getTitle() + "? Registration closes and this cannot be undone.")) {
+                        eventAction(eventTable, "startEvent", "Event started.");
+                    }
+                }))),
             Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("ONGOING"),
-                Toolbar.ghost("Complete", e -> eventAction(eventTable, "completeEvent", "Event completed."))),
+                Toolbar.ghost("Complete", e -> selected(eventTable).ifPresent(ev -> {
+                    if (ui.confirm("Complete event", "Mark " + ev.getTitle() + " as completed? It cannot be edited afterwards.")) {
+                        eventAction(eventTable, "completeEvent", "Event completed.");
+                    }
+                }))),
             Toolbar.onlyWhen(eventTable, ev -> !ev.getStatus().equals("COMPLETED"),
                 Toolbar.ghost("Send reminder", e -> eventAction(eventTable, "sendReminder", "Reminder sent to attendees."))),
             Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("PLANNED") || ev.getStatus().equals("OPEN"),
@@ -635,7 +644,8 @@ public class AdminView {
                 }
             }, this::selectFirst)),
             Toolbar.ghost("Enable / disable", e -> selected(table).ifPresentOrElse(u -> {
-                if (ui.run("manageUser", "user", u, "active", !u.isActive())) {
+                boolean sure = !u.isActive() || ui.confirm("Disable account", u.getUsername() + " will not be able to log in. Continue?");
+                if (sure && ui.run("manageUser", "user", u, "active", !u.isActive())) {
                     ui.ok(u.getUsername() + (u.isActive() ? " disabled." : " enabled."));
                 }
             }, this::selectFirst)),
