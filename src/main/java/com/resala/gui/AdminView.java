@@ -311,6 +311,22 @@ public class AdminView {
             regTable.setPlaceholder(empty);
         });
 
+        // Who is working at the selected event (VolunteerService.assignmentsFor).
+        Map<Long, String> volunteerNames = new HashMap<>();
+        for (Volunteer v : ui.<Volunteer>list("listVolunteers")) {
+            volunteerNames.put(v.getId(), v.getName());
+        }
+        TableView<VolunteerAssignment> crewTable = Ui.readOnlyTable(List.of(), "Select an event above to see its volunteers",
+            col("Volunteer", 180, a -> volunteerNames.getOrDefault(a.volunteerId(), "#" + a.volunteerId())),
+            col("Task", 200, VolunteerAssignment::task),
+            col("Hours", 80, a -> String.valueOf(a.hours())));
+        eventTable.getSelectionModel().selectedItemProperty().addListener((o, a, e) -> {
+            crewTable.getItems().setAll(e == null ? List.of() : ui.<VolunteerAssignment>list("assignmentsFor", "eventId", e.getId()));
+            Label empty = new Label(e == null ? "Select an event above to see its volunteers" : "No volunteers assigned yet");
+            empty.getStyleClass().add("empty-hint");
+            crewTable.setPlaceholder(empty);
+        });
+
         HBox eventActions = Toolbar.whenSelected(eventTable,
             // Each lifecycle button shows only in the state where it is the next step (State pattern on screen).
             Toolbar.onlyWhen(eventTable, ev -> !ev.getStatus().equals("COMPLETED"),
@@ -352,7 +368,8 @@ public class AdminView {
         shell.show("Events", "Events", "Plan events, track lifecycle status, and manage attendee registrations",
             Ui.sectionWithActions("Schedule", eventActions, eventTable),
             lifecycle,
-            Ui.sectionWithActions("Selected Event Registrations", regActions, regTable));
+            Ui.sectionWithActions("Selected Event Registrations", regActions, regTable),
+            Ui.section("Selected Event Volunteers", crewTable));
         setPageHeaderActions(null, Toolbar.primary("New event", e -> eventForm(null)));
     }
 
