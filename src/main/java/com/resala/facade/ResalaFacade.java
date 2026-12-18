@@ -142,11 +142,14 @@ public class ResalaFacade {
 
     /** type: DONATIONS, VOLUNTEERS or IMPACT. The chosen report runs the same template method. */
     public String report(String type) {
-        reports = switch (type == null ? "" : type.toUpperCase()) {
-            case "VOLUNTEERS" -> new VolunteerReport(volunteers);
-            case "IMPACT" -> new ImpactReport(beneficiaries);
-            default -> new DonationReport(donations);
-        };
+        String name = type == null ? "" : type.toUpperCase();
+        if (name.equals("VOLUNTEERS")) {
+            reports = new VolunteerReport(volunteers);
+        } else if (name.equals("IMPACT")) {
+            reports = new ImpactReport(beneficiaries);
+        } else {
+            reports = new DonationReport(donations);
+        }
         return reports.generate();
     }
 
@@ -165,7 +168,11 @@ public class ResalaFacade {
     }
 
     public int myHours() {
-        return volunteers.volunteerForUser(requireUser().getId()).map(Volunteer::getTotalHours).orElse(0);
+        Volunteer me = myVolunteer().orElse(null);
+        if (me == null) {
+            return 0;
+        }
+        return me.getTotalHours();
     }
 
     public List<Message> getInbox() {
@@ -374,8 +381,10 @@ public class ResalaFacade {
 
     /** Updates the logged-in user's own volunteer profile while preserving id and userId. */
     public Volunteer updateMyVolunteer(String name, String phone, List<Skill> skills, List<EventType> preferences, boolean available) {
-        Volunteer existing = myVolunteer()
-            .orElseThrow(() -> new IllegalStateException("Please register as a volunteer first."));
+        Volunteer existing = myVolunteer().orElse(null);
+        if (existing == null) {
+            throw new IllegalStateException("Please register as a volunteer first.");
+        }
         Volunteer updated = new Volunteer(existing.getId(), existing.getUserId(), name, phone, available);
         updated.setSkills(skills == null ? List.of() : skills);
         updated.setPreferredTypes(preferences == null ? List.of() : preferences);
@@ -386,8 +395,10 @@ public class ResalaFacade {
 
     /** Self-assigns the logged-in volunteer to an open event. */
     public VolunteerAssignment volunteerForEvent(long eventId, String task) {
-        Volunteer me = myVolunteer()
-            .orElseThrow(() -> new IllegalStateException("Please register as a volunteer first."));
+        Volunteer me = myVolunteer().orElse(null);
+        if (me == null) {
+            throw new IllegalStateException("Please register as a volunteer first.");
+        }
         Event event = events.getEvent(eventId);
         if (!"OPEN".equals(event.getStatus())) {
             throw new IllegalStateException("You can only volunteer for open events.");
@@ -431,9 +442,16 @@ public class ResalaFacade {
     }
 
     public void setPolicy(String name) {
-        DistributionPolicy policy = beneficiaries.availablePolicies().stream()
-            .filter(p -> p.getName().equalsIgnoreCase(name)).findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Unknown policy: " + name));
+        DistributionPolicy policy = null;
+        for (DistributionPolicy p : beneficiaries.availablePolicies()) {
+            if (p.getName().equalsIgnoreCase(name)) {
+                policy = p;
+                break;
+            }
+        }
+        if (policy == null) {
+            throw new IllegalArgumentException("Unknown policy: " + name);
+        }
         beneficiaries.setPolicy(policy);
         notifyObservers();
     }
@@ -489,11 +507,15 @@ public class ResalaFacade {
     // ================================================================ communication channel (Strategy at runtime)
 
     public void setChannel(String name) {
-        NotificationStrategy strategy = switch (name == null ? "" : name.toUpperCase()) {
-            case "SMS" -> new SmsStrategy();
-            case "SOCIAL" -> new SocialStrategy();
-            default -> emailStrategy;
-        };
+        String channel = name == null ? "" : name.toUpperCase();
+        NotificationStrategy strategy;
+        if (channel.equals("SMS")) {
+            strategy = new SmsStrategy();
+        } else if (channel.equals("SOCIAL")) {
+            strategy = new SocialStrategy();
+        } else {
+            strategy = emailStrategy;      // default channel
+        }
         notifier.setStrategy(strategy);
         notifyObservers();
     }

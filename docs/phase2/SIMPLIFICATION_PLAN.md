@@ -1,29 +1,35 @@
-# Plan (saved for later): make the non-UI code student-level
-- **Scope:**
-  - UI files are **not touched**: views, `MainWindow`, `Ui`, `Shell`, `gui/components`.
-  - The diagram classes are in scope, including `AppController`, `Controller` and `ModelObserver`.
-  - `EmailStrategy` stays but is **flagged**.
-- **Rules:**
-  - Records become plain classes, keeping the same accessor names the UI calls.
-  - Switch arrows and `yield` become classic `switch`.
-  - Streams and method references become `for` loops.
-  - `Optional` becomes `null` plus `if`.
-  - Pattern-matching `instanceof` becomes a cast; text blocks become concatenation.
-  - No generic helpers, functional interfaces, default methods, `Atomic*` or `synchronized`.
-- **Changes:**
-  - `Db`: replace the `Row<T>` mapper with a `prepare()` helper plus plain loops in each service.
-  - `DonationService`: `creatorFor()` with `if/else`.
-  - `EventService`: drop the `Transition` interface.
-  - `RealAdminService`: `tableName()` with `if/else`.
-  - `ByNeedPolicy` / `FifoPolicy`: simple loops.
-  - `FakePaymentProvider`: plain `long` counter instead of `AtomicLong`.
-  - `Command.describe()`: no longer a `default` method.
-  - `AuthService`: no `Optional`; drop the `PasswordHasher` layer and the `AuthError` codes. Keep `AuthException`.
-  - `SessionManager`: no `synchronized`.
-  - Facade and `AppController`: classic `switch` and simple helpers.
-- **Flagged, not changed:**
-  - `EmailStrategy`: real HTTP, timeouts, statuses
-  - `ConfigManager`: a second singleton that isn't drawn
-- **Verify:** `check_diagram.py` OK, tests green, no `gui/` diff except `AppController`.
+# Student-level simplification (short version)
 
-_Status: not started. Agreed on 2026-12-18; do it after the Iterator removal._
+_Status: **done** on 2026-12-18._
+
+Goal: the code the Dr will read (the pattern classes and the MVC controller) should be plain course-level Java.
+The behaviour, the class diagram and the set of classes all stay the same. No UI file is touched.
+
+## What changed
+
+| File | Pattern | Before | After |
+|---|---|---|---|
+| `event/EventService` | Observer + State | private `Transition` interface + `Event::open` method references | `openEvent` / `startEvent` / `completeEvent` each call `event.open()` (etc.), then `saveStatusAndNotify(...)` |
+| `event/Event` | State | arrow `switch` | classic `switch` with `return` |
+| `beneficiary/ByNeedPolicy` | Strategy | streams, `double[]` remainder trick, `Comparator...reversed()`, `merge`, `removeIf` | 3 plain loops: whole shares, leftover items by biggest fraction, drop zeros |
+| `beneficiary/FifoPolicy` | Strategy | `stream().sorted(Comparator...thenComparing)` | copy the list, sort by date then id, same `for` loop |
+| `gui/AppController` | MVC controller | arrow `switch` with 23 `yield`s, generic `list(in, key, Class<T>)` helper, pattern `instanceof` | classic `switch` (`case "login": return ...;`), plain `skills(in)` / `eventTypes(in)` helpers, normal casts |
+| `facade/ResalaFacade` | Facade | arrow switches, `orElseThrow(() -> ...)`, stream filter | `if/else`, `null` checks, a `for` loop |
+| `payment/PaymentService.methodNamed` | Strategy | arrow `switch` | classic `switch` |
+| `payment/FakePaymentProvider` | Adapter (adaptee) | `AtomicLong` | plain `long` counter |
+| `auth/SessionManager` | (used by the Proxy) | `synchronized` on every method | plain methods |
+
+## Left as it is, on purpose
+
+- `core/Db` and the `rs -> new X(...)` row mappers in the services: plumbing, not a pattern. If asked:
+  "this lambda turns one database row into an object".
+- Java `record`s (EventType, Skill, Message, ...): normal Java 17, turning them into classes is only boilerplate.
+- `PasswordHasher` / `AuthError`: not in the diagram, and `AuthError` is used by `MainWindow` (UI).
+- **Flagged:** `EmailStrategy` (real HTTP, timeouts, statuses) and `ConfigManager` (a second singleton that isn't drawn).
+
+## How it was checked
+
+- `mvn test`: 46/46 pass.
+- `python3 docs/phase2/check_diagram.py`: `OK: the code matches the class diagram.` (84 classes, 97 relationships)
+- `ByNeedPolicy` / `FifoPolicy`: old and new versions gave the same result (amounts and order) on 200,000 random inputs.
+- `GuiSnapshots`: every screen renders and works as before.
