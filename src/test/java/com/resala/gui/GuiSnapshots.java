@@ -65,6 +65,7 @@ public class GuiSnapshots {
         steps.add(new Object[]{"10-admin-dashboard", (Runnable) () -> check(window.login("admin", "admin"), "admin login")});
         steps.add(new Object[]{"11-admin-donations", (Runnable) () -> window.adminView().manageDonations()});
         steps.add(new Object[]{"11c-admin-donations-selected", (Runnable) () -> window.adminView().selectFirstDonation()});
+        steps.add(new Object[]{"11d-admin-donations-search", (Runnable) () -> typeInSearch(stage, "nile")});
         steps.add(new Object[]{"11b-admin-payments", (Runnable) () -> window.adminView().managePayments()});
         steps.add(new Object[]{"12-admin-events", (Runnable) () -> window.adminView().manageEvents()});
         steps.add(new Object[]{"12b-admin-events-selected", (Runnable) () -> selectFirstRow(stage)});
@@ -180,6 +181,16 @@ public class GuiSnapshots {
             }
         }
         javax.imageio.ImageIO.write(png, "png", new File(dir, name + ".png"));
+    }
+
+    /** Types into the page's search box, like a user would. */
+    private static void typeInSearch(Stage stage, String text) {
+        stage.getScene().getRoot().applyCss();
+        for (javafx.scene.Node node : stage.getScene().getRoot().lookupAll(".header-search")) {
+            if (node instanceof javafx.scene.control.TextField field) {
+                field.setText(text);
+            }
+        }
     }
 
     /** Selects the first row of the first table on the screen, like a click. */

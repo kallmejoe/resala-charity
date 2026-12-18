@@ -11,6 +11,8 @@ import com.resala.gui.components.Toast;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -18,6 +20,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
@@ -42,6 +45,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -358,6 +362,37 @@ public class Ui {
     }
 
     // ---------------------------------------------------------------- widgets
+
+    /** Where a searchable table keeps its filter (see searchable and Shell's search box). */
+    public static final String SEARCH_KEY = "resala.search";
+
+    /**
+     * Lets the page's search box filter this table: a row stays when any of its cells contains the typed text.
+     * Sorting by a column still works (the rows are wrapped in a filtered, then a sorted list).
+     */
+    public static <T> TableView<T> searchable(TableView<T> table) {
+        FilteredList<T> filtered = new FilteredList<>(FXCollections.observableArrayList(table.getItems()));
+        SortedList<T> sorted = new SortedList<>(filtered);
+        sorted.comparatorProperty().bind(table.comparatorProperty());
+        table.setItems(sorted);
+        Consumer<String> search = text -> filtered.setPredicate(row -> rowContains(table, row, text));
+        table.getProperties().put(SEARCH_KEY, search);
+        return table;
+    }
+
+    private static <T> boolean rowContains(TableView<T> table, T row, String text) {
+        if (text == null || text.isBlank()) {
+            return true;
+        }
+        String wanted = text.trim().toLowerCase();
+        for (TableColumn<T, ?> column : table.getColumns()) {
+            Object cell = column.getCellData(row);
+            if (cell instanceof String value && value.toLowerCase().contains(wanted)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public record Column<T>(String name, int width, Function<T, String> text) {}
 

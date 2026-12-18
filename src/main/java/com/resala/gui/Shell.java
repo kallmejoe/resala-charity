@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -23,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /** The layout both portals share (helper, not a pattern): sidebar with navigation, header, scrolling content. */
 public class Shell {
@@ -38,6 +40,9 @@ public class Shell {
     private final Button themeButton;
     private final BooleanSupplier isDarkTheme;
     private ScrollPane scroll;
+    /** Filters the searchable tables of the current page (Ui.searchable); Ctrl+F jumps here. */
+    private final TextField search = new TextField();
+    private String currentPage = "";
 
     public Shell(User user, Runnable onLogout) {
         this(user, onLogout, () -> false, () -> {});
@@ -110,7 +115,13 @@ public class Shell {
         headerActions.setVisible(false);
         headerActions.setManaged(false);
 
-        HBox header = new HBox(16, titleBlock, headerSpacer, headerActions);
+        search.setPromptText("Search this page  (Ctrl+F)");
+        search.getStyleClass().addAll("input", "header-search");
+        search.setPrefWidth(230);
+        search.setMinWidth(160);
+        search.textProperty().addListener((obs, old, text) -> applySearch());
+
+        HBox header = new HBox(16, titleBlock, headerSpacer, search, headerActions);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("header-bar");
 
@@ -166,7 +177,38 @@ public class Shell {
         setHeaderActions();
         title.setText(heading);
         subtitle.setText(sub);
+        if (!navLabel.equals(currentPage)) {
+            currentPage = navLabel;
+            search.clear();           // a new page starts unfiltered
+        }
         content.getChildren().setAll(nodes);
+        boolean canSearch = false;
+        for (TableView<?> table : tablesIn(content)) {
+            if (table.getProperties().containsKey(Ui.SEARCH_KEY)) {
+                canSearch = true;
+            }
+        }
+        search.setVisible(canSearch);
+        search.setManaged(canSearch);
+        applySearch();
+    }
+
+    /** Puts the cursor in the search box (Ctrl+F). */
+    public void focusSearch() {
+        if (search.isVisible()) {
+            search.requestFocus();
+            search.selectAll();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void applySearch() {
+        for (TableView<?> table : tablesIn(content)) {
+            Object filter = table.getProperties().get(Ui.SEARCH_KEY);
+            if (filter instanceof Consumer<?> consumer) {
+                ((Consumer<String>) consumer).accept(search.getText());
+            }
+        }
     }
 
     /**

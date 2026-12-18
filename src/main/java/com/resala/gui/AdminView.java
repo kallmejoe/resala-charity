@@ -89,6 +89,11 @@ public class AdminView {
         }
     }
 
+    /** Ctrl+F: jump to the page's search box. */
+    public void focusSearch() {
+        shell.focusSearch();
+    }
+
     public void undoLastAction() {
         String undone = ui.ask("undo");
         if (undone != null) {
@@ -161,15 +166,15 @@ public class AdminView {
         current = this::manageDonations;
         List<Donor> donors = ui.list("listDonors");
         Map<Long, String> names = donors.stream().collect(Collectors.toMap(Donor::getId, Donor::getName));
-        TableView<Donor> donorTable = Ui.table(donors,
+        TableView<Donor> donorTable = Ui.searchable(Ui.table(donors,
             col("Name", 200, Donor::getName),
             col("Email", 220, d -> nz(d.getEmail())),
-            col("Phone", 140, d -> nz(d.getPhone())));
-        donationTable = Ui.table(ui.list("allDonations"),
+            col("Phone", 140, d -> nz(d.getPhone()))));
+        donationTable = Ui.searchable(Ui.table(ui.list("allDonations"),
             col("Date", 120, d -> d.getDate().toString()),
             col("Donor", 170, d -> names.getOrDefault(d.getDonorId(), "#" + d.getDonorId())),
             col("Donation", 380, Donation::describe),
-            col("Status", 110, d -> d.getStatus().name()));
+            col("Status", 110, d -> d.getStatus().name())));
 
         HBox donorSelectionActions = Toolbar.whenSelected(donorTable,
             Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
@@ -219,7 +224,7 @@ public class AdminView {
         for (Donation d : ui.<Donation>list("allDonations")) {
             donorOfDonation.put(d.getId(), donorNames.getOrDefault(d.getDonorId(), ""));
         }
-        TableView<Payment> paymentTable = Ui.readOnlyTable(payments, "No payment transactions yet",
+        TableView<Payment> paymentTable = Ui.searchable(Ui.readOnlyTable(payments, "No payment transactions yet",
             col("Payment", 95, p -> "#" + p.getId()),
             col("Donation", 95, p -> "#" + p.getDonationId()),
             col("Donor", 150, p -> donorOfDonation.getOrDefault(p.getDonationId(), "")),
@@ -227,7 +232,7 @@ public class AdminView {
             col("Amount", 130, p -> Ui.money(p.getAmount())),
             col("Fee", 110, p -> Ui.money(p.getFee())),
             col("Method", 105, p -> DataTable.niceWord(p.getMethodName())),
-            col("Status", 100, p -> p.getStatus().name()));
+            col("Status", 100, p -> p.getStatus().name())));
 
         shell.show("Payments", "Payments", "Payment transactions, gateway fees, and settlement status",
             Ui.stats("Total Paid", Ui.money(totalPaid),
@@ -285,13 +290,13 @@ public class AdminView {
     public void manageEvents() {
         current = this::manageEvents;
         List<Event> events = ui.list("listEvents");
-        TableView<Event> eventTable = Ui.table(events,
+        TableView<Event> eventTable = Ui.searchable(Ui.table(events,
             col("Event", 220, Event::getTitle),
             col("Date", 120, e -> e.getDate().toString()),
             col("Where", 140, e -> nz(e.getLocation())),
             col("Type", 115, e -> e.getType() == null ? "" : e.getType().name()),
             col("Capacity", 90, e -> String.valueOf(e.getCapacity())),
-            col("State", 115, Event::getStatus));
+            col("State", 115, Event::getStatus)));
         Map<Long, String> names = usernames();
         TableView<EventRegistration> regTable = Ui.table(List.of(), "Select an event above to view its registrations",
             col("Ticket", 150, EventRegistration::ticketCode),
@@ -389,13 +394,13 @@ public class AdminView {
         current = this::manageVolunteers;
         List<Volunteer> volunteers = ui.list("listVolunteers");
         List<Event> events = ui.list("listEvents");
-        TableView<Volunteer> volTable = Ui.table(volunteers,
+        TableView<Volunteer> volTable = Ui.searchable(Ui.table(volunteers,
             col("Name", 165, Volunteer::getName),
             col("Phone", 135, v -> nz(v.getPhone())),
             col("Skills", 170, v -> v.getSkills().stream().map(Skill::name).collect(Collectors.joining(", "))),
             col("Prefers", 135, v -> v.getPreferredTypes().stream().map(EventType::name).collect(Collectors.joining(", "))),
             col("Available", 90, v -> Ui.yesNo(v.isAvailable())),
-            col("Hours", 75, v -> String.valueOf(v.getTotalHours())));
+            col("Hours", 75, v -> String.valueOf(v.getTotalHours()))));
         TableView<VolunteerAssignment> assignTable = Ui.table(List.of(), "Select a volunteer above to view assignments",
             col("Event", 220, a -> events.stream().filter(e -> e.getId() == a.eventId()).map(Event::toString).findFirst().orElse("#" + a.eventId())),
             col("Task", 170, VolunteerAssignment::task),
@@ -479,12 +484,12 @@ public class AdminView {
     public void manageBeneficiaries() {
         current = this::manageBeneficiaries;
         List<Beneficiary> people = ui.list("listBeneficiaries");
-        TableView<Beneficiary> table = Ui.table(people,
+        TableView<Beneficiary> table = Ui.searchable(Ui.table(people,
             col("Name", 190, Beneficiary::getName),
             col("Family", 80, b -> String.valueOf(b.getFamilySize())),
             col("Needs", 120, b -> b.getNeedType() == null ? "" : b.getNeedType().name()),
             col("Need level", 100, b -> b.getNeedLevel() + "/5"),
-            col("Since", 120, b -> b.getRegisteredOn().toString()));
+            col("Since", 120, b -> b.getRegisteredOn().toString())));
         TableView<Distribution> history = Ui.readOnlyTable(List.of(), "Select a beneficiary above to view aid history",
             col("Date", 120, d -> d.date().toString()),
             col("Aid", 160, Distribution::item),
@@ -590,11 +595,11 @@ public class AdminView {
     public void showUsers() {
         current = this::showUsers;
         List<User> users = ui.list("users");
-        TableView<User> table = Ui.table(users,
+        TableView<User> table = Ui.searchable(Ui.table(users,
             col("Username", 160, User::getUsername),
             col("Email", 230, User::getEmail),
             col("Role", 85, u -> u.getRole().name()),
-            col("Active", 75, u -> Ui.yesNo(u.isActive())));
+            col("Active", 75, u -> Ui.yesNo(u.isActive()))));
 
         ComboBox<String> channel = new ComboBox<>();
         Ui.attachDarkPopupSync(channel);
@@ -708,7 +713,7 @@ public class AdminView {
             showLookups();
         });
         List<Object> rows = ui.list("lookups", "table", lookupTable);
-        TableView<Object> table = Ui.table(rows, col("Name", 340, Object::toString));
+        TableView<Object> table = Ui.searchable(Ui.table(rows, col("Name", 340, Object::toString)));
 
         HBox lookupSelectionActions = Toolbar.whenSelected(table,
             Toolbar.ghost("Rename", e -> selected(table).ifPresentOrElse(r -> ui.form("Rename",
@@ -750,10 +755,10 @@ public class AdminView {
     public void showAuditLog() {
         current = this::showAuditLog;
         Map<Long, String> names = usernames();
-        TableView<AuditLog> auditTable = Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
+        TableView<AuditLog> auditTable = Ui.searchable(Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
             col("When", 150, a -> Ui.localTime(a.time())),
             col("Who", 110, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "#" + a.userId())),
-            col("What happened", 600, AuditLog::action));
+            col("What happened", 600, AuditLog::action)));
         shell.show("Audit log", "Audit log", "System and event activity log, newest first", auditTable);
         setPageHeaderActions();
     }
