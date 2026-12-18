@@ -1,11 +1,16 @@
 package com.resala.facade;
 
 import com.resala.TestDb;
+import com.resala.admin.NeedType;
 import com.resala.auth.AuthException;
+import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
 import com.resala.donation.Donor;
 import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,5 +41,18 @@ class FacadeAccessTest {
 
         facade.login("admin", "admin");
         assertFalse(facade.canUndo());
+    }
+
+    @Test
+    void giveAidBlocksTheSameItemEvenWithSpacesAround() {
+        Connection conn = TestDb.fresh();
+        ResalaFacade facade = new ResalaFacade(conn);
+        facade.login("admin", "admin");
+        NeedType food = new NeedType(TestDb.lookup(conn, "need_types", "Food"), "Food");
+        Beneficiary b = facade.addBeneficiary(new Beneficiary(0, "Family A", 3, food, 3, LocalDate.now()));
+
+        facade.giveAid(b.getId(), "Food", 1);
+        assertThrows(IllegalStateException.class, () -> facade.giveAid(b.getId(), " Food ", 1));
+        assertEquals(1, facade.aidHistory(b.getId()).size());
     }
 }
