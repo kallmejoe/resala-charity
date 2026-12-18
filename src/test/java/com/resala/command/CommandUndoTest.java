@@ -86,4 +86,29 @@ class CommandUndoTest {
         online.undo();
         assertEquals(2, donations.allDonations().size());
     }
+    /** On purpose: a command whose undo fails is dropped, so undo never gets stuck on it. */
+    @Test
+    void aFailedUndoDropsThatCommandAndTheNextUndoStillWorks() {
+        Connection conn = TestDb.fresh();
+        DonationService donations = new DonationService(conn, new Notifier(conn, new EmailStrategy()));
+        CommandManager commands = new CommandManager();
+        Donor donor = donations.addDonor(new Donor(0, 0, "Nour", null, null));
+
+        RecordDonationCommand online = new RecordDonationCommand(donations, "ONLINE", DonationRequest.online(donor.getId(), 70));
+        commands.run(online);
+        commands.run(new RecordDonationCommand(donations, "CHECK", DonationRequest.check(donor.getId(), 100, "C1", "NBE")));
+
+        try {
+            commands.undo();
+            fail("expected undo of the paid check donation to fail");
+        } catch (IllegalStateException e) {
+            assertEquals("A paid donation cannot be removed.", e.getMessage());
+        }
+        assertTrue(commands.canUndo());
+        assertEquals("record donation #" + online.getDonation().getId(), commands.peek());
+
+        commands.undo();
+        assertFalse(commands.canUndo());
+        assertEquals(1, donations.allDonations().size());
+    }
 }
