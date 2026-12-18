@@ -101,4 +101,17 @@ class DonationPatternsTest {
         }
         assertEquals(0, donations.allDonations().size());
     }
+    @Test
+    void amountSmallerThanOnePiastreIsRejectedButOnePiastreIsFine() {
+        try {
+            donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 0.004));
+            fail("expected 0.004 EGP to be rejected");
+        } catch (IllegalArgumentException e) {
+            assertTrue(e.getMessage().contains("0.01"), e.getMessage());
+        }
+        assertEquals(0, donations.allDonations().size());
+
+        Donation smallest = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 0.01));
+        assertEquals(0.01, donations.getDonation(smallest.getId()).getAmount(), 1e-9);
+    }
 }

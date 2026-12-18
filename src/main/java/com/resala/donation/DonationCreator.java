@@ -1,5 +1,7 @@
 package com.resala.donation;
 
+import com.resala.core.Money;
+
 import java.time.LocalDate;
 
 /**
@@ -20,6 +22,9 @@ public abstract class DonationCreator {
         }
         if (data.amount() <= 0) {
             throw new IllegalArgumentException("Amount must be more than zero.");
+        }
+        if (Money.toMinor(data.amount()) < 1) {
+            throw new IllegalArgumentException("Amount must be at least 0.01 EGP.");
         }
         Donation donation = createDonation(data);
         if (donation.getDate() == null) {
