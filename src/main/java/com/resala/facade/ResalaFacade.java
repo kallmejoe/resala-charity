@@ -531,9 +531,7 @@ public class ResalaFacade {
     /** Records aid for one beneficiary as an undoable command. */
     public Distribution giveAid(long beneficiaryId, String item, int quantity) {
         requireAdmin();
-        if (!beneficiaries.canReceive(beneficiaryId, item)) {
-            throw new IllegalStateException("This beneficiary already received " + item + " in the last 30 days.");
-        }
+        // the 30-day rule is checked inside recordDistribution
         RecordDistributionCommand cmd = new RecordDistributionCommand(beneficiaries, beneficiaryId, null, item, quantity);
         commands.run(cmd);
         notifyObservers();

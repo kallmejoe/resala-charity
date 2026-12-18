@@ -2,6 +2,8 @@ package com.resala.beneficiary;
 
 import com.resala.TestDb;
 import com.resala.admin.NeedType;
+import com.resala.command.CommandManager;
+import com.resala.command.RecordDistributionCommand;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -68,5 +70,24 @@ class BeneficiaryServiceTest {
         String summary = service.impactSummary();
         assertTrue(summary.contains("Beneficiaries helped: 1"), summary);
         assertTrue(summary.contains("Food boxes: rated 4.0/5"), summary);
+    }
+
+    @Test
+    void recordDistributionRefusesTheSameItemWithin30Days() {
+        Beneficiary a = add("A", 2, 1, 10);
+        CommandManager commands = new CommandManager();
+        commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+            () -> commands.run(new RecordDistributionCommand(service, a.getId(), null, "food", 1)));
+        assertEquals("This beneficiary already received food in the last 30 days.", e.getMessage());
+        assertEquals(1, service.history(a.getId()).size());
+        assertTrue(commands.peek().startsWith("give 1 Food"));
+
+        // undo gives the right back, so the aid can be recorded again
+        commands.undo();
+        assertFalse(commands.canUndo());
+        commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
+        assertEquals(1, service.history(a.getId()).size());
     }
 }

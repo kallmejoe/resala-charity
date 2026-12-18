@@ -52,7 +52,10 @@ class FacadeAccessTest {
         Beneficiary b = facade.addBeneficiary(new Beneficiary(0, "Family A", 3, food, 3, LocalDate.now()));
 
         facade.giveAid(b.getId(), "Food", 1);
-        assertThrows(IllegalStateException.class, () -> facade.giveAid(b.getId(), " Food ", 1));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> facade.giveAid(b.getId(), " Food ", 1));
+        assertEquals("This beneficiary already received Food in the last 30 days.", e.getMessage());
         assertEquals(1, facade.aidHistory(b.getId()).size());
+        assertTrue(facade.undo().startsWith("give 1 Food")); // only the first aid was recorded
+        assertFalse(facade.canUndo());
     }
 }
