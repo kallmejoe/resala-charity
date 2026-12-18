@@ -897,8 +897,11 @@ public class ClientPortalView {
             col("Donation", 420, Donation::describe),
             col("Status", 120, d -> d.getStatus().name()));
 
-        Button payBtn = Toolbar.ghost("Pay selected", e -> paySelectedDonation());
-        Button receiptBtn = Toolbar.ghost("Receipt", e -> receiptSelectedDonation());
+        // Pay only what is still pending; a receipt only for what is paid.
+        Button payBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
+            Toolbar.ghost("Pay selected", e -> paySelectedDonation()));
+        Button receiptBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PAID,
+            Toolbar.ghost("Receipt", e -> receiptSelectedDonation()));
         Button statementBtn = Toolbar.ghost("Yearly statement", e -> statement());
         Button donateBtn = Toolbar.primary("Donate", e -> donateForm());
 

@@ -10,6 +10,7 @@ import com.resala.beneficiary.Beneficiary;
 import com.resala.beneficiary.Distribution;
 import com.resala.beneficiary.DistributionPolicy;
 import com.resala.donation.Donation;
+import com.resala.donation.DonationStatus;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
@@ -192,12 +193,14 @@ public class AdminView {
         HBox donorHeaderActions = Toolbar.of(donorSelectionActions, Toolbar.ghost("Add donor", e -> donorForm(null)));
 
         HBox donationHeaderActions = Toolbar.whenSelected(donationTable,
-            Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst)),
-            Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
-                if (ui.run("cancelDonation", "donationId", d.getId())) {
-                    ui.ok("Donation cancelled.");
-                }
-            }, this::selectFirst)));
+            Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PAID,
+                Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst))),
+            Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
+                Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
+                    if (ui.run("cancelDonation", "donationId", d.getId())) {
+                        ui.ok("Donation cancelled.");
+                    }
+                }, this::selectFirst))));
 
         shell.show("Donations", "Donations", "Manage donors, record donations, and issue tax receipts",
             Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
@@ -299,28 +302,42 @@ public class AdminView {
             regTable.getItems().setAll(e == null ? List.of() : ui.<EventRegistration>list("registrationsFor", "eventId", e.getId())));
 
         HBox eventActions = Toolbar.whenSelected(eventTable,
-            Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(eventTable).ifPresentOrElse(this::eventForm, this::selectFirst)),
-            Toolbar.ghost("Open", e -> eventAction(eventTable, "openEvent", "Registration is open.")),
-            Toolbar.ghost("Start", e -> eventAction(eventTable, "startEvent", "Event started.")),
-            Toolbar.ghost("Complete", e -> eventAction(eventTable, "completeEvent", "Event completed.")),
-            Toolbar.ghost("Send reminder", e -> eventAction(eventTable, "sendReminder", "Reminder sent to attendees.")),
-            Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(eventTable).ifPresentOrElse(ev -> {
-                if (ui.confirm("Delete event", "Delete " + ev.getTitle() + "? Attendees will be told.")) {
-                    eventAction(eventTable, "deleteEvent", "Event deleted.");
-                }
-            }, this::selectFirst)));
+            // Each lifecycle button shows only in the state where it is the next step (State pattern on screen).
+            Toolbar.onlyWhen(eventTable, ev -> !ev.getStatus().equals("COMPLETED"),
+                Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(eventTable).ifPresentOrElse(this::eventForm, this::selectFirst))),
+            Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("PLANNED"),
+                Toolbar.ghost("Open", e -> eventAction(eventTable, "openEvent", "Registration is open."))),
+            Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("OPEN"),
+                Toolbar.ghost("Start", e -> eventAction(eventTable, "startEvent", "Event started."))),
+            Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("ONGOING"),
+                Toolbar.ghost("Complete", e -> eventAction(eventTable, "completeEvent", "Event completed."))),
+            Toolbar.onlyWhen(eventTable, ev -> !ev.getStatus().equals("COMPLETED"),
+                Toolbar.ghost("Send reminder", e -> eventAction(eventTable, "sendReminder", "Reminder sent to attendees."))),
+            Toolbar.onlyWhen(eventTable, ev -> ev.getStatus().equals("PLANNED") || ev.getStatus().equals("OPEN"),
+                Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(eventTable).ifPresentOrElse(ev -> {
+                    if (ui.confirm("Delete event", "Delete " + ev.getTitle() + "? Attendees will be told.")) {
+                        eventAction(eventTable, "deleteEvent", "Event deleted.");
+                    }
+                }, this::selectFirst))));
 
         HBox regActions = Toolbar.whenSelected(regTable,
-            Toolbar.ghost("Mark attended", e -> selected(regTable).ifPresentOrElse(r -> {
-                if (ui.run("markAttended", "registrationId", r.id())) {
-                    ui.ok("Attendance saved.");
-                }
-            }, this::selectFirst)));
+            Toolbar.onlyWhen(regTable, r -> !r.attended() && eventHasStarted(eventTable),
+                Toolbar.ghost("Mark attended", e -> selected(regTable).ifPresentOrElse(r -> {
+                    if (ui.run("markAttended", "registrationId", r.id())) {
+                        ui.ok("Attendance saved.");
+                    }
+                }, this::selectFirst))));
 
         shell.show("Events", "Events", "Plan events, track lifecycle status, and manage attendee registrations",
             Ui.sectionWithActions("Schedule", eventActions, eventTable),
             Ui.sectionWithActions("Selected Event Registrations", regActions, regTable));
         setPageHeaderActions(null, Toolbar.primary("New event", e -> eventForm(null)));
+    }
+
+    /** Attendance can be marked once the selected event has started. */
+    private static boolean eventHasStarted(TableView<Event> eventTable) {
+        Event event = eventTable.getSelectionModel().getSelectedItem();
+        return event != null && (event.getStatus().equals("ONGOING") || event.getStatus().equals("COMPLETED"));
     }
 
     private void eventAction(TableView<Event> table, String action, String done) {
@@ -374,12 +391,13 @@ public class AdminView {
         HBox volActions = Toolbar.whenSelected(volTable,
             Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(volTable).ifPresentOrElse(this::volunteerForm, this::selectFirst)),
             Toolbar.ghost("Assign to event", e -> selected(volTable).ifPresentOrElse(v -> assignForm(v, events), this::selectFirst)),
-            Toolbar.ghost("Certificate", e -> selected(volTable).ifPresentOrElse(v -> {
-                Certificate c = ui.ask("certificate", "volunteerId", v.getId());
-                if (c != null) {
-                    ui.preview("Certificate", c.text());
-                }
-            }, this::selectFirst)),
+            Toolbar.onlyWhen(volTable, v -> v.getTotalHours() >= Certificate.REQUIRED_HOURS,
+                Toolbar.ghost("Certificate", e -> selected(volTable).ifPresentOrElse(v -> {
+                    Certificate c = ui.ask("certificate", "volunteerId", v.getId());
+                    if (c != null) {
+                        ui.preview("Certificate", c.text());
+                    }
+                }, this::selectFirst))),
             Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(volTable).ifPresentOrElse(v -> {
                 if (ui.confirm("Delete volunteer", "Delete " + v.getName() + "?") && ui.run("deleteVolunteer", "id", v.getId())) {
                     ui.ok("Volunteer deleted.");
