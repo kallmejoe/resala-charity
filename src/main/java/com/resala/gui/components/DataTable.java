@@ -41,6 +41,59 @@ public final class DataTable<T> {
         return tableView;
     }
 
+    /** A normal text cell, except that a status such as PENDING is drawn as a coloured "Pending" pill. */
+    private static class StatusAwareCell<T> extends TableCell<T, String> {
+        @Override
+        protected void updateItem(String item, boolean empty) {
+            super.updateItem(item, empty);
+            String tone = empty ? null : toneOf(item);
+            if (empty || item == null) {
+                setText(null);
+                setGraphic(null);
+            } else if (tone == null) {
+                setText(item);
+                setGraphic(null);
+            } else {
+                Label pill = new Label(niceWord(item));
+                pill.getStyleClass().addAll("table-pill", tone);
+                setText(null);
+                setGraphic(pill);
+            }
+        }
+    }
+
+    /** The colour of a status word, or null when the cell is not a status. */
+    static String toneOf(String cell) {
+        if (cell == null) {
+            return null;
+        }
+        switch (cell) {
+            case "PAID":
+            case "COMPLETED":
+                return "pill-green";
+            case "PENDING":
+            case "PLANNED":
+                return "pill-amber";
+            case "OPEN":
+            case "ONGOING":
+                return "pill-blue";
+            case "CANCELLED":
+            case "FAILED":
+                return "pill-red";
+            default:
+                return null;
+        }
+    }
+
+    /** PENDING -> Pending, IN_KIND -> In kind. */
+    public static String niceWord(String word) {
+        if (word == null || word.isEmpty()) {
+            return "";
+        }
+        String lower = word.replace('_', ' ').toLowerCase();
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+    }
+
     /**
      * Sorting a column: "1,000.00 EGP" comes after "200.00 EGP", and "#10" after "#9".
      * Two cells that both look like a number are compared as numbers; anything else as text.
@@ -128,6 +181,7 @@ public final class DataTable<T> {
                 col.setCellValueFactory(cellData ->
                     new SimpleStringProperty(spec.mapper.apply(cellData.getValue())));
                 col.setComparator(DataTable::compareCells);
+                col.setCellFactory(c -> new StatusAwareCell<>());
 
                 table.getColumns().add(col);
             }
