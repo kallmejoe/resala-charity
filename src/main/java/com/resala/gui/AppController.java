@@ -163,8 +163,11 @@ public class AppController implements Controller {
             (int) lng(in, "needLevel"), LocalDate.now());
     }
 
+    /** A copy of the user with the new role or active flag, so the table row only changes once the save works. */
     private static User managedUser(Map<String, Object> in) {
-        User u = (User) in.get("user");
+        User row = (User) in.get("user");
+        User u = new User(row.getId(), row.getUsername(), row.getEmail(), row.getPasswordHash(),
+            row.getRole(), row.isActive(), row.getCreatedAt());
         if (in.containsKey("role")) {
             u.setRole(Role.valueOf(str(in, "role")));
         }

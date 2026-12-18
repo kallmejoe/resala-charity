@@ -19,6 +19,7 @@ import com.resala.payment.Payment;
 import com.resala.volunteer.Certificate;
 import com.resala.volunteer.Volunteer;
 import com.resala.volunteer.VolunteerAssignment;
+import javafx.animation.PauseTransition;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -30,6 +31,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -592,18 +594,7 @@ public class AdminView {
                 field("text", "Message", Type.TEXTAREA, true)).ifPresent(f -> {
             if (ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"))) {
                 if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
-                    String status = ui.ask("lastEmailStatus");
-                    if ("SENT".equals(status)) {
-                        ui.ok("Email delivered via Resend and saved to inbox.");
-                    } else if ("SKIPPED_NO_API_KEY".equals(status)) {
-                        ui.ok("Saved to in-app inbox (no Resend API key configured — external email skipped).");
-                    } else if ("SKIPPED_LOCAL_ADDRESS".equals(status)) {
-                        ui.ok("Saved to in-app inbox (local address — external email skipped).");
-                    } else if (status != null && status.startsWith("FAILED:")) {
-                        ui.info("Saved to in-app inbox (Resend delivery failed: " + status + ").");
-                    } else {
-                        ui.ok("Sent by " + channel.getValue() + ".");
-                    }
+                    showEmailResult(EMAIL_STATUS_CHECKS);
                 } else {
                     ui.ok("Sent by " + channel.getValue() + ".");
                 }
@@ -634,6 +625,36 @@ public class AdminView {
             Ui.inlinePanel("Messaging Channel",
                 "Choose how outgoing notifications and messages are delivered",
                 channelControls));
+    }
+
+    /** How many times (every 300 ms) to look at the email status while it is still being sent: about 10 seconds. */
+    private static final int EMAIL_STATUS_CHECKS = 34;
+
+    /**
+     * The email is sent on a background thread, so its status is "SENDING" at first.
+     * Look again every 300 ms until it is known, then show the matching message.
+     */
+    private void showEmailResult(int checksLeft) {
+        String status = ui.ask("lastEmailStatus");
+        if ("SENDING".equals(status) && checksLeft > 0) {
+            PauseTransition wait = new PauseTransition(Duration.millis(300));
+            wait.setOnFinished(e -> showEmailResult(checksLeft - 1));
+            wait.play();
+            return;
+        }
+        if ("SENT".equals(status)) {
+            ui.ok("Email delivered via Resend and saved to inbox.");
+        } else if ("SKIPPED_NO_API_KEY".equals(status)) {
+            ui.ok("Saved to in-app inbox (no Resend API key configured — external email skipped).");
+        } else if ("SKIPPED_LOCAL_ADDRESS".equals(status)) {
+            ui.ok("Saved to in-app inbox (local address — external email skipped).");
+        } else if (status != null && status.startsWith("FAILED:")) {
+            ui.info("Saved to in-app inbox (Resend delivery failed: " + status + ").");
+        } else if ("SENDING".equals(status)) {
+            ui.info("Saved to inbox. The email is still being sent.");
+        } else {
+            ui.ok("Sent by EMAIL.");
+        }
     }
 
     // ---------------------------------------------------------------- lookup tables
