@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.time.LocalDate;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Staff actions need an admin, a USER only sees their own things, and undo belongs to whoever is logged in. */
@@ -84,5 +86,35 @@ class FacadeAccessTest {
         Volunteer v = facade.becomeVolunteer("Mona", "01000000000", null, null);
         assertTrue(v.getSkills().isEmpty());
         assertTrue(v.getPreferredTypes().isEmpty());
+    }
+
+    @Test
+    void aUserCannotSeeSomeoneElsesVolunteerOrDonorRecords() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        Volunteer other = facade.addVolunteer(new Volunteer(0, 0, "Other volunteer", "01000000000", true));
+        Donor otherDonor = facade.addDonor(new Donor(0, 0, "Other donor", null, null));
+        facade.logout();
+
+        facade.login("user", "user");
+        Volunteer mine = facade.becomeVolunteer("Me", "01000000001", null, null);
+        int year = LocalDate.now().getYear();
+        assertThrows(AuthException.class, () -> facade.certificate(other.getId()));
+        assertThrows(AuthException.class, () -> facade.assignmentsOf(other.getId()));
+        assertThrows(AuthException.class, () -> facade.yearlyStatement(otherDonor.getId(), year));
+        // their own records still work
+        assertTrue(facade.assignmentsOf(mine.getId()).isEmpty());
+        assertNotNull(facade.yearlyStatement(facade.myDonor().getId(), year));
+    }
+
+    @Test
+    void everyReportWorksOnAFreshDatabase() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        String[] types = {"DONATIONS", "VOLUNTEERS", "IMPACT"};
+        for (String type : types) {
+            String text = facade.report(type);
+            assertTrue(text.startsWith("RESALA CHARITY"), type);
+        }
     }
 }

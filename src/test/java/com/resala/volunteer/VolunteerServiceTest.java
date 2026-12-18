@@ -179,4 +179,16 @@ class VolunteerServiceTest {
         volunteers.deleteVolunteer(fresh.getId()); // no hours: deleting is still allowed
         assertThrows(IllegalArgumentException.class, () -> volunteers.getVolunteer(fresh.getId()));
     }
+
+    @Test
+    void nineteenHoursIsNotEnoughForACertificateButTwentyIs() {
+        Volunteer v = volunteer("Hana", true, true, null);
+        VolunteerAssignment a = volunteers.assign(v.getId(), outreach.getId(), "Packing");
+        events.openEvent(outreach.getId());
+        events.startEvent(outreach.getId());
+        volunteers.logHours(a.id(), 19);
+        assertThrows(IllegalStateException.class, () -> volunteers.getCertificate(v.getId()));
+        volunteers.logHours(a.id(), 1);
+        assertEquals(20, volunteers.getCertificate(v.getId()).hours());
+    }
 }
