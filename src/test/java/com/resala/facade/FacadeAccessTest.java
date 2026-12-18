@@ -66,4 +66,13 @@ class FacadeAccessTest {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> facade.sendMessage(999999, "x"));
         assertEquals("User #999999 not found.", ex.getMessage());
     }
+
+    @Test
+    void anUnknownReportTypeIsRefused() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        assertThrows(IllegalArgumentException.class, () -> facade.report("anything-unknown"));
+        assertThrows(IllegalArgumentException.class, () -> facade.report(null));
+        assertNotNull(facade.report("volunteers")); // the type is not case-sensitive
+    }
 }
