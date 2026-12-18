@@ -123,4 +123,19 @@ class DonationPatternsTest {
             assertEquals("Donation details are required.", e.getMessage());
         }
     }
+    @Test
+    void markingAnAlreadyPaidDonationAgainIsRefusedAndThanksOnlyOnce() {
+        Donation online = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 500));
+        donations.markPaid(online.getId());
+        assertEquals(1, notifier.inbox(userId).size());
+
+        try {
+            donations.markPaid(online.getId());
+            fail("expected a second markPaid to be refused");
+        } catch (IllegalStateException e) {
+            assertEquals("This donation is already paid.", e.getMessage());
+        }
+        assertEquals(1, notifier.inbox(userId).size());
+        assertEquals(DonationStatus.PAID, donations.getDonation(online.getId()).getStatus());
+    }
 }
