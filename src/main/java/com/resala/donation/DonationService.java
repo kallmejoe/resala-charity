@@ -81,6 +81,9 @@ public class DonationService {
         if (creator == null) {
             throw new IllegalArgumentException("Unknown donation type: " + type);
         }
+        if (data == null) {
+            throw new IllegalArgumentException("Donation details are required.");
+        }
         getDonor(data.donorId());
         if (data.campaignEventId() > 0
                 && Db.count(conn, "SELECT COUNT(*) FROM events WHERE id = ?", data.campaignEventId()) == 0) {

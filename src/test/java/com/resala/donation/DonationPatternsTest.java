@@ -114,4 +114,13 @@ class DonationPatternsTest {
         Donation smallest = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 0.01));
         assertEquals(0.01, donations.getDonation(smallest.getId()).getAmount(), 1e-9);
     }
+    @Test
+    void recordingWithoutDetailsGivesAClearErrorNotANullPointer() {
+        try {
+            donations.recordDonation("ONLINE", null);
+            fail("expected missing details to be rejected");
+        } catch (IllegalArgumentException e) {
+            assertEquals("Donation details are required.", e.getMessage());
+        }
+    }
 }
