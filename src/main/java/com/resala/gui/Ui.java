@@ -24,6 +24,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.PopupWindow;
@@ -402,17 +403,38 @@ public class Ui {
         return pill;
     }
 
-    public static HBox stats(String... labelValuePairs) {
-        HBox grid = new HBox(12);
+    /**
+     * A row of stat cards that wraps onto a second line when the window is too narrow,
+     * so a value like "20,500.00 EGP" is never cut to "20,500....".
+     */
+    public static TilePane stats(String... labelValuePairs) {
+        TilePane grid = new TilePane(12, 12);
         grid.getStyleClass().add("stat-grid");
         for (int i = 0; i + 1 < labelValuePairs.length; i += 2) {
             VBox card = StatCard.of(labelValuePairs[i], labelValuePairs[i + 1]);
             card.setMinWidth(130);
             card.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(card, Priority.ALWAYS);
             grid.getChildren().add(card);
         }
+        grid.setPrefColumns(grid.getChildren().size());
+        grid.widthProperty().addListener((obs, oldWidth, width) -> fitStatCards(grid, width.doubleValue()));
         return grid;
+    }
+
+    /** Uses as many columns as fit (each card as wide as its widest value needs) and shares the width out. */
+    private static void fitStatCards(TilePane grid, double width) {
+        int count = grid.getChildren().size();
+        if (count == 0 || width <= 0) {
+            return;
+        }
+        double widest = 130;
+        for (Node card : grid.getChildren()) {
+            widest = Math.max(widest, card.prefWidth(-1));
+        }
+        double gap = grid.getHgap();
+        int columns = (int) Math.floor((width + gap) / (widest + gap));
+        columns = Math.max(1, Math.min(count, columns));
+        grid.setPrefTileWidth(Math.floor((width - gap * (columns - 1)) / columns));
     }
 
     public static Label hint(String text) {
