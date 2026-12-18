@@ -69,7 +69,8 @@ class AdminProxyTest {
     @Test
     void adminCannotLockThemselvesOutAndTheAuditLogSaysWho() {
         User me = auth.login("admin", "admin");
-        User copy = admin.listUsers().stream().filter(x -> x.getId() == me.getId()).findFirst().orElseThrow();
+        User copy = admin.listUsers().get(0); // a separate copy of the seeded admin (the first user)
+        assertEquals(me.getId(), copy.getId());
         copy.setRole(Role.USER);
         assertThrows(IllegalStateException.class, () -> admin.manageUser(copy));
 

@@ -37,7 +37,10 @@ class NotifierStrategyTest {
         Db.insert(conn, "INSERT INTO volunteers (user_id, name, phone) VALUES (?, ?, ?)", user, "Mona", "01012345678");
         List<String> sentTo = new ArrayList<>();
         NotificationStrategy fakeSms = new NotificationStrategy() {
+            @Override
             public void send(String to, String message) { sentTo.add(to); }
+
+            @Override
             public String getName() { return "SMS"; }
         };
         new Notifier(conn, fakeSms).send(user, "hi");

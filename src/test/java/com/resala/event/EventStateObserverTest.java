@@ -92,7 +92,8 @@ class EventStateObserverTest {
 
     @Test
     void eventRulesProtectRegistrationsAndHistory() {
-        assertThrows(IllegalArgumentException.class, () -> events.createEvent(new EventRequest("Old", LocalDate.now().minusDays(1), "Giza", 5, 0)));
+        EventRequest past = new EventRequest("Old", LocalDate.now().minusDays(1), "Giza", 5, 0);
+        assertThrows(IllegalArgumentException.class, () -> events.createEvent(past));
 
         Event e = newEvent(2);
         events.openEvent(e.getId());

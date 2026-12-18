@@ -115,9 +115,10 @@ public class ResalaFacade {
     }
 
     public Payment payDonation(long id, PaymentMethod method) {
-        requireOwnDonor(donations.getDonation(id).getDonorId());
+        Donation donation = donations.getDonation(id);
+        requireOwnDonor(donation.getDonorId());
         payments.setMethod(method);
-        Payment payment = payments.pay(id, donations.getDonation(id).getAmount());
+        Payment payment = payments.pay(id, donation.getAmount());
         notifyObservers();
         return payment;
     }
@@ -257,7 +258,7 @@ public class ResalaFacade {
     /** A normal USER may only use their own donor profile (an admin may use any). */
     private void requireOwnDonor(long donorId) {
         if (!isAdmin() && myDonor().getId() != donorId) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "You can only see your own donations.");
+            throw new AuthException(AuthError.ACCESS_DENIED, "You can only use your own donor profile.");
         }
     }
 
