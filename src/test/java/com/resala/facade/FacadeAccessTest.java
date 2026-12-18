@@ -7,6 +7,7 @@ import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
 import com.resala.donation.Donor;
+import com.resala.volunteer.Volunteer;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -74,5 +75,14 @@ class FacadeAccessTest {
         assertThrows(IllegalArgumentException.class, () -> facade.report("anything-unknown"));
         assertThrows(IllegalArgumentException.class, () -> facade.report(null));
         assertNotNull(facade.report("volunteers")); // the type is not case-sensitive
+    }
+
+    @Test
+    void becomeVolunteerWithNoSkillsOrPreferencesGiven() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("user", "user");
+        Volunteer v = facade.becomeVolunteer("Mona", "01000000000", null, null);
+        assertTrue(v.getSkills().isEmpty());
+        assertTrue(v.getPreferredTypes().isEmpty());
     }
 }

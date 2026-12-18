@@ -469,8 +469,8 @@ public class ResalaFacade {
             throw new IllegalStateException("You are already a volunteer.");
         }
         Volunteer v = new Volunteer(0, requireUser().getId(), name, phone, true);
-        v.setSkills(skills);
-        v.setPreferredTypes(preferences);
+        v.setSkills(skills == null ? List.of() : skills);
+        v.setPreferredTypes(preferences == null ? List.of() : preferences);
         Volunteer saved = volunteers.addVolunteer(v);
         notifyObservers();
         return saved;
