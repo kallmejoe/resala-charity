@@ -1,5 +1,6 @@
 package com.resala.event;
 
+import com.resala.auth.SessionManager;
 import com.resala.TestDb;
 import com.resala.core.Db;
 import com.resala.notification.EmailStrategy;
@@ -25,7 +26,7 @@ class EventStateObserverTest {
         notifier = new Notifier(conn, new EmailStrategy());
         events = new EventService(conn);
         new AttendeeNotificationObserver(events, notifier, conn);
-        new AuditObserver(events, conn);
+        new AuditObserver(events, conn, new SessionManager());
         userId = TestDb.user(conn, "omar");
     }
 

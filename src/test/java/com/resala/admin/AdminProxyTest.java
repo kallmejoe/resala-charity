@@ -25,7 +25,7 @@ class AdminProxyTest {
         Connection conn = TestDb.fresh();
         session = new SessionManager();
         auth = new AuthService(conn, session);
-        admin = new AdminServiceProxy(new RealAdminService(conn), session);
+        admin = new AdminServiceProxy(new RealAdminService(conn, session), session);
     }
 
     @Test
@@ -64,5 +64,16 @@ class AdminProxyTest {
         u.setRole(Role.ADMIN);
         admin.manageUser(u);
         assertEquals(Role.ADMIN, auth.login("user", "user").getRole());
+    }
+
+    @Test
+    void adminCannotLockThemselvesOutAndTheAuditLogSaysWho() {
+        User me = auth.login("admin", "admin");
+        User copy = admin.listUsers().stream().filter(x -> x.getId() == me.getId()).findFirst().orElseThrow();
+        copy.setRole(Role.USER);
+        assertThrows(IllegalStateException.class, () -> admin.manageUser(copy));
+
+        admin.addLookup("skills", "Cooking");
+        assertEquals(me.getId(), admin.viewAuditLog().get(0).userId());
     }
 }

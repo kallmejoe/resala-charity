@@ -22,6 +22,11 @@ public class CommandManager {
         return last.describe();
     }
 
+    /** Forgets every command. Called at login and logout, so nobody can undo another person's work. */
+    public void clear() {
+        history.clear();
+    }
+
     public boolean canUndo() {
         return !history.isEmpty();
     }

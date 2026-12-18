@@ -1,5 +1,7 @@
 package com.resala.admin;
 
+import com.resala.auth.Role;
+import com.resala.auth.SessionManager;
 import com.resala.auth.User;
 import com.resala.core.Db;
 
@@ -16,14 +18,22 @@ public class RealAdminService implements AdminService {
         "need_types", "need_types", "needtype", "need_types");
 
     private final Connection conn;
+    private final SessionManager session; // only to write who did what in the audit log
 
-    public RealAdminService(Connection conn) {
+    public RealAdminService(Connection conn, SessionManager session) {
         this.conn = conn;
+        this.session = session;
     }
 
     /** Saves an admin's edit of a user: email, role and whether the account is active. */
     @Override
     public void manageUser(User user) {
+        // An admin may not remove their own admin access, so there is always at least one admin left.
+        User me = session.getCurrentUser();
+        boolean staysAdmin = user.getRole() == Role.ADMIN && user.isActive();
+        if (me != null && me.getId() == user.getId() && !staysAdmin) {
+            throw new IllegalStateException("You cannot remove your own admin access or disable your own account.");
+        }
         if (Db.update(conn, "UPDATE users SET email = ?, role = ?, active = ? WHERE id = ?",
                 user.getEmail(), user.getRole().name(), user.isActive(), user.getId()) == 0) {
             throw new IllegalArgumentException("User #" + user.getId() + " not found.");
@@ -35,7 +45,7 @@ public class RealAdminService implements AdminService {
     public List<User> listUsers() {
         return Db.list(conn, "SELECT id, username, email, password_hash, role, active, created_at FROM users ORDER BY id",
             rs -> new User(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                com.resala.auth.Role.valueOf(rs.getString(5)), rs.getInt(6) == 1, rs.getString(7)));
+                Role.valueOf(rs.getString(5)), rs.getInt(6) == 1, rs.getString(7)));
     }
 
     @Override
@@ -64,7 +74,9 @@ public class RealAdminService implements AdminService {
 
     @Override
     public void deleteLookup(String table, long id) {
-        Db.update(conn, "DELETE FROM " + table(table) + " WHERE id = ?", id);
+        if (Db.update(conn, "DELETE FROM " + table(table) + " WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("Row #" + id + " not found in " + table(table) + ".");
+        }
         log("Deleted " + table(table) + " #" + id);
     }
 
@@ -75,7 +87,8 @@ public class RealAdminService implements AdminService {
     }
 
     private void log(String action) {
-        Db.insert(conn, "INSERT INTO audit_log (action) VALUES (?)", action);
+        User me = session.getCurrentUser();
+        Db.insert(conn, "INSERT INTO audit_log (user_id, action) VALUES (?, ?)", me == null ? null : me.getId(), action);
     }
 
     private static String table(String name) {

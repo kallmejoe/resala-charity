@@ -7,6 +7,8 @@ import com.resala.admin.EventType;
 import com.resala.admin.NeedType;
 import com.resala.admin.RealAdminService;
 import com.resala.admin.Skill;
+import com.resala.auth.AuthError;
+import com.resala.auth.AuthException;
 import com.resala.auth.AuthService;
 import com.resala.auth.Role;
 import com.resala.auth.SessionManager;
@@ -86,10 +88,10 @@ public class ResalaFacade {
         this.payments = new PaymentService(conn, new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
         this.events = new EventService(conn);
         new AttendeeNotificationObserver(events, notifier, conn);
-        new AuditObserver(events, conn);
+        new AuditObserver(events, conn, session);
         this.volunteers = new VolunteerService(conn, events);
         this.beneficiaries = new BeneficiaryService(conn);
-        this.admin = new AdminServiceProxy(new RealAdminService(conn), session);
+        this.admin = new AdminServiceProxy(new RealAdminService(conn, session), session);
         this.commands = new CommandManager();
         this.reports = new DonationReport(donations);
     }
@@ -98,12 +100,14 @@ public class ResalaFacade {
 
     public User login(String username, String password) {
         User user = auth.login(username, password);
+        commands.clear(); // the undo list belongs to the person who is logged in
         notifyObservers();
         return user;
     }
 
     /** Records a donation as an undoable command. */
     public Donation donate(String type, DonationRequest data) {
+        requireOwnDonor(data.donorId());
         RecordDonationCommand cmd = new RecordDonationCommand(donations, type, data);
         commands.run(cmd);
         notifyObservers();
@@ -111,6 +115,7 @@ public class ResalaFacade {
     }
 
     public Payment payDonation(long id, PaymentMethod method) {
+        requireOwnDonor(donations.getDonation(id).getDonorId());
         payments.setMethod(method);
         Payment payment = payments.pay(id, donations.getDonation(id).getAmount());
         notifyObservers();
@@ -118,6 +123,7 @@ public class ResalaFacade {
     }
 
     public Event createEvent(EventRequest data) {
+        requireAdmin();
         Event event = events.createEvent(data);
         notifyObservers();
         return event;
@@ -135,6 +141,7 @@ public class ResalaFacade {
     }
 
     public List<Distribution> distribute(String item, int quantity) {
+        requireAdmin();
         List<Distribution> given = beneficiaries.distribute(item, quantity);
         notifyObservers();
         return given;
@@ -142,6 +149,7 @@ public class ResalaFacade {
 
     /** type: DONATIONS, VOLUNTEERS or IMPACT. The chosen report runs the same template method. */
     public String report(String type) {
+        requireAdmin();
         String name = type == null ? "" : type.toUpperCase();
         if (name.equals("VOLUNTEERS")) {
             reports = new VolunteerReport(volunteers);
@@ -154,6 +162,7 @@ public class ResalaFacade {
     }
 
     public String undo() {
+        requireAdmin();
         String undone = commands.undo();
         notifyObservers();
         return undone;
@@ -180,6 +189,7 @@ public class ResalaFacade {
     }
 
     public void sendMessage(long userId, String text) {
+        requireAdmin();
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Write a message first.");
         }
@@ -205,6 +215,7 @@ public class ResalaFacade {
 
     public void logout() {
         auth.logout();
+        commands.clear();
     }
 
     public User registerAccount(String username, String password) {
@@ -230,6 +241,37 @@ public class ResalaFacade {
         return user;
     }
 
+    private boolean isAdmin() {
+        User user = currentUser();
+        return user != null && user.getRole() == Role.ADMIN;
+    }
+
+    /** Staff-only actions: a normal USER only uses the "my ..." screens. */
+    private void requireAdmin() {
+        requireUser();
+        if (!isAdmin()) {
+            throw new AuthException(AuthError.ACCESS_DENIED, "Only an admin can do this.");
+        }
+    }
+
+    /** A normal USER may only use their own donor profile (an admin may use any). */
+    private void requireOwnDonor(long donorId) {
+        if (!isAdmin() && myDonor().getId() != donorId) {
+            throw new AuthException(AuthError.ACCESS_DENIED, "You can only see your own donations.");
+        }
+    }
+
+    /** A normal USER may only use their own volunteer profile (an admin may use any). */
+    private void requireOwnVolunteer(long volId) {
+        if (isAdmin()) {
+            return;
+        }
+        Volunteer me = myVolunteer().orElse(null);
+        if (me == null || me.getId() != volId) {
+            throw new AuthException(AuthError.ACCESS_DENIED, "You can only see your own volunteer profile.");
+        }
+    }
+
     // ================================================================ donations and payments
 
     /** The donor profile of the logged-in user (created the first time). */
@@ -245,40 +287,60 @@ public class ResalaFacade {
         return payDonation(id, method);
     }
 
-    public List<Donor> listDonors() { return donations.listDonors(); }
+    public List<Donor> listDonors() {
+        requireAdmin();
+        return donations.listDonors();
+    }
 
     public Donor addDonor(Donor donor) {
+        requireAdmin();
         Donor saved = donations.addDonor(donor);
         notifyObservers();
         return saved;
     }
 
     public void updateDonor(long id, Donor donor) {
+        requireAdmin();
         donations.updateDonor(id, donor);
         notifyObservers();
     }
 
     public void deleteDonor(long id) {
+        requireAdmin();
         donations.deleteDonor(id);
         notifyObservers();
     }
 
-    public List<Donation> allDonations() { return donations.allDonations(); }
+    public List<Donation> allDonations() {
+        requireAdmin();
+        return donations.allDonations();
+    }
 
     public void cancelDonation(long id) {
+        requireAdmin();
         donations.cancel(id);
         notifyObservers();
     }
 
     public String receipt(long donationId, boolean tax, boolean thanks) {
+        requireOwnDonor(donations.getDonation(donationId).getDonorId());
         return donations.getReceipt(donationId, tax, thanks).getText();
     }
 
-    public String yearlyStatement(long donorId, int year) { return donations.yearlyStatement(donorId, year); }
+    public String yearlyStatement(long donorId, int year) {
+        requireOwnDonor(donorId);
+        return donations.yearlyStatement(donorId, year);
+    }
 
-    public double totalRaised() { return donations.totalRaised(); }
+    public double totalRaised() {
+        requireAdmin();
+        return donations.totalRaised();
+    }
 
-    public List<Payment> paymentHistory() { return payments.history(); }
+    public List<Payment> paymentHistory() {
+        requireAdmin();
+        return payments.history();
+    }
 
     public List<PaymentMethod> paymentMethods() { return payments.availableMethods(); }
 
@@ -289,38 +351,48 @@ public class ResalaFacade {
     public List<Event> openEvents() { return events.listOpenEvents(); }
 
     public void updateEvent(long id, EventRequest data) {
+        requireAdmin();
         events.updateEvent(id, data);
         notifyObservers();
     }
 
     public void deleteEvent(long id) {
+        requireAdmin();
         events.deleteEvent(id);
         notifyObservers();
     }
 
     public void openEvent(long id) {
+        requireAdmin();
         events.openEvent(id);
         notifyObservers();
     }
 
     public void startEvent(long id) {
+        requireAdmin();
         events.startEvent(id);
         notifyObservers();
     }
 
     public void completeEvent(long id) {
+        requireAdmin();
         events.completeEvent(id);
         notifyObservers();
     }
 
     public void sendReminder(long id) {
+        requireAdmin();
         events.sendReminder(id);
         notifyObservers();
     }
 
-    public List<EventRegistration> registrationsFor(long eventId) { return events.registrationsFor(eventId); }
+    public List<EventRegistration> registrationsFor(long eventId) {
+        requireAdmin();
+        return events.registrationsFor(eventId);
+    }
 
     public void markAttended(long registrationId) {
+        requireAdmin();
         events.markAttended(registrationId);
         notifyObservers();
     }
@@ -329,42 +401,59 @@ public class ResalaFacade {
 
     // ================================================================ volunteers
 
-    public List<Volunteer> listVolunteers() { return volunteers.listVolunteers(); }
+    public List<Volunteer> listVolunteers() {
+        requireAdmin();
+        return volunteers.listVolunteers();
+    }
 
     public Volunteer addVolunteer(Volunteer volunteer) {
+        requireAdmin();
         Volunteer saved = volunteers.addVolunteer(volunteer);
         notifyObservers();
         return saved;
     }
 
     public void updateVolunteer(long id, Volunteer volunteer) {
+        requireAdmin();
         volunteers.updateVolunteer(id, volunteer);
         notifyObservers();
     }
 
     public void deleteVolunteer(long id) {
+        requireAdmin();
         volunteers.deleteVolunteer(id);
         notifyObservers();
     }
 
     /** Assigns a volunteer as an undoable command. */
     public VolunteerAssignment assignVolunteer(long volId, long eventId, String task) {
+        requireAdmin();
         AssignVolunteerCommand cmd = new AssignVolunteerCommand(volunteers, volId, eventId, task);
         commands.run(cmd);
         notifyObservers();
         return cmd.getAssignment();
     }
 
-    public List<VolunteerAssignment> assignmentsOf(long volId) { return volunteers.assignmentsOf(volId); }
+    public List<VolunteerAssignment> assignmentsOf(long volId) {
+        requireOwnVolunteer(volId);
+        return volunteers.assignmentsOf(volId);
+    }
 
-    public List<VolunteerAssignment> assignmentsFor(long eventId) { return volunteers.assignmentsFor(eventId); }
+    public List<VolunteerAssignment> assignmentsFor(long eventId) {
+        requireAdmin();
+        return volunteers.assignmentsFor(eventId);
+    }
 
     public void logHours(long assignmentId, int hours) {
+        requireAdmin();
         volunteers.logHours(assignmentId, hours);
         notifyObservers();
     }
 
-    public Certificate certificate(long volId) { return volunteers.getCertificate(volId); }
+    public Certificate certificate(long volId) {
+        requireOwnVolunteer(volId);
+        return volunteers.getCertificate(volId);
+    }
 
     public Optional<Volunteer> myVolunteer() { return volunteers.volunteerForUser(requireUser().getId()); }
 
@@ -376,7 +465,9 @@ public class ResalaFacade {
         Volunteer v = new Volunteer(0, requireUser().getId(), name, phone, true);
         v.setSkills(skills);
         v.setPreferredTypes(preferences);
-        return addVolunteer(v);
+        Volunteer saved = volunteers.addVolunteer(v);
+        notifyObservers();
+        return saved;
     }
 
     /** Updates the logged-in user's own volunteer profile while preserving id and userId. */
@@ -412,26 +503,33 @@ public class ResalaFacade {
 
     // ================================================================ beneficiaries
 
-    public List<Beneficiary> listBeneficiaries() { return beneficiaries.listBeneficiaries(); }
+    public List<Beneficiary> listBeneficiaries() {
+        requireAdmin();
+        return beneficiaries.listBeneficiaries();
+    }
 
     public Beneficiary addBeneficiary(Beneficiary b) {
+        requireAdmin();
         Beneficiary saved = beneficiaries.addBeneficiary(b);
         notifyObservers();
         return saved;
     }
 
     public void updateBeneficiary(long id, Beneficiary b) {
+        requireAdmin();
         beneficiaries.updateBeneficiary(id, b);
         notifyObservers();
     }
 
     public void deleteBeneficiary(long id) {
+        requireAdmin();
         beneficiaries.deleteBeneficiary(id);
         notifyObservers();
     }
 
     /** Records aid for one beneficiary as an undoable command. */
     public Distribution giveAid(long beneficiaryId, String item, int quantity) {
+        requireAdmin();
         if (!beneficiaries.canReceive(beneficiaryId, item)) {
             throw new IllegalStateException("This beneficiary already received " + item + " in the last 30 days.");
         }
@@ -442,6 +540,7 @@ public class ResalaFacade {
     }
 
     public void setPolicy(String name) {
+        requireAdmin();
         DistributionPolicy policy = null;
         for (DistributionPolicy p : beneficiaries.availablePolicies()) {
             if (p.getName().equalsIgnoreCase(name)) {
@@ -460,15 +559,22 @@ public class ResalaFacade {
 
     public List<DistributionPolicy> policies() { return beneficiaries.availablePolicies(); }
 
-    public List<Distribution> aidHistory(long beneficiaryId) { return beneficiaries.history(beneficiaryId); }
+    public List<Distribution> aidHistory(long beneficiaryId) {
+        requireAdmin();
+        return beneficiaries.history(beneficiaryId);
+    }
 
     public ImpactNote addImpactNote(String program, String note, int rating) {
+        requireAdmin();
         ImpactNote saved = beneficiaries.addImpactNote(program, note, rating);
         notifyObservers();
         return saved;
     }
 
-    public String impactSummary() { return beneficiaries.impactSummary(); }
+    public String impactSummary() {
+        requireAdmin();
+        return beneficiaries.impactSummary();
+    }
 
     public List<NeedType> needTypes() { return beneficiaries.listNeedTypes(); }
 
@@ -500,13 +606,20 @@ public class ResalaFacade {
 
     public List<AuditLog> auditLog() { return admin.viewAuditLog(); }
 
-    public boolean canUndo() { return commands.canUndo(); }
+    public boolean canUndo() {
+        requireAdmin();
+        return commands.canUndo();
+    }
 
-    public String nextUndo() { return commands.peek(); }
+    public String nextUndo() {
+        requireAdmin();
+        return commands.peek();
+    }
 
     // ================================================================ communication channel (Strategy at runtime)
 
     public void setChannel(String name) {
+        requireAdmin();
         String channel = name == null ? "" : name.toUpperCase();
         NotificationStrategy strategy;
         if (channel.equals("SMS")) {
