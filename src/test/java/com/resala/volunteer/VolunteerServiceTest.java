@@ -164,4 +164,19 @@ class VolunteerServiceTest {
         volunteers.logHours(a.id(), 3);
         assertThrows(IllegalStateException.class, () -> volunteers.unassign(a.id()));
     }
+
+    @Test
+    void aVolunteerWithLoggedHoursCannotBeDeleted() {
+        Volunteer v = volunteer("Hana", true, true, null);
+        VolunteerAssignment a = volunteers.assign(v.getId(), outreach.getId(), "Packing");
+        events.openEvent(outreach.getId());
+        events.startEvent(outreach.getId());
+        volunteers.logHours(a.id(), 3);
+        assertThrows(IllegalStateException.class, () -> volunteers.deleteVolunteer(v.getId()));
+        assertEquals(3, volunteers.getAssignment(a.id()).hours()); // the hours are still there
+
+        Volunteer fresh = volunteer("NoHours", true, true, null);
+        volunteers.deleteVolunteer(fresh.getId()); // no hours: deleting is still allowed
+        assertThrows(IllegalArgumentException.class, () -> volunteers.getVolunteer(fresh.getId()));
+    }
 }
