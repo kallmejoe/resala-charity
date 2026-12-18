@@ -52,6 +52,7 @@ public class Ui {
 
     /** While a saving form is open, errors go into the form instead of a toast. */
     private boolean showErrorsInForm;
+    private String lastError;
     private String formError;
 
 
@@ -97,6 +98,26 @@ public class Ui {
         }
     }
 
+    /**
+     * Like ask, but a failure shows nothing: the screen shows {@link #lastError()} itself
+     * (the login screen puts it in its red banner, so it is not shown twice).
+     */
+    @SuppressWarnings("unchecked")
+    public <T> T askQuietly(String action, Object... keyValues) {
+        lastError = null;
+        try {
+            return (T) controller.handle(action, map(keyValues));
+        } catch (RuntimeException e) {
+            lastError = messageOf(e);
+            return null;
+        }
+    }
+
+    /** The message of the last askQuietly that failed. */
+    public String lastError() {
+        return lastError;
+    }
+
     /** Runs an action; true if it worked. */
     public boolean run(String action, Object... keyValues) {
         try {
@@ -124,15 +145,8 @@ public class Ui {
 
     // ---------------------------------------------------------------- feedback and dialogs
 
-    public void ok(String message) {
-        toast.show(stage, message, Toast.Type.SUCCESS);
-    }
-
-    public void info(String message) {
-        toast.show(stage, message, Toast.Type.INFO);
-    }
-
-    public void error(Throwable e) {
+    /** The message to show the user for an error (never a raw database error or Java class name). */
+    private static String messageOf(Throwable e) {
         Throwable t = e;
         while (t.getCause() != null && !(t instanceof AuthException) && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
             t = t.getCause();
@@ -142,6 +156,19 @@ public class Ui {
             System.err.println("[UI] " + t);   // the details are for us, not for the user
             message = "Something went wrong. Please check the values and try again.";
         }
+        return message;
+    }
+
+    public void ok(String message) {
+        toast.show(stage, message, Toast.Type.SUCCESS);
+    }
+
+    public void info(String message) {
+        toast.show(stage, message, Toast.Type.INFO);
+    }
+
+    public void error(Throwable e) {
+        String message = messageOf(e);
         if (showErrorsInForm) {
             formError = message;   // an open form shows it (see form(title, save, fields))
             return;
