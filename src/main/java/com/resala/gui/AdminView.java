@@ -312,8 +312,12 @@ public class AdminView {
             col("Ticket", 150, EventRegistration::ticketCode),
             col("User", 120, r -> names.getOrDefault(r.userId(), "#" + r.userId())),
             col("Attended", 90, r -> Ui.yesNo(r.attended())));
-        eventTable.getSelectionModel().selectedItemProperty().addListener((o, a, e) ->
-            regTable.getItems().setAll(e == null ? List.of() : ui.<EventRegistration>list("registrationsFor", "eventId", e.getId())));
+        eventTable.getSelectionModel().selectedItemProperty().addListener((o, a, e) -> {
+            regTable.getItems().setAll(e == null ? List.of() : ui.<EventRegistration>list("registrationsFor", "eventId", e.getId()));
+            Label empty = new Label(e == null ? "Select an event above to view its registrations" : "Nobody has registered for this event yet");
+            empty.getStyleClass().add("empty-hint");
+            regTable.setPlaceholder(empty);
+        });
 
         HBox eventActions = Toolbar.whenSelected(eventTable,
             // Each lifecycle button shows only in the state where it is the next step (State pattern on screen).
@@ -350,8 +354,12 @@ public class AdminView {
                     }
                 }, this::selectFirst))));
 
+        LifecycleStepper lifecycle = new LifecycleStepper();
+        eventTable.getSelectionModel().selectedItemProperty().addListener((o, a, ev) -> lifecycle.show(ev));
+
         shell.show("Events", "Events", "Plan events, track lifecycle status, and manage attendee registrations",
             Ui.sectionWithActions("Schedule", eventActions, eventTable),
+            lifecycle,
             Ui.sectionWithActions("Selected Event Registrations", regActions, regTable));
         setPageHeaderActions(null, Toolbar.primary("New event", e -> eventForm(null)));
     }

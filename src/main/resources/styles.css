@@ -1146,6 +1146,20 @@
 .xray-step { -fx-font-size: 12.5px; -fx-text-fill: #2C2C29; }
 .xray-hint { -fx-font-size: 11px; -fx-text-fill: #8A8984; }
 
+/* Event lifecycle stepper (LifecycleStepper) */
+.lifecycle-card { -fx-padding: 14 18 14 18; }
+.lifecycle-step {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 5 14;
+    -fx-background-radius: 999;
+    -fx-background-color: #F1F1EE;
+    -fx-text-fill: #8A8984;
+}
+.lifecycle-done { -fx-background-color: #E7F6EE; -fx-text-fill: #146C43; }
+.lifecycle-current { -fx-background-color: #2C2C29; -fx-text-fill: #FFFFFF; }
+.lifecycle-arrow { -fx-text-fill: #B5B4AF; -fx-font-size: 14px; }
+
 .status-pill {
     -fx-font-size: 12px;
     -fx-padding: 5 10;
@@ -2222,6 +2236,11 @@
 .dark-theme .xray-tag { -fx-text-fill: #C7D2FE; -fx-background-color: rgba(129, 140, 248, 0.16); }
 .dark-theme .xray-step { -fx-text-fill: #DAD9D5; }
 .dark-theme .xray-hint { -fx-text-fill: #7A7975; }
+
+.dark-theme .lifecycle-step { -fx-background-color: #2C2C2A; -fx-text-fill: #8D8C87; }
+.dark-theme .lifecycle-done { -fx-background-color: rgba(52, 211, 153, 0.14); -fx-text-fill: #6EE7B7; }
+.dark-theme .lifecycle-current { -fx-background-color: #EDEDEA; -fx-text-fill: #1A1A18; }
+.dark-theme .lifecycle-arrow { -fx-text-fill: #5E5D59; }
 
 .dark-theme .status-pill-ok {
     -fx-background-color: rgba(16, 185, 129, 0.12);
