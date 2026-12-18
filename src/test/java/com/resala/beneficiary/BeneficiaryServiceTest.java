@@ -137,4 +137,56 @@ class BeneficiaryServiceTest {
         service.deleteBeneficiary(b.getId()); // no aid yet: delete is fine
         assertThrows(IllegalArgumentException.class, () -> service.getBeneficiary(b.getId()));
     }
+
+    private static int sum(Map<Beneficiary, Integer> shares) {
+        int total = 0;
+        for (int qty : shares.values()) {
+            total += qty;
+        }
+        return total;
+    }
+
+    @Test
+    void byNeedTieGivesTheExtraItemToTheFirstInTheList() {
+        Beneficiary a = add("A", 2, 3, 10);
+        Beneficiary b = add("B", 2, 3, 5); // same weight as A
+        Map<Beneficiary, Integer> shares = new ByNeedPolicy().allocate(List.of(a, b), 3);
+        assertEquals(2, shares.get(a));
+        assertEquals(1, shares.get(b));
+        assertEquals(3, sum(shares));
+    }
+
+    @Test
+    void fewerItemsThanPeopleNeverOverAllocates() {
+        Beneficiary a = add("A", 1, 1, 30);
+        Beneficiary b = add("B", 3, 2, 20);
+        Beneficiary c = add("C", 5, 5, 10);
+        List<Beneficiary> people = List.of(a, b, c);
+        List<DistributionPolicy> policies = List.of(new EqualPolicy(), new ByNeedPolicy(), new FifoPolicy());
+        for (DistributionPolicy policy : policies) {
+            Map<Beneficiary, Integer> shares = policy.allocate(people, 2);
+            assertEquals(2, sum(shares), policy.getName());
+            for (int qty : shares.values()) {
+                assertTrue(qty > 0, policy.getName() + " lists someone with nothing");
+            }
+        }
+        // by need: the neediest family (weight 25 of 32) gets both items
+        assertEquals(2, new ByNeedPolicy().allocate(people, 2).get(c));
+    }
+
+    @Test
+    void aSingleBeneficiaryGetsEverything() {
+        Beneficiary a = add("A", 4, 2, 10);
+        assertEquals(7, new EqualPolicy().allocate(List.of(a), 7).get(a));
+        assertEquals(7, new ByNeedPolicy().allocate(List.of(a), 7).get(a));
+        assertEquals(4, new FifoPolicy().allocate(List.of(a), 7).get(a)); // FIFO caps at one item per family member
+    }
+
+    @Test
+    void distributeRejectsZeroQuantity() {
+        Beneficiary a = add("A", 2, 1, 10);
+        assertThrows(IllegalArgumentException.class, () -> service.distribute("Food", 0));
+        assertThrows(IllegalArgumentException.class, () -> service.distribute("Food", -1));
+        assertEquals(0, service.history(a.getId()).size());
+    }
 }
