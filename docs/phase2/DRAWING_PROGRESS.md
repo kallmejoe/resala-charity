@@ -56,7 +56,6 @@ or a concrete decorator.
 - [ ] Command
 - [ ] Adapter
 - [ ] Template Method
-- [ ] Iterator
 - [ ] State
 - [ ] Proxy
 - [ ] Online Donation Workflow
@@ -72,3 +71,4 @@ or a concrete decorator.
 - 2026-11-30: Step 3 completed — `AppController` represents separate per-screen controllers. User requested shorter responses and bigger drawing steps.
 - 2026-11-30: Step 4 completed. Clarified that controller-to-facade and controller-to-navigation arrows happen at different times: facade during operations, navigation once after login.
 - 2026-11-30: Simplified UI routing — removed the need for multiple home classes and `NavigationController`; one `AppShell` shows the menu allowed by `user.role`. Added `USER_QUESTIONS.md`.
+- 2026-12-18: Iterator removed from the design (no longer required); Step 13 above is history only.

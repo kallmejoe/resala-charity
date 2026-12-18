@@ -23,7 +23,8 @@ One window: log in, then you see the **user control panel** (USER) or the **admi
 | `user`   | `user`   | USER  |
 
 You can also create a USER account from the login screen.
-The database is created at `data/resala-phase2.db` on first run (git-ignored). Delete the file to start fresh.
+The database is created at `data/resala-phase2.db` on first run (git-ignored). Delete the file to start fresh
+(do this once after pulling schema changes, e.g. the AUTOINCREMENT ids).
 The schema and seed data are in `src/main/resources/schema.sql`.
 
 > Passwords are stored as plain text for the demo (`SimplePasswordHasher`). Replace it before real use.
@@ -31,7 +32,7 @@ The schema and seed data are in `src/main/resources/schema.sql`.
 ## Test and check
 
 ```bash
-mvn test                                   # 39 tests: every pattern + 3 end-to-end stories
+mvn test                                   # 53 tests: every pattern, the business rules + 3 end-to-end stories
 python3 docs/phase2/check_diagram.py       # after mvn compile: does the code match the class diagram?
 ```
 

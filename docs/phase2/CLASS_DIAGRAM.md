@@ -1,5 +1,10 @@
 # Resala Charity — Class Diagrams
 
+> **Outdated drawing plan.** This page planned the first hand-drawn diagram (names such as `DraftState`,
+> `NavigationController` and `TransactionManager` were later dropped). The current design is
+> [`class-diagram-v2.drawio`](class-diagram-v2.drawio), explained in [`DESIGN.md`](DESIGN.md).
+> The Iterator pattern was removed on 2026-12-18 (no longer required).
+
 Start with **one integrated system diagram**, then use the smaller canonical
 pattern diagrams and connected workflows as supporting detail.
 
@@ -36,7 +41,6 @@ A o-- B                 A keeps a collection of B
 | Command | Commands implement `execute()/undo()` and call their service receiver |
 | Adapter | `PaymentService` uses `PaymentGateway`; the adapter translates the provider API |
 | Template Method | `ReportGenerator.generate()` fixes the algorithm order; subclasses implement varying steps |
-| Iterator | `DonationHistory` creates independent iterators; each iterator owns its position |
 | State | `Event` delegates behavior to `DraftState`, `OpenState`, or `ClosedState` |
 | Proxy | Proxy and real service implement `AdminService`; proxy checks ADMIN before delegating |
 | Online Donation Workflow | Command → donation service → factory → payment adapter → transaction → receipt decorators |
@@ -56,7 +60,6 @@ ResalaFacade → AuthService → SessionManager → Session → User → Role
 
 ResalaFacade → DonationService
 DonationService → DonationCreator
-DonationService → DonationCollection → DonationIterator
 DonationService → Receipt
 
 ResalaFacade → PaymentService
@@ -136,12 +139,6 @@ Every decorator implements the same `Receipt` interface as `BasicReceipt` and
 holds exactly one wrapped `Receipt`. This allows runtime composition such as tax
 + thank-you + basic receipt.
 
-### Iterator
-
-Do not replace the diagram with a stream, SQL query, or `list.iterator()` call.
-`DonationCollection` and `DonationIterator` are abstractions, and concrete
-iterators maintain independent traversal state.
-
 ### Facade and Proxy
 
 `ResalaFacade` simplifies access to the subsystem. `AdminServiceProxy` controls
@@ -167,7 +164,7 @@ not one shared JDBC connection.
 5. Factory Method and Decorator
 6. Observer and Strategy
 7. Command and Adapter
-8. Template Method and Iterator
+8. Template Method
 9. State and Proxy
 10. Online Donation, Event Notification, and Admin Operation workflows
 
