@@ -83,6 +83,9 @@ public class BeneficiaryService {
             throw new IllegalArgumentException("Item and a positive quantity are required.");
         }
         getBeneficiary(beneficiaryId);
+        if (!canReceive(beneficiaryId, item)) {
+            throw new IllegalStateException("This beneficiary already received " + item.trim() + " in the last 30 days.");
+        }
         LocalDate today = LocalDate.now();
         long id = Db.insert(conn, "INSERT INTO distributions (beneficiary_id, donation_id, item, quantity, date) VALUES (?, ?, ?, ?, ?)",
             beneficiaryId, donationId, item.trim(), quantity, today);
