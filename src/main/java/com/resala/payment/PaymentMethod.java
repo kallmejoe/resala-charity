@@ -1,13 +1,12 @@
 package com.resala.payment;
 
+/** STRATEGY: how a payment is made (cash, card, wallet). Each method has its own fee and check. */
 public interface PaymentMethod {
-  String code();
-  String displayName();
-  double feeRate();
 
-  void validate(PaymentCommand cmd);
+    String getName();
 
-  default boolean requiresToken() { return false; }
+    double fee(double amount);
 
-  String tokenize(PaymentInstrument instrument);
+    /** Checks the payment details the user typed (card number, wallet phone...). */
+    boolean validate(String details);
 }

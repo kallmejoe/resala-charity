@@ -1,53 +1,28 @@
 package com.resala.donation;
 
-import com.resala.model.DonationType;
 import java.time.LocalDate;
 
-public final class InKindDonation extends Donation {
+/** Goods instead of money; amount is the estimated value. */
+public class InKindDonation extends Donation {
 
-  private final String itemDescription;
-  private final int quantity;
-  private final Long estimatedValueMinor;
+    private String itemDescription;
+    private int quantity;
 
-  public InKindDonation(
-    long donorId,
-    String itemDescription,
-    int quantity,
-    Long estimatedValueMinor,
-    LocalDate date,
-    String notes
-  ) {
-    this(donorId, itemDescription, quantity, estimatedValueMinor, date, notes, DonationStatus.COMPLETED);
-  }
+    public InKindDonation(long donorId, double amount, LocalDate date, long campaignEventId,
+                          String itemDescription, int quantity) {
+        super(donorId, amount, date, campaignEventId);
+        this.itemDescription = itemDescription;
+        this.quantity = quantity;
+    }
 
-  public InKindDonation(
-    long donorId,
-    String itemDescription,
-    int quantity,
-    Long estimatedValueMinor,
-    LocalDate date,
-    String notes,
-    DonationStatus status
-  ) {
-    super(donorId, DonationType.IN_KIND, date, null, notes, status);
-    this.itemDescription = itemDescription;
-    this.quantity = quantity;
-    this.estimatedValueMinor = estimatedValueMinor;
-  }
+    @Override
+    public String describe() {
+        return String.format("%d x %s (worth %.2f EGP)", quantity, itemDescription, getAmount());
+    }
 
-  public long getAmountMinor() {
-    return 0;
-  }
+    @Override
+    public String getType() { return "IN_KIND"; }
 
-  public String getItemDescription() {
-    return itemDescription;
-  }
-
-  public Integer getQuantity() {
-    return quantity;
-  }
-
-  public Long getEstimatedValueMinor() {
-    return estimatedValueMinor;
-  }
+    public String getItemDescription() { return itemDescription; }
+    public int getQuantity() { return quantity; }
 }
