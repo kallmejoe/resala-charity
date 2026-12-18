@@ -87,4 +87,18 @@ class DonationPatternsTest {
         assertThrows(IllegalArgumentException.class,
             () -> donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 50).forCampaign(999)));
     }
+
+    @Test
+    void notANumberOrInfiniteAmountIsRejectedAndNothingIsSaved() {
+        double[] bad = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (double amount : bad) {
+            try {
+                donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), amount));
+                fail("expected the amount " + amount + " to be rejected");
+            } catch (IllegalArgumentException e) {
+                assertTrue(e.getMessage().contains("Amount"), e.getMessage());
+            }
+        }
+        assertEquals(0, donations.allDonations().size());
+    }
 }
