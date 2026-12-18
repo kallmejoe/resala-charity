@@ -18,6 +18,7 @@ public class Main extends Application {
         ResalaFacade facade = new ResalaFacade(DatabaseManager.getInstance().getConnection());
         MainWindow window = new MainWindow(stage, new AppController(facade));
         facade.registerObserver(window);
+        window.rememberTheme();
         window.showLogin();
         stage.show();
     }
