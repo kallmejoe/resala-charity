@@ -13,7 +13,7 @@ public class OnlineDonation extends Donation {
 
     @Override
     public String describe() {
-        return String.format("Online donation of %.2f EGP", getAmount());
+        return String.format("Online donation of %,.2f EGP", getAmount());
     }
 
     @Override

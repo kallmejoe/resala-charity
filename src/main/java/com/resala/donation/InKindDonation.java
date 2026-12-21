@@ -17,7 +17,7 @@ public class InKindDonation extends Donation {
 
     @Override
     public String describe() {
-        return String.format("%d x %s (worth %.2f EGP)", quantity, itemDescription, getAmount());
+        return String.format("%d x %s (worth %,.2f EGP)", quantity, itemDescription, getAmount());
     }
 
     @Override

@@ -74,11 +74,12 @@ public class RealAdminService implements AdminService {
 
     @Override
     public void deleteLookup(String table, long id) {
-        String name = table(table);
-        if (Db.update(conn, "DELETE FROM " + name + " WHERE id = ?", id) == 0) {
-            throw new IllegalArgumentException("Row #" + id + " not found in " + name + ".");
-        }
-        log("Deleted " + name + " #" + id);
+        String t = table(table);
+        // read the name first: after the delete it is gone, and the audit log should say what was deleted
+        String name = Db.one(conn, "SELECT name FROM " + t + " WHERE id = ?", rs -> rs.getString(1), id)
+            .orElseThrow(() -> new IllegalArgumentException("Row #" + id + " not found in " + t + "."));
+        Db.update(conn, "DELETE FROM " + t + " WHERE id = ?", id);
+        log("Deleted '" + name + "' from " + t);
     }
 
     @Override

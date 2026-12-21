@@ -147,7 +147,7 @@ public class DonationService {
                 totalMinor += Money.toMinor(d.getAmount());
             }
         }
-        return text.append(String.format("Total: %.2f EGP", Money.fromMinor(totalMinor))).toString();
+        return text.append(String.format("Total: %,.2f EGP", Money.fromMinor(totalMinor))).toString();
     }
 
     /** Sum of all paid money donations (goods are not counted). */

@@ -50,6 +50,9 @@ class AdminProxyTest {
         admin.deleteLookup("event_types", t.id());
         assertTrue(admin.listLookups("event_types").stream().noneMatch(x -> x.toString().startsWith("Blood")));
         assertEquals(3, admin.viewAuditLog().size());
+        assertEquals("Deleted 'Blood donation drive' from event_types", admin.viewAuditLog().get(0).action());
+        assertThrows(IllegalArgumentException.class, () -> admin.deleteLookup("event_types", t.id()));
+        assertEquals(3, admin.viewAuditLog().size(), "a refused delete is not logged");
         assertThrows(IllegalArgumentException.class, () -> admin.addLookup("users", "x"));
     }
 
