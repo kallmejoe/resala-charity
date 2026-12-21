@@ -745,12 +745,13 @@ public class AdminView {
         TableView<Object> table = Ui.table(rows, col("Name", 340, Object::toString));
 
         HBox lookupSelectionActions = Toolbar.whenSelected(table,
-            Toolbar.ghost("Rename", e -> selected(table).ifPresentOrElse(r -> ui.form("Rename",
-                    field("name", "New name", Type.TEXT, true, r.toString())).ifPresent(f -> {
-                if (ui.run("updateLookup", "table", lookupTable, "id", lookupId(r), "name", f.get("name"))) {
+            Toolbar.ghost("Rename", e -> selected(table).ifPresentOrElse(r -> ui.form("Rename", f -> {
+                boolean ok = ui.run("updateLookup", "table", lookupTable, "id", lookupId(r), "name", f.get("name"));
+                if (ok) {
                     ui.ok("Renamed.");
                 }
-            }), this::selectFirst)),
+                return ok;
+            }, field("name", "New name", Type.TEXT, true, r.toString())), this::selectFirst)),
             Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(table).ifPresentOrElse(r -> {
                 if (ui.confirm("Delete", "Delete '" + r + "'?") && ui.run("deleteLookup", "table", lookupTable, "id", lookupId(r))) {
                     ui.ok("Deleted.");
@@ -765,11 +766,13 @@ public class AdminView {
 
         shell.show("Lookup tables", "Lookup tables", "Manage event types, volunteer skills, and beneficiary need categories",
             new VBox(10, filterBar, table));
-        setPageHeaderActions(null, Toolbar.primary("Add", e -> ui.form("Add", field("name", "Name", Type.TEXT, true)).ifPresent(f -> {
-            if (ui.run("addLookup", "table", lookupTable, "name", f.get("name"))) {
+        setPageHeaderActions(null, Toolbar.primary("Add", e -> ui.form("Add", f -> {
+            boolean ok = ui.run("addLookup", "table", lookupTable, "name", f.get("name"));
+            if (ok) {
                 ui.ok("Added.");
             }
-        })));
+            return ok;
+        }, field("name", "Name", Type.TEXT, true))));
     }
 
     private static long lookupId(Object row) {
