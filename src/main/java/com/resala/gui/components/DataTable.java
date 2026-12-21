@@ -13,6 +13,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -47,12 +48,17 @@ public final class DataTable<T> {
         protected void updateItem(String item, boolean empty) {
             super.updateItem(item, empty);
             String tone = empty ? null : toneOf(item);
+            setTooltip(null);
             if (empty || item == null) {
                 setText(null);
                 setGraphic(null);
             } else if (tone == null) {
                 setText(item);
                 setGraphic(null);
+                // a long text may be cut off with "...", so hovering shows all of it
+                if (item.length() > 15) {
+                    setTooltip(new Tooltip(item));
+                }
             } else {
                 Label pill = new Label(niceWord(item));
                 pill.getStyleClass().addAll("table-pill", tone);
