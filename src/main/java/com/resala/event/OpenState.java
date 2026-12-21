@@ -10,7 +10,7 @@ public class OpenState implements EventState {
 
     @Override
     public void open() {
-        throw new EventException("The event is already open.");
+        throw new IllegalStateException("The event is already open.");
     }
 
     @Override
@@ -20,7 +20,7 @@ public class OpenState implements EventState {
 
     @Override
     public void complete() {
-        throw new EventException("Start the event before completing it.");
+        throw new IllegalStateException("Start the event before completing it.");
     }
 
     @Override

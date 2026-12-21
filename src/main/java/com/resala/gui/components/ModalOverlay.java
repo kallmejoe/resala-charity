@@ -11,7 +11,6 @@ import javafx.stage.Stage;
 
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -21,7 +20,7 @@ public final class ModalOverlay {
 
     /** How many modals are open right now. A second modal would evict the first card and its
      *  nested event loop would never exit, freezing the whole window — so nesting is refused. */
-    private static final AtomicInteger openModals = new AtomicInteger();
+    private static boolean modalOpen = false;
 
     private ModalOverlay() {}
 
@@ -35,12 +34,12 @@ public final class ModalOverlay {
     @SuppressWarnings("unchecked")
     public static <T> T show(Stage stage, StackPane overlay, ModalCard<T> card) {
         if (overlay == null) return null;
-        if (openModals.get() > 0) {
+        if (modalOpen) {
             // A second modal would evict the first card, whose nested event loop could then
             // never exit. Refuse instead of freezing the window.
             throw new IllegalStateException("A modal is already open; modals do not nest.");
         }
-        openModals.incrementAndGet();
+        modalOpen = true;
 
         String loopKey = "MODAL_" + UUID.randomUUID();
         AtomicReference<T> resultRef = new AtomicReference<>(null);
@@ -57,7 +56,7 @@ public final class ModalOverlay {
 
         Runnable dismiss = () -> {
             if (closed.getAndSet(true)) return;
-            openModals.decrementAndGet();
+            modalOpen = false;
             overlay.setVisible(false);
             overlay.setManaged(false);
             overlay.getChildren().clear();

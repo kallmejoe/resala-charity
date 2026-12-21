@@ -7,8 +7,6 @@ import com.resala.admin.EventType;
 import com.resala.admin.NeedType;
 import com.resala.admin.RealAdminService;
 import com.resala.admin.Skill;
-import com.resala.auth.AuthError;
-import com.resala.auth.AuthException;
 import com.resala.auth.AuthService;
 import com.resala.auth.Role;
 import com.resala.auth.SessionManager;
@@ -256,14 +254,14 @@ public class ResalaFacade {
     private void requireAdmin() {
         requireUser();
         if (!isAdmin()) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "Only an admin can do this.");
+            throw new IllegalStateException("Only an admin can do this.");
         }
     }
 
     /** A normal USER may only use their own donor profile (an admin may use any). */
     private void requireOwnDonor(long donorId) {
         if (!isAdmin() && myDonor().getId() != donorId) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "You can only use your own donor profile.");
+            throw new IllegalStateException("You can only use your own donor profile.");
         }
     }
 
@@ -274,7 +272,7 @@ public class ResalaFacade {
         }
         Volunteer me = myVolunteer().orElse(null);
         if (me == null || me.getId() != volId) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "You can only see your own volunteer profile.");
+            throw new IllegalStateException("You can only see your own volunteer profile.");
         }
     }
 

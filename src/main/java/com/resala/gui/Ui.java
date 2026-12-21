@@ -1,6 +1,5 @@
 package com.resala.gui;
 
-import com.resala.auth.AuthException;
 import com.resala.donation.CheckDonation;
 import com.resala.donation.Donation;
 import com.resala.donation.InKindDonation;
@@ -150,7 +149,7 @@ public class Ui {
     /** The message to show the user for an error (never a raw database error or Java class name). */
     private static String messageOf(Throwable e) {
         Throwable t = e;
-        while (t.getCause() != null && !(t instanceof AuthException) && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
+        while (t.getCause() != null && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
             t = t.getCause();
         }
         String message = t.getMessage();

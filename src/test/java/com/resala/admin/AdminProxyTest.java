@@ -1,7 +1,6 @@
 package com.resala.admin;
 
 import com.resala.TestDb;
-import com.resala.auth.AuthException;
 import com.resala.auth.AuthService;
 import com.resala.auth.Role;
 import com.resala.auth.SessionManager;
@@ -31,8 +30,8 @@ class AdminProxyTest {
     @Test
     void userIsBlockedAdminGetsThrough() {
         auth.login("user", "user");
-        assertThrows(AuthException.class, () -> admin.addLookup("skills", "Cooking"));
-        assertThrows(AuthException.class, admin::viewAuditLog);
+        assertThrows(IllegalStateException.class, () -> admin.addLookup("skills", "Cooking"));
+        assertThrows(IllegalStateException.class, admin::viewAuditLog);
 
         auth.logout();
         auth.login("admin", "admin");
@@ -62,7 +61,7 @@ class AdminProxyTest {
         User u = admin.listUsers().stream().filter(x -> x.getUsername().equals("user")).findFirst().orElseThrow();
         u.setActive(false);
         admin.manageUser(u);
-        assertThrows(AuthException.class, () -> auth.login("user", "user"));
+        assertThrows(IllegalStateException.class, () -> auth.login("user", "user"));
         u.setActive(true);
         u.setRole(Role.ADMIN);
         admin.manageUser(u);

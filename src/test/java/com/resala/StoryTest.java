@@ -2,7 +2,6 @@ package com.resala;
 
 import com.resala.admin.AuditLog;
 import com.resala.admin.NeedType;
-import com.resala.auth.AuthException;
 import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationStatus;
@@ -108,7 +107,7 @@ class StoryTest {
     @Test
     void storyC_adminWorksThenUndoes() {
         call("login", "username", "user", "password", "user");
-        assertThrows(AuthException.class, () -> call("addLookup", "table", "skills", "name", "Driving")); // Proxy
+        assertThrows(IllegalStateException.class, () -> call("addLookup", "table", "skills", "name", "Driving")); // Proxy
         call("logout");
 
         call("login", "username", "admin", "password", "admin");

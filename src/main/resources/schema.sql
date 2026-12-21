@@ -164,12 +164,12 @@ SELECT name FROM (SELECT 'Food' AS name UNION ALL SELECT 'Clothing' UNION ALL SE
 WHERE NOT EXISTS (SELECT 1 FROM seed_history WHERE name = 'phase2_seed');
 
 INSERT INTO users (username, email, password_hash, role, active)
-SELECT 'admin', 'admin@resala.local', 'admin', 'ADMIN', 1
+SELECT 'admin', 'admin@resala.local', '41f79cd75e083c4bc13074531144c373:5d268ab263a035652cc5aee62e653d493582e3abf7a9f4e2ec7e70a98e5444c6', 'ADMIN', 1
 WHERE NOT EXISTS (SELECT 1 FROM seed_history WHERE name = 'phase2_seed')
   AND NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
 
 INSERT INTO users (username, email, password_hash, role, active)
-SELECT 'user', 'user@resala.local', 'user', 'USER', 1
+SELECT 'user', 'user@resala.local', 'fa3f97e8c917a33b101dade56a5f9383:df80ea43e8dd9cfd9e90245299dc320604c45602be25b9b0563f91ebbcf40076', 'USER', 1
 WHERE NOT EXISTS (SELECT 1 FROM seed_history WHERE name = 'phase2_seed')
   AND NOT EXISTS (SELECT 1 FROM users WHERE username = 'user');
 

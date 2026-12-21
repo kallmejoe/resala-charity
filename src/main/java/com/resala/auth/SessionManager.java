@@ -32,10 +32,4 @@ public class SessionManager {
     public boolean isAuthenticated() {
         return currentUser != null;
     }
-
-    public void requireAuthenticated() {
-        if (currentUser == null) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "Please log in first.");
-        }
-    }
 }

@@ -2,7 +2,6 @@ package com.resala.facade;
 
 import com.resala.TestDb;
 import com.resala.admin.NeedType;
-import com.resala.auth.AuthException;
 import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
@@ -26,9 +25,9 @@ class FacadeAccessTest {
         facade.logout();
 
         facade.login("user", "user");
-        assertThrows(AuthException.class, facade::listDonors);
-        assertThrows(AuthException.class, () -> facade.receipt(theirs.getId(), false, false));
-        assertThrows(AuthException.class, () -> facade.donate("ONLINE", DonationRequest.online(walkIn.getId(), 50)));
+        assertThrows(IllegalStateException.class, facade::listDonors);
+        assertThrows(IllegalStateException.class, () -> facade.receipt(theirs.getId(), false, false));
+        assertThrows(IllegalStateException.class, () -> facade.donate("ONLINE", DonationRequest.online(walkIn.getId(), 50)));
         assertNotNull(facade.donate("ONLINE", DonationRequest.online(facade.myDonor().getId(), 50)));
     }
 

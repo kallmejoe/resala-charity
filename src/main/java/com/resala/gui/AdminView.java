@@ -713,7 +713,6 @@ public class AdminView {
 
     public void showUsers() {
         current = this::showUsers;
-        usersPage++;
         List<User> users = ui.list("users");
         TableView<User> table = Ui.table(users, "No accounts yet",
             col("Username", 160, User::getUsername),
@@ -753,7 +752,7 @@ public class AdminView {
             boolean ok = ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"));
             if (ok) {
                 if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
-                    showEmailResult(EMAIL_STATUS_CHECKS, usersPage);
+                    showEmailResult(EMAIL_STATUS_CHECKS, current);
                 } else {
                     ui.ok("Sent the message to " + u.getUsername() + " by " + channel.getValue() + ".");
                 }
@@ -807,22 +806,19 @@ public class AdminView {
     /** How many times (every 300 ms) to look at the email status while it is still being sent: about 10 seconds. */
     private static final int EMAIL_STATUS_CHECKS = 34;
 
-    /** Counts page renders, so a polling chain stops when the user has left this page. */
-    private int usersPage;
-
     /**
      * The email is sent on a background thread, so its status is "SENDING" at first.
      * Look again every 300 ms until it is known, then show the matching message.
      * The chain stops as soon as this page is drawn again (the user moved on).
      */
-    private void showEmailResult(int checksLeft, int pageAtSend) {
-        if (pageAtSend != usersPage) {
+    private void showEmailResult(int checksLeft, Runnable page) {
+        if (page != current) {
             return;   // the user is somewhere else now; this result belongs to the past
         }
         String status = ui.ask("lastEmailStatus");
         if ("SENDING".equals(status) && checksLeft > 0) {
             PauseTransition wait = new PauseTransition(Duration.millis(300));
-            wait.setOnFinished(e -> showEmailResult(checksLeft - 1, pageAtSend));
+            wait.setOnFinished(e -> showEmailResult(checksLeft - 1, page));
             wait.play();
             return;
         }

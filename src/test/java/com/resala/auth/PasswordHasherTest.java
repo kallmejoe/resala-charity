@@ -6,20 +6,23 @@ import org.junit.jupiter.api.Test;
 
 class PasswordHasherTest {
 
-    @Test
-    void hashAndVerifyRoundTrip() {
-        PasswordHasher hasher = new SimplePasswordHasher();
-        String hash = hasher.hash("secret123");
+    private PasswordHasher hasher = new PasswordHasher();
 
-        assertNotNull(hash);
-        assertTrue(hasher.verify("secret123", hash));
-        assertFalse(hasher.verify("wrong", hash));
-        assertFalse(hasher.verify(null, hash));
+    @Test
+    void onlyTheRightPasswordMatches() {
+        String stored = hasher.hash("secret123");
+        assertTrue(hasher.verify("secret123", stored));
+        assertFalse(hasher.verify("wrong", stored));
+        assertFalse(hasher.verify(null, stored));
     }
 
     @Test
-    void hashRejectsNull() {
-        PasswordHasher hasher = new SimplePasswordHasher();
-        assertThrows(IllegalArgumentException.class, () -> hasher.hash(null));
+    void samePasswordGetsADifferentHashEachTime() {
+        assertNotEquals(hasher.hash("secret123"), hasher.hash("secret123"));
+    }
+
+    @Test
+    void plainTextPasswordsAreNotAccepted() {
+        assertFalse(hasher.verify("admin", "admin"));
     }
 }

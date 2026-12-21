@@ -10,22 +10,22 @@ public class CompletedState implements EventState {
 
     @Override
     public void open() {
-        throw new EventException("The event is over.");
+        throw new IllegalStateException("The event is over.");
     }
 
     @Override
     public void start() {
-        throw new EventException("The event is over.");
+        throw new IllegalStateException("The event is over.");
     }
 
     @Override
     public void complete() {
-        throw new EventException("The event is already completed.");
+        throw new IllegalStateException("The event is already completed.");
     }
 
     @Override
     public void register(long userId) {
-        throw new EventException("Registration closed: the event is over.");
+        throw new IllegalStateException("Registration closed: the event is over.");
     }
 
     @Override

@@ -1,7 +1,5 @@
 package com.resala.admin;
 
-import com.resala.auth.AuthError;
-import com.resala.auth.AuthException;
 import com.resala.auth.SessionManager;
 import com.resala.auth.User;
 
@@ -65,7 +63,7 @@ public class AdminServiceProxy implements AdminService {
 
     private void checkAdmin() {
         if (!session.isAdmin()) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "Only an admin can do this.");
+            throw new IllegalStateException("Only an admin can do this.");
         }
     }
 }
