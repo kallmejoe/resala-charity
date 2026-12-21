@@ -156,8 +156,10 @@ public class ResalaFacade {
             reports = new VolunteerReport(volunteers);
         } else if (name.equals("IMPACT")) {
             reports = new ImpactReport(beneficiaries);
-        } else {
+        } else if (name.equals("DONATIONS")) {
             reports = new DonationReport(donations);
+        } else {
+            throw new IllegalArgumentException("Unknown report type: " + type + " (use DONATIONS, VOLUNTEERS or IMPACT).");
         }
         return reports.generate();
     }
@@ -193,6 +195,9 @@ public class ResalaFacade {
         requireAdmin();
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Write a message first.");
+        }
+        if (auth.findById(userId).isEmpty()) {
+            throw new IllegalArgumentException("User #" + userId + " not found.");
         }
         notifier.send(userId, text.trim());
         notifyObservers();
@@ -531,9 +536,7 @@ public class ResalaFacade {
     /** Records aid for one beneficiary as an undoable command. */
     public Distribution giveAid(long beneficiaryId, String item, int quantity) {
         requireAdmin();
-        if (!beneficiaries.canReceive(beneficiaryId, item)) {
-            throw new IllegalStateException("This beneficiary already received " + item + " in the last 30 days.");
-        }
+        // the 30-day rule is checked inside recordDistribution
         RecordDistributionCommand cmd = new RecordDistributionCommand(beneficiaries, beneficiaryId, null, item, quantity);
         commands.run(cmd);
         notifyObservers();

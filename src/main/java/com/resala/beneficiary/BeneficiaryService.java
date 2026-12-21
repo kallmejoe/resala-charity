@@ -46,6 +46,10 @@ public class BeneficiaryService {
     }
 
     public void deleteBeneficiary(long id) {
+        // CR5: keep the aid history, so a beneficiary who received aid cannot be deleted
+        if (Db.count(conn, "SELECT COUNT(*) FROM distributions WHERE beneficiary_id = ?", id) > 0) {
+            throw new IllegalStateException("This beneficiary has an aid history and cannot be deleted.");
+        }
         if (Db.update(conn, "DELETE FROM beneficiaries WHERE id = ?", id) == 0) {
             throw new IllegalArgumentException("Beneficiary #" + id + " not found.");
         }
@@ -60,10 +64,11 @@ public class BeneficiaryService {
     }
 
     /** Splits `quantity` units of an aid type between the beneficiaries who need it and may receive it now. */
-    public List<Distribution> distribute(String item, int quantity) {
+    public List<Distribution> distribute(String itemTyped, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be more than zero.");
         }
+        String item = itemTyped == null ? "" : itemTyped.trim(); // " Food " is the same item as "Food"
         List<Beneficiary> eligible = listBeneficiaries().stream()
             .filter(b -> b.getNeedType() != null && b.getNeedType().name().equalsIgnoreCase(item))
             .filter(b -> canReceive(b.getId(), item))
@@ -83,6 +88,9 @@ public class BeneficiaryService {
             throw new IllegalArgumentException("Item and a positive quantity are required.");
         }
         getBeneficiary(beneficiaryId);
+        if (!canReceive(beneficiaryId, item)) {
+            throw new IllegalStateException("This beneficiary already received " + item.trim() + " in the last 30 days.");
+        }
         LocalDate today = LocalDate.now();
         long id = Db.insert(conn, "INSERT INTO distributions (beneficiary_id, donation_id, item, quantity, date) VALUES (?, ?, ?, ?, ?)",
             beneficiaryId, donationId, item.trim(), quantity, today);
@@ -102,6 +110,9 @@ public class BeneficiaryService {
 
     /** CR4/CR5: no one receives the same kind of aid twice within 30 days. */
     public boolean canReceive(long benId, String needType) {
+        if (needType != null) {
+            needType = needType.trim(); // items are stored trimmed
+        }
         String since = LocalDate.now().minusDays(DAYS_BETWEEN_SAME_AID).toString();
         return Db.count(conn, "SELECT COUNT(*) FROM distributions WHERE beneficiary_id = ? AND LOWER(item) = LOWER(?) AND date > ?",
             benId, needType, since) == 0;

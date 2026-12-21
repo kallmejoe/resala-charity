@@ -35,34 +35,26 @@ public final class FormDialog {
         TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX, CHOICES
     }
 
-    public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
-        return show(owner, title, fields, null);
-    }
-
     /**
-     * A form that saves itself: Save calls {@code save} with the typed values. It returns null when it worked
-     * (the form closes) or an error message, which is shown inside the form so nothing typed is lost.
-     * Returns true when the values were saved.
+     * A form that saves itself: the button (named by {@code button}, e.g. "Record check") calls {@code save}
+     * with the typed values. It returns null when it worked (the form closes) or an error message, which is
+     * shown inside the form so nothing typed is lost. Returns true when the values were saved.
      */
-    public static boolean showAndSave(Window owner, String title, List<Field> fields, Function<Map<String, Object>, String> save) {
-        return show(owner, title, fields, save).isPresent();
-    }
-
-    private static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields,
-                                                     Function<Map<String, Object>, String> save) {
+    public static boolean showAndSave(Window owner, String title, String button, List<Field> fields,
+                                      Function<Map<String, Object>, String> save) {
         Optional<Map<String, Object>> result;
         if (owner instanceof Stage stage && stage.getScene() != null
                 && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
-            result = showInAppModal(stage, overlay, title, fields, save);
+            result = showInAppModal(stage, overlay, title, button, fields, save);
         } else {
             result = showFallbackDialog(owner, title, fields, save);
         }
-        // Esc / backdrop dismiss in ModalOverlay yields null; callers expect a non-null Optional.
-        return result == null ? Optional.empty() : result;
+        // Esc / backdrop dismiss in ModalOverlay yields null.
+        return result != null && result.isPresent();
     }
 
-    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields,
-                                                                Function<Map<String, Object>, String> save) {
+    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, String button,
+                                                                List<Field> fields, Function<Map<String, Object>, String> save) {
         return ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Optional<Map<String, Object>>> closeCallback;
             private Node firstControl;
@@ -175,7 +167,7 @@ public final class FormDialog {
                     if (closeCallback != null) closeCallback.accept(Optional.empty());
                 });
 
-                Button submitBtn = new Button(submitButtonLabel(title));
+                Button submitBtn = new Button(button);
                 submitBtn.getStyleClass().addAll("btn", "btn-primary");
                 submitBtn.setOnAction(e -> submit());
 
@@ -498,39 +490,5 @@ public final class FormDialog {
         } else if (opt != null) {
             cb.getItems().add(opt.toString());
         }
-    }
-
-    private static String submitButtonLabel(String title) {
-        if (title == null || title.isBlank()) {
-            return "Confirm";
-        }
-        if (title.contains("Card Details") || title.contains("Wallet Details")) {
-            return "Continue";
-        }
-        if (title.startsWith("Add ") || title.startsWith("Create ")) {
-            return title;
-        }
-        if (title.startsWith("Edit ") || title.startsWith("Update ")) {
-            return "Save";
-        }
-        if (title.startsWith("Register")) {
-            return "Register";
-        }
-        if (title.startsWith("Reschedule")) {
-            return "Reschedule";
-        }
-        if (title.startsWith("Donate")) {
-            return "Donate";
-        }
-        if (title.startsWith("Pay ")) {
-            return "Pay";
-        }
-        if (title.startsWith("Send ")) {
-            return "Send";
-        }
-        if (title.startsWith("Become ")) {
-            return "Join as Volunteer";
-        }
-        return "Confirm";
     }
 }

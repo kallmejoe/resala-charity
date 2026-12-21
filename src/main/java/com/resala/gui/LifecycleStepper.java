@@ -13,7 +13,7 @@ import javafx.scene.layout.VBox;
 public class LifecycleStepper extends VBox {
 
     private static final String[] STATES = {"PLANNED", "OPEN", "ONGOING", "COMPLETED"};
-    private static final String[] NEXT_BUTTON = {"Open", "Start", "Complete", ""};
+    private static final String[] NEXT_BUTTON = {"Open registration", "Start event", "Complete event", ""};
 
     private final HBox steps = new HBox(8);
     private final Label caption = new Label();

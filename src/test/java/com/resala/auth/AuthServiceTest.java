@@ -125,6 +125,14 @@ class AuthServiceTest {
         assertEquals(Role.ADMIN, reloaded.getRole());
     }
 
+    @Test
+    void loginIgnoresTheCaseOfTheUsername() {
+        authService.register("Alice", "alice@resala.local", "secret123", Role.USER);
+        assertEquals("Alice", authService.login("Alice", "secret123").getUsername());
+        authService.logout();
+        assertEquals("Alice", authService.login("alice", "secret123").getUsername());
+    }
+
     private void runSchema(Connection conn) throws Exception {
         String script;
         try (InputStream in = getClass().getResourceAsStream("/schema.sql")) {

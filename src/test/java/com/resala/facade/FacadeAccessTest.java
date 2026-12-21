@@ -1,11 +1,16 @@
 package com.resala.facade;
 
 import com.resala.TestDb;
+import com.resala.admin.NeedType;
 import com.resala.auth.AuthException;
+import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
 import com.resala.donation.Donor;
 import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,5 +41,38 @@ class FacadeAccessTest {
 
         facade.login("admin", "admin");
         assertFalse(facade.canUndo());
+    }
+
+    @Test
+    void giveAidBlocksTheSameItemEvenWithSpacesAround() {
+        Connection conn = TestDb.fresh();
+        ResalaFacade facade = new ResalaFacade(conn);
+        facade.login("admin", "admin");
+        NeedType food = new NeedType(TestDb.lookup(conn, "need_types", "Food"), "Food");
+        Beneficiary b = facade.addBeneficiary(new Beneficiary(0, "Family A", 3, food, 3, LocalDate.now()));
+
+        facade.giveAid(b.getId(), "Food", 1);
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> facade.giveAid(b.getId(), " Food ", 1));
+        assertEquals("This beneficiary already received Food in the last 30 days.", e.getMessage());
+        assertEquals(1, facade.aidHistory(b.getId()).size());
+        assertTrue(facade.undo().startsWith("give 1 Food")); // only the first aid was recorded
+        assertFalse(facade.canUndo());
+    }
+
+    @Test
+    void aMessageToAMissingUserIsRefused() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> facade.sendMessage(999999, "x"));
+        assertEquals("User #999999 not found.", ex.getMessage());
+    }
+
+    @Test
+    void anUnknownReportTypeIsRefused() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        assertThrows(IllegalArgumentException.class, () -> facade.report("anything-unknown"));
+        assertThrows(IllegalArgumentException.class, () -> facade.report(null));
+        assertNotNull(facade.report("volunteers")); // the type is not case-sensitive
     }
 }

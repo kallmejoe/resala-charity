@@ -280,7 +280,7 @@ public class MainWindow implements ModelObserver {
         signUpEmail.getStyleClass().add("input");
 
         PasswordField signUpPass = new PasswordField();
-        signUpPass.setPromptText("Create a password");
+        signUpPass.setPromptText("At least 4 characters");
         signUpPass.getStyleClass().add("input");
 
         PasswordField signUpConfirm = new PasswordField();
@@ -315,6 +315,10 @@ public class MainWindow implements ModelObserver {
             }
             if (p.isBlank()) {
                 showAuthError(errorBanner, "Password is required.");
+                return;
+            }
+            if (p.length() < 4) {
+                showAuthError(errorBanner, "The password needs at least 4 characters.");
                 return;
             }
             if (!p.equals(c)) {

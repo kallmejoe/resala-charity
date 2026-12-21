@@ -103,6 +103,9 @@ public class DonationService {
         if (donation.getStatus() == DonationStatus.CANCELLED) {
             throw new IllegalStateException("A cancelled donation cannot be paid.");
         }
+        if (donation.getStatus() == DonationStatus.PAID) {
+            throw new IllegalStateException("This donation is already paid.");
+        }
         donation.setStatus(DonationStatus.PAID);
         Db.update(conn, "UPDATE donations SET status = 'PAID' WHERE id = ?", donationId);
         thank(donation);
@@ -144,7 +147,7 @@ public class DonationService {
                 total += d.getAmount();
             }
         }
-        return text.append(String.format("Total: %.2f EGP", total)).toString();
+        return text.append(String.format("Total: %,.2f EGP", total)).toString();
     }
 
     /** Sum of all paid money donations (goods are not counted). */
@@ -171,9 +174,10 @@ public class DonationService {
         return Db.list(conn, SELECT_DONATION + " ORDER BY donation_date, id", DonationService::donation);
     }
 
-    /** Used by RecordDonationCommand.undo(): removes a donation that has no payment yet. */
+    /** Used by RecordDonationCommand.undo(): removes a donation that is not paid yet. */
     public void deleteDonation(long id) {
-        if (Db.count(conn, "SELECT COUNT(*) FROM payments WHERE donation_id = ? AND status = 'PAID'", id) > 0) {
+        // a paid payment always marks its donation PAID, so the status alone is enough to check
+        if (getDonation(id).getStatus() == DonationStatus.PAID) {
             throw new IllegalStateException("A paid donation cannot be removed.");
         }
         Db.update(conn, "DELETE FROM payments WHERE donation_id = ?", id);

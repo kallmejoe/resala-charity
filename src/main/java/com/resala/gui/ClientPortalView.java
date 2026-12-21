@@ -48,7 +48,8 @@ import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -125,7 +126,19 @@ public class ClientPortalView {
     public void refresh() {
         updateInboxBadge(ui.list("inbox"));
         if (current != null) {
+            // after an action, stay where the user was instead of jumping back to the top
+            double scrollPosition = scroll.getVvalue();
+            Donation picked = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
             current.run();
+            if (picked != null && donationTable != null) {
+                for (Donation d : donationTable.getItems()) {
+                    if (d.getId() == picked.getId()) {
+                        donationTable.getSelectionModel().select(d);
+                        break;
+                    }
+                }
+            }
+            Platform.runLater(() -> scroll.setVvalue(scrollPosition));
         }
     }
 
@@ -387,7 +400,8 @@ public class ClientPortalView {
         String text = (channel == null || channel.isBlank()) ? "INFO" : channel.toUpperCase();
         Label pill = new Label(text);
         pill.getStyleClass().add("inbox-channel-pill");
-        pill.setMinWidth(Region.USE_PREF_SIZE);
+        pill.setMinWidth(62);   // the same width for EMAIL, SMS and SOCIAL, so the message texts line up
+        pill.setAlignment(Pos.CENTER);
         return pill;
     }
 
@@ -517,20 +531,19 @@ public class ClientPortalView {
 
     public void donateForm() {
         Donation[] made = new Donation[1];   // the lambda below fills it; the pay window opens after the form closes
-        boolean saved = ui.form("Donate online", f -> {
+        Map<String, Event> campaignChoices = Ui.choices(Ui.campaigns(ui.list("listEvents")), Ui::eventLabel);
+        boolean saved = ui.form("Donate", "Continue to payment", f -> {
             Donor me = ui.ask("myDonor");
             if (me == null) {
                 return false;
             }
-            Event campaign = Ui.pick(ui.<Event>list("listEvents"), f.get("campaign"));
             made[0] = ui.ask("donate", "type", "ONLINE", "donorId", me.getId(), "amount", f.get("amount"),
-                "campaignEventId", campaign == null ? 0 : campaign.getId());
+                "campaignEventId", AdminView.campaignId(campaignChoices, f.get("campaign")));
             return made[0] != null;
         },
             field("amount", "Amount (EGP)", Type.NUMBER, true),
-            field("campaign", "For a campaign (optional)", Type.COMBO, false, campaigns()));
+            field("campaign", "Campaign", Type.COMBO, false, List.copyOf(campaignChoices.keySet())));
         if (saved) {
-            ui.ok("Donation recorded. Now pay it to complete it.");
             payFor(made[0]);
         }
     }
@@ -538,31 +551,112 @@ public class ClientPortalView {
     private void payFor(Donation donation) {
         List<PaymentMethod> methods = ui.list("paymentMethods");
         Payment p = PaymentWindow.open(ui, donation, methods);   // shows each method's fee live (Strategy)
-        if (p != null) {
-            if (p.isPaid()) {
-                ui.ok(String.format("Paid. Fee %s. Thank you!", Ui.money(p.getFee())));
-            } else {
-                ui.info("The payment provider declined the payment.");
+        if (p == null) {
+            ui.info("Your donation is saved as pending. You can pay it any time from your profile.");
+        } else if (p.isPaid()) {
+            ui.ok("Paid " + Ui.money(p.getAmount()) + " (fee " + Ui.money(p.getFee()) + "). Thank you!");
+        } else {
+            ui.info("The payment provider declined the payment. You can try again from your profile.");
+        }
+    }
+
+    /**
+     * The user's Events screen: every open event with its date, place and type. Events you registered for
+     * show your ticket; the others have a Register button. After registering the list opens again,
+     * so you see the tick at once.
+     */
+    private void registerEventForm() {
+        while (true) {
+            List<Event> open = ui.list("openEvents");
+            if (open.isEmpty()) {
+                ui.info("No events are open for registration right now.");
+                return;
+            }
+            Map<Long, String> myTickets = new HashMap<>();
+            for (EventRegistration r : ui.<EventRegistration>list("myRegistrations")) {
+                myTickets.put(r.eventId(), r.ticketCode());
+            }
+            Event picked = showEventsModal(open, myTickets);
+            if (picked == null) {
+                return;   // closed
+            }
+            EventRegistration r = ui.ask("registerForEvent", "eventId", picked.getId());
+            if (r != null) {
+                ui.ok("Registered for " + picked.getTitle() + ". Your ticket is " + r.ticketCode() + ".");
             }
         }
     }
 
-    private void registerEventForm() {
-        List<Event> open = ui.list("openEvents");
-        if (open.isEmpty()) {
-            ui.info("No events are open for registration right now.");
-            return;
-        }
-        Map<String, Event> byLabel = eventChoiceMap(open);
-        ui.form("Register for event", f -> {
-            Event selected = byLabel.get(String.valueOf(f.get("event")));
-            EventRegistration r = selected == null ? null : ui.ask("registerForEvent", "eventId", selected.getId());
-            if (r != null) {
-                ui.ok("Registered! Your ticket: " + r.ticketCode());
+    /** Shows the open events; returns the one whose Register button was pressed, or null when closed. */
+    private Event showEventsModal(List<Event> open, Map<Long, String> myTickets) {
+        return ui.showModal(new ModalOverlay.ModalCard<Event>() {
+            private Consumer<Event> closeCallback;
+
+            @Override
+            public Node getNode() {
+                VBox card = new VBox();
+                card.getStyleClass().add("modal-card");
+                card.setMinWidth(560);
+                card.setMaxWidth(660);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
+
+                HBox header = buildModalHeader("Open events", () -> close(null));
+
+                VBox listBox = new VBox();
+                listBox.getStyleClass().add("inbox-list");
+                for (int i = 0; i < open.size(); i++) {
+                    Event e = open.get(i);
+                    Label title = new Label(e.getTitle());
+                    title.getStyleClass().add("detail-value");
+                    String place = e.getLocation() == null || e.getLocation().isBlank() ? "" : " · " + e.getLocation();
+                    String type = e.getType() == null ? "" : " · " + e.getType().name();
+                    Label meta = new Label(e.getDate() + place + type + " · up to " + e.getCapacity() + " people");
+                    meta.getStyleClass().add("section-subtitle");
+                    VBox text = new VBox(3, title, meta);
+                    HBox.setHgrow(text, Priority.ALWAYS);
+
+                    Node right;
+                    if (myTickets.containsKey(e.getId())) {
+                        right = Ui.statusPill("Registered · " + myTickets.get(e.getId()), true);
+                    } else {
+                        right = Toolbar.ghost("Register", ev -> close(e));
+                    }
+                    HBox row = new HBox(14, text, right);
+                    row.getStyleClass().add("inbox-row");
+                    if (i == open.size() - 1) {
+                        row.getStyleClass().add("inbox-row-last");
+                    }
+                    row.setAlignment(Pos.CENTER_LEFT);
+                    row.setPadding(new Insets(12, 18, 12, 18));
+                    listBox.getChildren().add(row);
+                }
+
+                ScrollPane bodyScroll = new ScrollPane(listBox);
+                bodyScroll.getStyleClass().add("modal-scroll");
+                bodyScroll.setFitToWidth(true);
+                bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                bodyScroll.setMaxHeight(380);
+
+                VBox body = new VBox(10, Ui.hint("Register to get a ticket. Your tickets are also in your profile."), bodyScroll);
+                body.getStyleClass().add("modal-body");
+
+                HBox footer = new HBox(8, Toolbar.ghost("Close", ev -> close(null)));
+                footer.getStyleClass().add("modal-footer");
+                footer.setAlignment(Pos.CENTER_RIGHT);
+
+                card.getChildren().addAll(header, body, footer);
+                return card;
             }
-            return r != null;
-        },
-            field("event", "Event", Type.COMBO, true, List.copyOf(byLabel.keySet())));
+
+            private void close(Event e) {
+                if (closeCallback != null) closeCallback.accept(e);
+            }
+
+            @Override
+            public void setCloseHandler(Consumer<Event> closeCallback) {
+                this.closeCallback = closeCallback;
+            }
+        });
     }
 
     private void openVolunteering() {
@@ -578,18 +672,18 @@ public class ClientPortalView {
         List<Skill> skills = ui.list("skills");
         List<EventType> types = ui.list("eventTypes");
         List<Event> open = ui.list("openEvents");
-        Map<String, Event> openByLabel = eventChoiceMap(open);
+        Map<String, Event> openByLabel = Ui.choices(open, Ui::eventLabel);
 
         List<com.resala.gui.components.FormDialog.Field> fields = new java.util.ArrayList<>();
-        fields.add(field("name", "Full name", Type.TEXT, true, user.getUsername()));
+        fields.add(field("name", "Name", Type.TEXT, true, user.getUsername()));
         fields.add(field("phone", "Phone", Type.TEXT, false));
         fields.add(field("skills", "Skills", Type.CHOICES, true, Ui.names(skills), List.of()));
-        fields.add(field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), List.of()));
+        fields.add(field("preferences", "Preferred event types (none = any)", Type.CHOICES, false, Ui.names(types), List.of()));
         if (!openByLabel.isEmpty()) {
-            fields.add(field("event", "Volunteer for an open event now (optional)", Type.COMBO, false, List.copyOf(openByLabel.keySet())));
+            fields.add(field("event", "Also volunteer at an event now", Type.COMBO, false, List.copyOf(openByLabel.keySet())));
         }
 
-        ui.form("Become a volunteer", f -> {
+        ui.form("Become a volunteer", "Join as volunteer", f -> {
             Volunteer created = ui.ask("becomeVolunteer",
                 "name", f.get("name"),
                 "phone", f.get("phone"),
@@ -603,7 +697,7 @@ public class ClientPortalView {
                         ui.ask("volunteerForEvent", "eventId", ev.getId(), "task", "General help");
                     }
                 }
-                ui.ok("Welcome to the volunteer team! View your volunteer details in Profile.");
+                ui.ok("You joined the volunteer team. Your details are in your profile.");
                 refresh();
             }
             return created != null;
@@ -735,36 +829,46 @@ public class ClientPortalView {
     }
 
     private void volunteerForEventForm() {
-        List<Event> open = ui.list("openEvents");
+        Volunteer me = ui.ask("myVolunteer");
+        List<VolunteerAssignment> mine = me == null ? List.of() : ui.list("assignmentsOf", "volunteerId", me.getId());
+        List<Event> open = new ArrayList<>();
+        for (Event e : ui.<Event>list("openEvents")) {
+            boolean already = false;
+            for (VolunteerAssignment a : mine) {
+                if (a.eventId() == e.getId()) {
+                    already = true;
+                }
+            }
+            if (!already) {
+                open.add(e);
+            }
+        }
         if (open.isEmpty()) {
-            ui.info("No open events are accepting volunteers right now.");
+            ui.info("No open event needs you right now: you already help at every open event, or none is open.");
             return;
         }
-        Map<String, Event> byLabel = eventChoiceMap(open);
-        ui.form("Volunteer for an event", f -> {
+        Map<String, Event> byLabel = Ui.choices(open, Ui::eventLabel);
+        ui.form("Volunteer for an event", "Volunteer", f -> {
             Event selected = byLabel.get(String.valueOf(f.get("event")));
             if (selected == null) {
                 return false;
             }
-            String task = f.get("task") == null || f.get("task").toString().isBlank()
-                ? "General help"
-                : f.get("task").toString().trim();
-            VolunteerAssignment va = ui.ask("volunteerForEvent", "eventId", selected.getId(), "task", task);
+            VolunteerAssignment va = ui.ask("volunteerForEvent", "eventId", selected.getId(), "task", AdminView.taskOrDefault(f.get("task")));
             if (va != null) {
-                ui.ok("Signed up to volunteer for " + selected.getTitle() + "!");
+                ui.ok("You are volunteering at " + selected.getTitle() + ".");
                 refresh();
             }
             return va != null;
         },
-            field("event", "Open event", Type.COMBO, true, List.copyOf(byLabel.keySet())),
-            field("task", "How would you like to help? (optional)", Type.TEXT, false));
+            field("event", "Event", Type.COMBO, true, List.copyOf(byLabel.keySet())),
+            field("task", "Task (optional)", Type.TEXT, false));
     }
 
     private void editVolunteerForm(Volunteer me) {
         List<Skill> skills = ui.list("skills");
         List<EventType> types = ui.list("eventTypes");
 
-        ui.form("Edit volunteer profile", f -> {
+        ui.form("Edit volunteer profile", "Save changes", f -> {
             boolean available = Boolean.TRUE.equals(f.get("available"));
             Volunteer updated = ui.ask("updateMyVolunteer",
                 "name", f.get("name"),
@@ -773,22 +877,22 @@ public class ClientPortalView {
                 "preferences", Ui.pickAll(types, f.get("preferences")),
                 "available", available);
             if (updated != null) {
-                ui.ok("Volunteer profile updated.");
+                ui.ok("Updated your volunteer profile.");
                 refresh();
             }
             return updated != null;
         },
-            field("name", "Full name", Type.TEXT, true, me.getName()),
+            field("name", "Name", Type.TEXT, true, me.getName()),
             field("phone", "Phone", Type.TEXT, false, me.getPhone() == null ? "" : me.getPhone()),
             field("skills", "Skills", Type.CHOICES, true, Ui.names(skills), Ui.names(me.getSkills())),
-            field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), Ui.names(me.getPreferredTypes())),
-            field("available", "Availability", Type.CHECKBOX, false, "Available for events", me.isAvailable()));
+            field("preferences", "Preferred event types (none = any)", Type.CHOICES, false, Ui.names(types), Ui.names(me.getPreferredTypes())),
+            field("available", "Available", Type.CHECKBOX, false, "Available for events", me.isAvailable()));
     }
 
     private void showCertificate(Volunteer me) {
         Certificate c = ui.ask("certificate", "volunteerId", me.getId());
         if (c != null) {
-            ui.preview("Certificate", c.text());
+            ui.preview("Certificate · " + me.getName(), Ui.certificateText(c, me.getName()));
         }
     }
 
@@ -877,14 +981,16 @@ public class ClientPortalView {
     }
 
     private VBox buildDonationsSection(List<Donation> myDonations) {
-        donationTable = Ui.table(myDonations, "No donations yet",
-            col("Date", 120, d -> d.getDate().toString()),
-            col("Donation", 420, Donation::describe),
-            col("Status", 120, d -> d.getStatus().name()));
+        List<Event> events = ui.list("listEvents");
+        donationTable = Ui.table(AdminView.newestFirst(myDonations), "No donations yet. Use \"Donate\" to give online.",
+            col("Date", 110, d -> d.getDate().toString()),
+            col("Donation", 330, Ui::describe),
+            col("Campaign", 170, d -> campaignTitle(events, d.getCampaignEventId())),
+            col("Status", 110, d -> d.getStatus().name()));
 
         // Pay only what is still pending; a receipt only for what is paid.
         Button payBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
-            Toolbar.ghost("Pay selected", e -> paySelectedDonation()));
+            Toolbar.ghost("Pay", e -> paySelectedDonation()));
         Button receiptBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PAID,
             Toolbar.ghost("Receipt", e -> receiptSelectedDonation()));
         Button statementBtn = Toolbar.ghost("Yearly statement", e -> statement());
@@ -896,12 +1002,13 @@ public class ClientPortalView {
     }
 
     private VBox buildEventsSection(List<EventRegistration> myRegs, List<Event> allEvents) {
-        TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No event tickets yet",
-            col("Event", 420, r -> eventLabelFor(allEvents, r.eventId())),
-            col("Ticket", 160, EventRegistration::ticketCode),
+        TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No tickets yet. Use \"See open events\" to register.",
+            col("Event", 360, r -> eventLabelFor(allEvents, r.eventId())),
+            col("State", 100, r -> eventStateFor(allEvents, r.eventId())),
+            col("Ticket", 140, EventRegistration::ticketCode),
             col("Attended", 100, r -> Ui.yesNo(r.attended())));
 
-        Button registerBtn = Toolbar.ghost("Register for event", e -> registerEventForm());
+        Button registerBtn = Toolbar.ghost("See open events", e -> registerEventForm());
         return Ui.sectionWithActions("My Event Tickets", Toolbar.of(registerBtn), ticketTable);
     }
 
@@ -918,7 +1025,7 @@ public class ClientPortalView {
         boolean earned = hours >= Certificate.REQUIRED_HOURS;
 
         Button editBtn = Toolbar.ghost("Edit profile", e -> editVolunteerForm(me));
-        Button volEventBtn = Toolbar.ghost("Volunteer for event", e -> volunteerForEventForm());
+        Button volEventBtn = Toolbar.ghost("Volunteer for an event", e -> volunteerForEventForm());
         Button certBtn = earned
             ? Toolbar.primary("Get certificate", e -> showCertificate(me))
             : Toolbar.ghost("Get certificate", e -> showCertificate(me));
@@ -949,8 +1056,9 @@ public class ClientPortalView {
 
         TableView<VolunteerAssignment> assignments = Ui.readOnlyTable(
             ui.list("assignmentsOf", "volunteerId", me.getId()),
-            "No event assignments yet",
-            col("Event", 420, a -> eventLabelFor(allEvents, a.eventId())),
+            "Not volunteering at any event yet",
+            col("Event", 340, a -> eventLabelFor(allEvents, a.eventId())),
+            col("State", 100, a -> eventStateFor(allEvents, a.eventId())),
             col("Task", 220, VolunteerAssignment::task),
             col("Hours", 100, a -> String.valueOf(a.hours())));
 
@@ -985,36 +1093,40 @@ public class ClientPortalView {
         if (me != null) {
             String text = ui.ask("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
             if (text != null) {
-                ui.preview("Yearly statement", text);
+                ui.preview("Yearly statement · " + LocalDate.now().getYear(), text);
             }
         }
     }
 
     // ---------------------------------------------------------------- shared UI helpers
 
-    private List<String> campaigns() {
-        return ui.<Event>list("listEvents").stream().map(Event::toString).toList();
-    }
-
-    private static Map<String, Event> eventChoiceMap(List<Event> events) {
-        Map<String, Event> map = new LinkedHashMap<>();
-        for (Event e : events) {
-            String loc = (e.getLocation() == null || e.getLocation().isBlank()) ? "" : " (" + e.getLocation() + ")";
-            String label = e.getTitle() + " — " + e.getDate() + loc;
-            if (map.containsKey(label)) {
-                label = label + " #" + e.getId();
+    /** The campaign a donation was given for, or "" when none. */
+    private static String campaignTitle(List<Event> all, long eventId) {
+        for (Event e : all) {
+            if (e.getId() == eventId) {
+                return e.getTitle();
             }
-            map.put(label, e);
         }
-        return map;
+        return "";
     }
 
+    /** The same event name as everywhere else; the state has its own column, drawn as a pill. */
     private static String eventLabelFor(List<Event> all, long eventId) {
-        return all.stream()
-            .filter(e -> e.getId() == eventId)
-            .map(Event::toString)
-            .findFirst()
-            .orElse("#" + eventId);
+        for (Event e : all) {
+            if (e.getId() == eventId) {
+                return Ui.eventLabel(e);
+            }
+        }
+        return "";
+    }
+
+    private static String eventStateFor(List<Event> all, long eventId) {
+        for (Event e : all) {
+            if (e.getId() == eventId) {
+                return e.getStatus();
+            }
+        }
+        return "";
     }
 
     private static HBox buildModalHeader(String titleText, Runnable onClose) {

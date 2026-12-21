@@ -43,7 +43,7 @@ class CommandUndoTest {
         Beneficiary b = beneficiaries.addBeneficiary(new Beneficiary(0, "Family A", 3,
             new NeedType(TestDb.lookup(conn, "need_types", "Food"), "Food"), 3, LocalDate.now()));
 
-        commands.run(new RecordDonationCommand(donations, "CHECK", DonationRequest.check(donor.getId(), 100, "C1", "NBE")));
+        commands.run(new RecordDonationCommand(donations, "ONLINE", DonationRequest.online(donor.getId(), 100)));
         commands.run(new AssignVolunteerCommand(volunteers, v.getId(), event.getId(), "Teaching"));
         commands.run(new RecordDistributionCommand(beneficiaries, b.getId(), null, "Food", 2));
         assertEquals(1, donations.allDonations().size());
@@ -58,5 +58,32 @@ class CommandUndoTest {
         assertEquals(0, donations.allDonations().size());
         assertFalse(commands.canUndo());
         assertThrows(IllegalStateException.class, commands::undo);
+    }
+    @Test
+    void undoRefusesToRemoveADonationThatIsAlreadyPaid() {
+        Connection conn = TestDb.fresh();
+        DonationService donations = new DonationService(conn, new Notifier(conn, new EmailStrategy()));
+        Donor donor = donations.addDonor(new Donor(0, 0, "Nour", null, null));
+
+        RecordDonationCommand check = new RecordDonationCommand(donations, "CHECK", DonationRequest.check(donor.getId(), 100, "C1", "NBE"));
+        RecordDonationCommand goods = new RecordDonationCommand(donations, "IN_KIND", DonationRequest.inKind(donor.getId(), 50, "Rice", 5));
+        check.execute();
+        goods.execute();
+
+        RecordDonationCommand[] paid = {check, goods};
+        for (RecordDonationCommand cmd : paid) {
+            try {
+                cmd.undo();
+                fail("expected undo of a paid donation to be refused");
+            } catch (IllegalStateException e) {
+                assertEquals("A paid donation cannot be removed.", e.getMessage());
+            }
+        }
+        assertEquals(2, donations.allDonations().size());
+
+        RecordDonationCommand online = new RecordDonationCommand(donations, "ONLINE", DonationRequest.online(donor.getId(), 70));
+        online.execute();
+        online.undo();
+        assertEquals(2, donations.allDonations().size());
     }
 }

@@ -16,7 +16,7 @@ public class CheckDonation extends Donation {
 
     @Override
     public String describe() {
-        return String.format("Check #%s from %s for %.2f EGP", checkNumber, bankName, getAmount());
+        return String.format("Check #%s from %s for %,.2f EGP", checkNumber, bankName, getAmount());
     }
 
     @Override

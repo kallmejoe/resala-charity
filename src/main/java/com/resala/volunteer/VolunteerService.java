@@ -42,6 +42,10 @@ public class VolunteerService {
     }
 
     public void deleteVolunteer(long id) {
+        // same rule as unassign: logged hours are a record, so they are never deleted with the volunteer
+        if (Db.count(conn, "SELECT COUNT(*) FROM volunteer_assignments WHERE volunteer_id = ? AND hours > 0", id) > 0) {
+            throw new IllegalStateException("This volunteer has logged hours, so they cannot be deleted.");
+        }
         if (Db.update(conn, "DELETE FROM volunteers WHERE id = ?", id) == 0) {
             throw new IllegalArgumentException("Volunteer #" + id + " not found.");
         }
