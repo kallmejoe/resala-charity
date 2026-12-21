@@ -228,14 +228,15 @@ public class AdminView {
             donorOfDonation.put(d.getId(), donorNames.getOrDefault(d.getDonorId(), ""));
         }
         TableView<Payment> paymentTable = Ui.readOnlyTable(payments, "No payment transactions yet",
-            col("Payment", 95, p -> "#" + p.getId()),
-            col("Donation", 95, p -> "#" + p.getDonationId()),
-            col("Donor", 150, p -> donorOfDonation.getOrDefault(p.getDonationId(), "")),
-            col("Date", 120, p -> p.getDate() == null ? "" : p.getDate().toString()),
-            col("Amount", 130, p -> Ui.money(p.getAmount())),
-            col("Fee", 110, p -> Ui.money(p.getFee())),
-            col("Method", 105, p -> DataTable.niceWord(p.getMethodName())),
-            col("Status", 100, p -> p.getStatus().name()));
+            // the two #id columns are narrow so the date and the money fit at the smallest window size
+            col("#", 50, p -> "#" + p.getId()),
+            col("Donation", 88, p -> "#" + p.getDonationId()),
+            col("Donor", 110, p -> donorOfDonation.getOrDefault(p.getDonationId(), "")),
+            col("Date", 105, p -> p.getDate() == null ? "" : p.getDate().toString()),
+            col("Amount", 115, p -> Ui.money(p.getAmount())),
+            col("Fee", 95, p -> Ui.money(p.getFee())),
+            col("Method", 75, p -> DataTable.niceWord(p.getMethodName())),
+            col("Status", 80, p -> p.getStatus().name()));
 
         shell.show("Payments", "Payments", "Payment transactions, gateway fees, and settlement status",
             Ui.stats("Total Paid", Ui.money(totalPaid),
@@ -778,9 +779,9 @@ public class AdminView {
         current = this::showAuditLog;
         Map<Long, String> names = usernames();
         TableView<AuditLog> auditTable = Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
-            col("When", 150, a -> Ui.localTime(a.time())),
-            col("Who", 110, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "#" + a.userId())),
-            col("What happened", 600, AuditLog::action));
+            col("When", 145, a -> Ui.localTime(a.time())),
+            col("Who", 90, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "#" + a.userId())),
+            col("What happened", 440, AuditLog::action));
         shell.show("Audit log", "Audit log", "System and event activity log, newest first", auditTable);
     }
 
