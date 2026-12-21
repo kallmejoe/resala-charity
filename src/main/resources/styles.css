@@ -429,11 +429,6 @@
     -fx-padding: 0;
 }
 
-.table-view .column-header.select-col {
-    -fx-alignment: CENTER;
-    -fx-padding: 8 0;
-}
-
 .table-view .column-header .arrow {
     -fx-background-color: #9A9995;
     -fx-padding: 2 3.5;
@@ -462,6 +457,19 @@
     -fx-cursor: default;
 }
 
+/* a row you can click is shaded under the mouse (read-only tables are not) */
+.table-row-cell:filled:hover {
+    -fx-background-color: #F4F4F2;
+}
+
+.read-only-table .table-row-cell:filled:odd:hover {
+    -fx-background-color: #FFFFFF;
+}
+
+.read-only-table .table-row-cell:filled:even:hover {
+    -fx-background-color: #FCFCFB;
+}
+
 
 .table-row-cell:empty,
 .table-row-cell:empty:hover {
@@ -486,38 +494,10 @@
     -fx-text-fill: #37352F;
 }
 
-.table-cell.select-col {
-    -fx-alignment: CENTER;
-    -fx-padding: 0;
-}
-
 .table-row-cell:filled:selected .table-cell,
 .table-row-cell:filled:selected:focused .table-cell {
     -fx-text-fill: #1F1F1E;
     -fx-font-weight: 600;
-}
-
-.row-select-dot {
-    -fx-background-color: transparent;
-    -fx-border-color: rgba(0, 0, 0, 0.20);
-    -fx-border-width: 1.4;
-    -fx-background-radius: 4;
-    -fx-border-radius: 4;
-    -fx-cursor: hand;
-}
-
-
-.row-select-dot.selected {
-    -fx-background-color: #2F2E2B;
-    -fx-border-color: #2F2E2B;
-}
-
-.row-select-check {
-    -fx-fill: transparent;
-    -fx-stroke: #FFFFFF;
-    -fx-stroke-width: 2.2;
-    -fx-stroke-line-cap: round;
-    -fx-stroke-line-join: round;
 }
 
 /* 7. Forms & Inputs */
@@ -1759,24 +1739,22 @@
     -fx-text-fill: #D4D4D2;
 }
 
+.dark-theme .table-row-cell:filled:hover {
+    -fx-background-color: #262624;
+}
+
+.dark-theme .read-only-table .table-row-cell:filled:odd:hover {
+    -fx-background-color: #20201F;
+}
+
+.dark-theme .read-only-table .table-row-cell:filled:even:hover {
+    -fx-background-color: #1C1C1B;
+}
+
 .dark-theme .table-row-cell:filled:selected .table-cell,
 .dark-theme .table-row-cell:filled:selected:focused .table-cell {
     -fx-text-fill: #F5F5F3;
     -fx-font-weight: 600;
-}
-
-.dark-theme .row-select-dot {
-    -fx-border-color: rgba(255, 255, 255, 0.20);
-}
-
-
-.dark-theme .row-select-dot.selected {
-    -fx-background-color: #E8E8E4;
-    -fx-border-color: #E8E8E4;
-}
-
-.dark-theme .row-select-check {
-    -fx-stroke: #191918;
 }
 
 .dark-theme .form-label {

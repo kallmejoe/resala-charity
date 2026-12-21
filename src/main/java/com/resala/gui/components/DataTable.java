@@ -1,13 +1,8 @@
 package com.resala.gui.components;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.binding.BooleanBinding;
-import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.geometry.Pos;
-import javafx.scene.Group;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -17,8 +12,6 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.StackPane;
-import javafx.scene.shape.SVGPath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +19,6 @@ import java.util.function.Function;
 
 public final class DataTable<T> {
 
-    private static final String CHECK_SVG = "M20 6L9 17l-5-5";
 
     private final TableView<T> tableView;
 
@@ -175,10 +167,6 @@ public final class DataTable<T> {
             emptyLabel.getStyleClass().add("empty-hint");
             table.setPlaceholder(emptyLabel);
 
-            if (selectable) {
-                table.getColumns().add(createSelectionColumn(table));
-            }
-
             for (ColumnSpec<T> spec : columns) {
                 TableColumn<T, String> col = new TableColumn<>(spec.name);
                 col.setPrefWidth(spec.width);
@@ -228,72 +216,6 @@ public final class DataTable<T> {
             table.setFixedCellSize(34);
 
             return new DataTable<>(table);
-        }
-
-        private TableColumn<T, Boolean> createSelectionColumn(TableView<T> table) {
-            TableColumn<T, Boolean> selectCol = new TableColumn<>("");
-            selectCol.setPrefWidth(38);
-            selectCol.setMinWidth(38);
-            selectCol.setMaxWidth(38);
-            selectCol.setResizable(false);
-            selectCol.setSortable(false);
-            selectCol.setReorderable(false);
-            selectCol.getStyleClass().add("select-col");
-            selectCol.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(Boolean.TRUE));
-
-            selectCol.setCellFactory(col -> new TableCell<>() {
-                private final StackPane dot = new StackPane();
-                private final SVGPath check = new SVGPath();
-                private final BooleanBinding selectedBinding;
-
-                {
-                    setAlignment(Pos.CENTER);
-                    getStyleClass().add("select-col");
-
-                    dot.getStyleClass().add("row-select-dot");
-                    dot.setMinSize(16, 16);
-                    dot.setPrefSize(16, 16);
-                    dot.setMaxSize(16, 16);
-                    dot.setMouseTransparent(true);
-
-                    check.setContent(CHECK_SVG);
-                    check.getStyleClass().add("row-select-check");
-                    check.setScaleX(10.0 / 24.0);
-                    check.setScaleY(10.0 / 24.0);
-                    dot.getChildren().add(new Group(check));
-
-                    selectedBinding = Bindings.createBooleanBinding(
-                        () -> !isEmpty() && getIndex() >= 0 && table.getSelectionModel().getSelectedIndex() == getIndex(),
-                        table.getSelectionModel().selectedIndexProperty(),
-                        indexProperty(),
-                        emptyProperty()
-                    );
-                    check.visibleProperty().bind(selectedBinding);
-                    selectedBinding.addListener((obs, wasSelected, isSelected) -> updateDotState(isSelected));
-                }
-
-                private void updateDotState(boolean selected) {
-                    if (selected) {
-                        if (!dot.getStyleClass().contains("selected")) {
-                            dot.getStyleClass().add("selected");
-                        }
-                    } else {
-                        dot.getStyleClass().remove("selected");
-                    }
-                }
-
-                @Override
-                protected void updateItem(Boolean item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setGraphic(null);
-                    } else {
-                        updateDotState(selectedBinding.get());
-                        setGraphic(dot);
-                    }
-                }
-            });
-            return selectCol;
         }
 
         private static class ColumnSpec<T> {
