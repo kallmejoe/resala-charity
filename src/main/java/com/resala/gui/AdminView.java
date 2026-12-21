@@ -10,6 +10,7 @@ import com.resala.beneficiary.Beneficiary;
 import com.resala.beneficiary.Distribution;
 import com.resala.beneficiary.DistributionPolicy;
 import com.resala.donation.Donation;
+import com.resala.donation.DonationStatus;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
@@ -190,13 +191,20 @@ public class AdminView {
             }, this::selectFirst)));
         HBox donorHeaderActions = Toolbar.of(donorSelectionActions, Toolbar.ghost("Add donor", e -> donorForm(null)));
 
+        Button cancelBtn = Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
+            if (ui.run("cancelDonation", "donationId", d.getId())) {
+                ui.ok("Donation cancelled.");
+            }
+        }, this::selectFirst));
+        // Only a PENDING donation can be cancelled, so hide the button for paid or cancelled ones.
+        donationTable.getSelectionModel().selectedItemProperty().addListener((obs, old, d) -> {
+            boolean pending = d != null && d.getStatus() == DonationStatus.PENDING;
+            cancelBtn.setVisible(pending);
+            cancelBtn.setManaged(pending);
+        });
         HBox donationHeaderActions = Toolbar.whenSelected(donationTable,
             Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst)),
-            Toolbar.danger("Cancel pending", e -> selected(donationTable).ifPresentOrElse(d -> {
-                if (ui.run("cancelDonation", "donationId", d.getId())) {
-                    ui.ok("Donation cancelled.");
-                }
-            }, this::selectFirst)));
+            cancelBtn);
 
         shell.show("Donations", "Donations", "Manage donors, record donations, and issue tax receipts",
             Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
