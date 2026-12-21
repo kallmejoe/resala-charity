@@ -656,23 +656,25 @@ public class AdminView {
             }
         });
 
-        Button sendMsgBtn = Toolbar.primary("Send message", e -> selected(table).ifPresentOrElse(u -> ui.form("Message to " + u.getUsername(),
-                field("text", "Message", Type.TEXTAREA, true)).ifPresent(f -> {
-            if (ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"))) {
+        Button sendMsgBtn = Toolbar.primary("Send message", e -> selected(table).ifPresentOrElse(u -> ui.form("Message to " + u.getUsername(), f -> {
+            boolean ok = ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"));
+            if (ok) {
                 if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
                     showEmailResult(EMAIL_STATUS_CHECKS);
                 } else {
                     ui.ok("Sent by " + channel.getValue() + ".");
                 }
             }
-        }), this::selectFirst));
+            return ok;
+        }, field("text", "Message", Type.TEXTAREA, true)), this::selectFirst));
         sendMsgBtn.setGraphic(Ui.icon(Ui.ICON_SEND, 14));
         sendMsgBtn.setGraphicTextGap(7);
 
         HBox userActions = Toolbar.whenSelected(table,
             Toolbar.ghost("Make admin / user", e -> selected(table).ifPresentOrElse(u -> {
                 String role = u.getRole() == Role.ADMIN ? "USER" : "ADMIN";
-                if (ui.run("manageUser", "user", u, "role", role)) {
+                if (ui.confirm("Change role", "Make " + u.getUsername() + " a " + role + "?")
+                        && ui.run("manageUser", "user", u, "role", role)) {
                     ui.ok(u.getUsername() + " is now " + role + ".");
                 }
             }, this::selectFirst)),
