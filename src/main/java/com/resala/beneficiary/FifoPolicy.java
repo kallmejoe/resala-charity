@@ -5,12 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** First come, first served: in registration order, each family gets one item per member until items run out. */
+// oldest families first, one item for each family member
 public class FifoPolicy implements DistributionPolicy {
 
     @Override
     public Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total) {
-        // oldest registration first; same day -> smaller id first
         List<Beneficiary> queue = new ArrayList<>(people);
         queue.sort((a, b) -> {
             int byDate = a.getRegisteredOn().compareTo(b.getRegisteredOn());

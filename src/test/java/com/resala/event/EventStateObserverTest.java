@@ -39,12 +39,12 @@ class EventStateObserverTest {
     void stateObjectsControlTheLifecycle() {
         Event e = newEvent(10);
         assertEquals("PLANNED", e.getStatus());
-        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), userId)); // not open yet
+        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), userId));
         assertThrows(IllegalStateException.class, () -> events.startEvent(e.getId()));
         events.openEvent(e.getId());
         assertEquals("OPEN", events.getEvent(e.getId()).getStatus());
         events.startEvent(e.getId());
-        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), userId)); // already started
+        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), userId));
         events.completeEvent(e.getId());
         assertEquals("COMPLETED", events.getEvent(e.getId()).getStatus());
         assertThrows(IllegalStateException.class, () -> events.openEvent(e.getId()));
@@ -56,8 +56,8 @@ class EventStateObserverTest {
         events.openEvent(e.getId());
         EventRegistration r = events.register(e.getId(), userId);
         assertTrue(r.ticketCode().startsWith("EVT" + e.getId() + "-"));
-        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), userId));               // twice
-        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), TestDb.user(conn, "x"))); // full
+        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), userId));
+        assertThrows(IllegalStateException.class, () -> events.register(e.getId(), TestDb.user(conn, "x")));
     }
 
     @Test
@@ -100,9 +100,9 @@ class EventStateObserverTest {
         events.register(e.getId(), userId);
         events.register(e.getId(), TestDb.user(conn, "mona"));
         assertThrows(IllegalStateException.class,
-            () -> events.updateEvent(e.getId(), new EventRequest(e.getTitle(), e.getDate(), "Giza", 1, 0))); // 2 registered
+            () -> events.updateEvent(e.getId(), new EventRequest(e.getTitle(), e.getDate(), "Giza", 1, 0)));
 
         events.startEvent(e.getId());
-        assertThrows(IllegalStateException.class, () -> events.deleteEvent(e.getId())); // keeps attendance and hours
+        assertThrows(IllegalStateException.class, () -> events.deleteEvent(e.getId()));
     }
 }

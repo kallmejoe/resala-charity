@@ -44,7 +44,7 @@ class PaymentModuleTest {
     void adapterTranslatesToTheProvider() {
         PaymentGateway gateway = new FakePaymentGatewayAdapter(new FakePaymentProvider());
         assertTrue(gateway.charge(500, "CARD"));
-        assertFalse(gateway.charge(200_000, "CARD")); // provider declines above its limit
+        assertFalse(gateway.charge(200_000, "CARD"));
     }
 
     @Test
@@ -56,7 +56,7 @@ class PaymentModuleTest {
         assertEquals(13.75, p.getFee(), 1e-9);
         assertEquals(DonationStatus.PAID, donations.getDonation(d.getId()).getStatus());
         assertEquals(1, payments.history().size());
-        assertThrows(IllegalStateException.class, () -> payments.pay(d.getId(), 500)); // already paid
+        assertThrows(IllegalStateException.class, () -> payments.pay(d.getId(), 500));
     }
 
     @Test

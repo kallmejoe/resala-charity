@@ -1,6 +1,6 @@
 package com.resala.notification;
 
-/** Simulated SMS channel: prints instead of calling a real SMS service. */
+// fake sms, just prints
 public class SmsStrategy implements NotificationStrategy {
 
     @Override

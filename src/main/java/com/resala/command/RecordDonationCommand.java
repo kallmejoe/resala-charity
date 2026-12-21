@@ -4,7 +4,7 @@ import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
 import com.resala.donation.DonationService;
 
-/** Records a donation; undo removes it again (only while it has not been paid online). */
+// records a donation, undo deletes it if it's not paid yet
 public class RecordDonationCommand implements Command {
 
     private final DonationService receiver;

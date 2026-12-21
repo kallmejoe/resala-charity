@@ -1,8 +1,6 @@
--- Resala Charity System, Phase 2 schema (matches docs/phase2/class-diagram-v2.drawio).
--- Money is stored in minor units (piastres) as INTEGER; the Java models use double pounds.
--- AUTOINCREMENT: an id is never given again after a delete (receipt numbers stay unique).
+-- money is saved in piastres
 
--- Accounts ------------------------------------------------------------------
+-- accounts
 CREATE TABLE IF NOT EXISTS users (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   username      TEXT    NOT NULL UNIQUE,
@@ -13,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Lookup tables (admin CRUD) ------------------------------------------------
+-- lookup tables (admin crud)
 CREATE TABLE IF NOT EXISTS event_types (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE
@@ -33,7 +31,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
   time    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Donations and payments ----------------------------------------------------
+-- donations and payments
 CREATE TABLE IF NOT EXISTS donors (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -65,7 +63,7 @@ CREATE TABLE IF NOT EXISTS payments (
   date         TEXT    NOT NULL
 );
 
--- Communication -------------------------------------------------------------
+-- communication
 CREATE TABLE IF NOT EXISTS messages (
   id      INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,
@@ -74,7 +72,7 @@ CREATE TABLE IF NOT EXISTS messages (
   sent_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Events --------------------------------------------------------------------
+-- events
 CREATE TABLE IF NOT EXISTS events (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   title         TEXT    NOT NULL,
@@ -93,7 +91,7 @@ CREATE TABLE IF NOT EXISTS event_registrations (
   UNIQUE (event_id, user_id)
 );
 
--- Volunteers ----------------------------------------------------------------
+-- volunteers
 CREATE TABLE IF NOT EXISTS volunteers (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -120,7 +118,7 @@ CREATE TABLE IF NOT EXISTS volunteer_assignments (
   UNIQUE (volunteer_id, event_id)
 );
 
--- Beneficiaries -------------------------------------------------------------
+-- beneficiaries
 CREATE TABLE IF NOT EXISTS beneficiaries (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   name          TEXT    NOT NULL,
@@ -145,7 +143,7 @@ CREATE TABLE IF NOT EXISTS impact_notes (
   date    TEXT    NOT NULL
 );
 
--- Seed data (runs once) -----------------------------------------------------
+-- seed data (runs once)
 CREATE TABLE IF NOT EXISTS seed_history (
   name   TEXT PRIMARY KEY,
   ran_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP

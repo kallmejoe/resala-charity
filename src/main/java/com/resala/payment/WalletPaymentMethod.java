@@ -1,6 +1,6 @@
 package com.resala.payment;
 
-/** Mobile-wallet payments cost 1.5%; details = an Egyptian mobile number (11 digits starting with 01). */
+// needs an 11 digit phone number that starts with 01, fee is 1.5%
 public class WalletPaymentMethod implements PaymentMethod {
 
     @Override

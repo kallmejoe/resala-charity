@@ -15,10 +15,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.function.Consumer;
 
-/**
- * Receipt window that shows the Decorator pattern live: ticking "Tax section" or "Thank-you note"
- * asks for the receipt again, wrapped in that decorator, and shows the layers.
- */
+// shows the receipt, you can add the tax and thank you parts
 public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
 
     private final Ui ui;
@@ -36,7 +33,6 @@ public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
         thanks.setSelected(withThanks);
     }
 
-    /** Opens the window and waits until it is closed. */
     public static void open(Ui ui, Donation donation, boolean withTax, boolean withThanks) {
         ui.showModal(new ReceiptBuilder(ui, donation, withTax, withThanks));
     }
@@ -86,7 +82,6 @@ public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
         return card;
     }
 
-    /** Asks the model for the receipt with the ticked parts, and names the decorator layers. */
     private void rebuild() {
         String receipt = ui.ask("receipt", "donationId", donation.getId(), "tax", tax.isSelected(), "thanks", thanks.isSelected());
         text.setText(receipt == null ? "" : receipt);

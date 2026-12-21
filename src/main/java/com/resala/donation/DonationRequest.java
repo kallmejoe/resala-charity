@@ -2,10 +2,7 @@ package com.resala.donation;
 
 import java.time.LocalDate;
 
-/**
- * The "data" a user types in to record a donation (helper DTO, not drawn in the diagram).
- * Only the fields for the chosen type are used.
- */
+// what the user typed in the donation form
 public record DonationRequest(long donorId, double amount, LocalDate date, long campaignEventId,
                               String transactionRef, String checkNumber, String bankName,
                               String itemDescription, int quantity) {

@@ -60,7 +60,7 @@ class VolunteerServiceTest {
     void hoursCountAfterTheEventStartsAndCertificateNeedsTwentyHours() {
         Volunteer v = volunteer("Hana", true, true, null);
         VolunteerAssignment a = volunteers.assign(v.getId(), outreach.getId(), "Packing");
-        assertThrows(IllegalStateException.class, () -> volunteers.logHours(a.id(), 5)); // event not started
+        assertThrows(IllegalStateException.class, () -> volunteers.logHours(a.id(), 5));
         events.openEvent(outreach.getId());
         events.startEvent(outreach.getId());
         volunteers.logHours(a.id(), 12);
@@ -93,7 +93,6 @@ class VolunteerServiceTest {
         ResalaFacade facade = new ResalaFacade(TestDb.fresh());
         AppController controller = new AppController(facade);
 
-        // Create an open event and a planned event as admin
         facade.login("admin", "admin");
         EventType outreachType = facade.eventTypes().stream().filter(t -> t.name().equals("Outreach")).findFirst().orElseThrow();
         EventType workshopType = facade.eventTypes().stream().filter(t -> t.name().equals("Workshop")).findFirst().orElseThrow();
@@ -105,7 +104,6 @@ class VolunteerServiceTest {
         Event plannedEvt = facade.createEvent(new EventRequest("Future Drive", LocalDate.now().plusDays(10), "Giza", 20, outreachType.id()));
         facade.logout();
 
-        // Register a fresh user and verify self-service guards before becoming a volunteer
         facade.registerAccount("nadia", "nadia@example.com", "pw123");
         facade.login("nadia", "pw123");
 
@@ -119,7 +117,6 @@ class VolunteerServiceTest {
         long userId = facade.currentUser().getId();
         assertEquals(userId, created.getUserId());
 
-        // Update profile via controller, changing preferences so Outreach is allowed and availability is preserved
         Volunteer updated = (Volunteer) controller.handle("updateMyVolunteer", Map.of(
             "name", "Nadia M. Ali",
             "phone", "01099999999",
@@ -136,11 +133,9 @@ class VolunteerServiceTest {
         assertEquals("Outreach", updated.getPreferredTypes().get(0).name());
         assertTrue(updated.isAvailable());
 
-        // Cannot volunteer for PLANNED event
         assertThrows(IllegalStateException.class,
             () -> controller.handle("volunteerForEvent", Map.of("eventId", plannedEvt.getId(), "task", "Packing")));
 
-        // Can volunteer for OPEN event
         VolunteerAssignment assignment = (VolunteerAssignment) controller.handle("volunteerForEvent", Map.of(
             "eventId", openEvt.getId(),
             "task", "Sorting boxes"
@@ -149,7 +144,6 @@ class VolunteerServiceTest {
         assertEquals(openEvt.getId(), assignment.eventId());
         assertEquals("Sorting boxes", assignment.task());
 
-        // Setting available=false preserves userId and prevents new assignment
         Volunteer unavailable = facade.updateMyVolunteer("Nadia M. Ali", "01099999999", List.of(packingSkill), List.of(), false);
         assertFalse(unavailable.isAvailable());
         assertEquals(userId, unavailable.getUserId());
@@ -173,10 +167,10 @@ class VolunteerServiceTest {
         events.startEvent(outreach.getId());
         volunteers.logHours(a.id(), 3);
         assertThrows(IllegalStateException.class, () -> volunteers.deleteVolunteer(v.getId()));
-        assertEquals(3, volunteers.getAssignment(a.id()).hours()); // the hours are still there
+        assertEquals(3, volunteers.getAssignment(a.id()).hours());
 
         Volunteer fresh = volunteer("NoHours", true, true, null);
-        volunteers.deleteVolunteer(fresh.getId()); // no hours: deleting is still allowed
+        volunteers.deleteVolunteer(fresh.getId());
         assertThrows(IllegalArgumentException.class, () -> volunteers.getVolunteer(fresh.getId()));
     }
 }

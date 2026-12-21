@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Safety net: every action a screen sends ("donate", "openEvent", ...) is known to the AppController. */
+// every action the gui sends exists in the controller
 class ControllerActionsTest {
 
     @Test

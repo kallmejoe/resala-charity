@@ -1,9 +1,6 @@
 package com.resala.event;
 
-/**
- * STATE (like Head First's GumballMachine State): every state answers the same four requests;
- * each concrete state decides what is allowed and which state comes next.
- */
+// state pattern: each state allows or refuses these actions
 public interface EventState {
 
     void open();
@@ -14,6 +11,5 @@ public interface EventState {
 
     void register(long userId);
 
-    /** The name stored in the database: PLANNED, OPEN, ONGOING or COMPLETED. */
     String getName();
 }

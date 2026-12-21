@@ -19,27 +19,17 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+// a popup form
 public final class FormDialog {
 
     private FormDialog() {}
 
     public record Field(String key, String label, Type type, boolean required, Object... options) {}
 
-    /**
-     * WHOLE is a whole number; its options are (initial value, smallest allowed, largest allowed),
-     * e.g. field("rating", "Rating", Type.WHOLE, true, "4", 1, 5). The limits may be left out.
-     * CHOICES is a set of check boxes (pick any number); its options are (all choices, the ones ticked at first),
-     * and its value is the list of ticked choices.
-     */
     public enum Type {
         TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX, CHOICES
     }
 
-    /**
-     * A form that saves itself: the button (named by {@code button}, e.g. "Record check") calls {@code save}
-     * with the typed values. It returns null when it worked (the form closes) or an error message, which is
-     * shown inside the form so nothing typed is lost. Returns true when the values were saved.
-     */
     public static boolean showAndSave(Window owner, String title, String button, List<Field> fields,
                                       Function<Map<String, Object>, String> save) {
         Optional<Map<String, Object>> result;
@@ -49,7 +39,6 @@ public final class FormDialog {
         } else {
             result = showFallbackDialog(owner, title, fields, save);
         }
-        // Esc / backdrop dismiss in ModalOverlay yields null.
         return result != null && result.isPresent();
     }
 
@@ -95,7 +84,6 @@ public final class FormDialog {
                 VBox formBox = new VBox(14);
                 formBox.getStyleClass().add("modal-body");
 
-                // Filled when saving fails, e.g. "already received Food in the last 30 days".
                 saveError.getStyleClass().addAll("auth-banner", "auth-banner-error");
                 saveError.setWrapText(true);
                 saveError.setMaxWidth(Double.MAX_VALUE);
@@ -187,7 +175,7 @@ public final class FormDialog {
                 if (save != null) {
                     String error = save.apply(data);
                     if (error != null) {
-                        saveError.setText(error);   // stay open: the user fixes the value and tries again
+                        saveError.setText(error);
                         saveError.setVisible(true);
                         saveError.setManaged(true);
                         return;
@@ -239,8 +227,6 @@ public final class FormDialog {
             return null;
         });
         Optional<Map<String, Object>> result = dialog.showAndWait();
-        // A failed save shows the error and re-opens the same dialog with the same controls,
-        // so nothing the user typed is lost (the in-app modal keeps the form open the same way).
         while (result.isPresent() && save != null) {
             String error = save.apply(result.get());
             if (error == null) {
@@ -410,10 +396,10 @@ public final class FormDialog {
         return true;
     }
 
-    /** Null when the text is fine for a WHOLE field, otherwise what is wrong with it. */
+    // returns null if the number is ok
     static String wholeNumberProblem(Field field, String text) {
         if (text.isEmpty()) {
-            return null; // an empty optional field; "required" is checked before
+            return null;
         }
         int value;
         try {
@@ -437,8 +423,6 @@ public final class FormDialog {
         if (control instanceof Control c) {
             c.getStyleClass().add("input-error");
         }
-        // One tooltip and one focus listener per control, however many times a save fails
-        // (the tooltip itself is kept as the control's user data).
         Tooltip tooltip = (Tooltip) control.getUserData();
         if (tooltip == null) {
             tooltip = new Tooltip(message);

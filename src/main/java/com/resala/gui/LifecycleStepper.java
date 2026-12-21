@@ -6,10 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-/**
- * Shows where the selected event is in its life: Planned -> Open -> Ongoing -> Completed.
- * The current step is the Event's current State object (Event.getStatus() asks it for its name).
- */
+// shows if the event is planned, open, ongoing or completed
 public class LifecycleStepper extends VBox {
 
     private static final String[] STATES = {"PLANNED", "OPEN", "ONGOING", "COMPLETED"};
@@ -30,7 +27,6 @@ public class LifecycleStepper extends VBox {
         show(null);
     }
 
-    /** Redraws the steps for this event (or a hint when nothing is selected). */
     public void show(Event event) {
         steps.getChildren().clear();
         int current = -1;

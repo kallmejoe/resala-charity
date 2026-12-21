@@ -9,7 +9,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Small text and order rules of the admin pages. */
 class AdminViewTextTest {
 
     @Test

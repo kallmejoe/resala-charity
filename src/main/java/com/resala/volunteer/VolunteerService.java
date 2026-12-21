@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Volunteers module: profiles, assignments to events (CR2), logged hours and certificates (CR3). */
 public class VolunteerService {
 
     private final Connection conn;
@@ -41,8 +40,8 @@ public class VolunteerService {
         saveSkillsAndPreferences(id, data);
     }
 
+    // not allowed if they have hours
     public void deleteVolunteer(long id) {
-        // same rule as unassign: logged hours are a record, so they are never deleted with the volunteer
         if (Db.count(conn, "SELECT COUNT(*) FROM volunteer_assignments WHERE volunteer_id = ? AND hours > 0", id) > 0) {
             throw new IllegalStateException("This volunteer has logged hours, so they cannot be deleted.");
         }
@@ -51,7 +50,6 @@ public class VolunteerService {
         }
     }
 
-    /** CR2: the volunteer must be available, skilled and (if they said so) like this type of event. */
     public VolunteerAssignment assign(long volId, long eventId, String task) {
         Volunteer volunteer = getVolunteer(volId);
         Event event = events.getEvent(eventId);
@@ -77,7 +75,7 @@ public class VolunteerService {
         Db.update(conn, "DELETE FROM volunteer_assignments WHERE id = ?", assignmentId);
     }
 
-    /** Hours count once the event has started (they are verified by the admin who logs them). */
+    // only after the event started
     public void logHours(long assignmentId, int hours) {
         if (hours <= 0) {
             throw new IllegalArgumentException("Hours must be more than zero.");
@@ -90,7 +88,6 @@ public class VolunteerService {
         Db.update(conn, "UPDATE volunteer_assignments SET hours = hours + ? WHERE id = ?", hours, assignmentId);
     }
 
-    /** CR3: a certificate only after Certificate.REQUIRED_HOURS verified hours. */
     public Certificate getCertificate(long volId) {
         int hours = getVolunteer(volId).getTotalHours();
         if (hours < Certificate.REQUIRED_HOURS) {
@@ -99,8 +96,6 @@ public class VolunteerService {
         }
         return new Certificate(volId, hours, LocalDate.now());
     }
-
-    // ---------------------------------------------------------------- queries
 
     public Volunteer getVolunteer(long id) {
         Volunteer v = Db.one(conn, "SELECT id, user_id, name, phone, available FROM volunteers WHERE id = ?",
@@ -140,12 +135,9 @@ public class VolunteerService {
             .orElseThrow(() -> new IllegalArgumentException("Assignment #" + id + " not found."));
     }
 
-    /** Read-only list of skills for forms (editing them is admin-only, through the proxy). */
     public List<Skill> listSkills() {
         return Db.list(conn, "SELECT id, name FROM skills ORDER BY name", rs -> new Skill(rs.getLong(1), rs.getString(2)));
     }
-
-    // ---------------------------------------------------------------- helpers
 
     private static final String SELECT_ASSIGNMENT = "SELECT id, volunteer_id, event_id, task, hours FROM volunteer_assignments";
 

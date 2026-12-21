@@ -12,7 +12,7 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** PROXY: same interface as the real service, but a USER is stopped before reaching it. */
+// only admins get through the proxy
 class AdminProxyTest {
 
     private SessionManager session;
@@ -71,7 +71,7 @@ class AdminProxyTest {
     @Test
     void adminCannotLockThemselvesOutAndTheAuditLogSaysWho() {
         User me = auth.login("admin", "admin");
-        User copy = admin.listUsers().get(0); // a separate copy of the seeded admin (the first user)
+        User copy = admin.listUsers().get(0);
         assertEquals(me.getId(), copy.getId());
         copy.setRole(Role.USER);
         assertThrows(IllegalStateException.class, () -> admin.manageUser(copy));

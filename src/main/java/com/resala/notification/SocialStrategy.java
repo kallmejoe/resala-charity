@@ -1,6 +1,6 @@
 package com.resala.notification;
 
-/** Simulated SOCIAL channel: prints instead of calling a real SOCIAL service. */
+// fake social media post, just prints
 public class SocialStrategy implements NotificationStrategy {
 
     @Override

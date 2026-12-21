@@ -58,10 +58,7 @@ import java.util.function.Consumer;
 import static com.resala.gui.Ui.col;
 import static com.resala.gui.Ui.field;
 
-/**
- * The member portal: clean top navbar + Home (3 kiosk action cards + flat inbox) + Profile.
- * Every user action goes through Ui -> Controller.
- */
+// the pages for normal users
 public class ClientPortalView {
 
     private static final double CONTENT_MAX_WIDTH = 1040;
@@ -118,11 +115,10 @@ public class ClientPortalView {
         Ui.syncIconThemeButton(themeBtn, isDarkTheme.getAsBoolean());
     }
 
-    /** Called when the model changes: rebuild the screen that is showing. */
+    // redraws the page after a change
     public void refresh() {
         updateInboxBadge(ui.list("inbox"));
         if (current != null) {
-            // after an action, stay where the user was instead of jumping back to the top
             double scrollPosition = scroll.getVvalue();
             Donation picked = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
             current.run();
@@ -137,8 +133,6 @@ public class ClientPortalView {
             Platform.runLater(() -> scroll.setVvalue(scrollPosition));
         }
     }
-
-    // ---------------------------------------------------------------- top navbar
 
     private HBox buildTopBar() {
         backBtn = new Button();
@@ -255,11 +249,9 @@ public class ClientPortalView {
         });
     }
 
-    // ---------------------------------------------------------------- home screen
-
     public void showHome() {
         current = this::showHome;
-        donationTable = null;   // the home page has no donation table; refresh() must not touch the old one
+        donationTable = null;
         updateNavState(false);
 
         List<Message> inbox = ui.list("inbox");
@@ -344,7 +336,6 @@ public class ClientPortalView {
         return section;
     }
 
-    /** The inbox rows, the same on the home page and in the profile modal; clicking a row runs onRowClick. */
     private VBox buildInboxListBox(List<Message> inbox, Consumer<Message> onRowClick) {
         VBox listBox = new VBox();
         listBox.getStyleClass().add("inbox-list");
@@ -398,12 +389,10 @@ public class ClientPortalView {
         String text = (channel == null || channel.isBlank()) ? "INFO" : channel.toUpperCase();
         Label pill = new Label(text);
         pill.getStyleClass().add("inbox-channel-pill");
-        pill.setMinWidth(62);   // the same width for EMAIL, SMS and SOCIAL, so the message texts line up
+        pill.setMinWidth(62);
         pill.setAlignment(Pos.CENTER);
         return pill;
     }
-
-    // ---------------------------------------------------------------- inbox popups
 
     private void showMessagePopup(Message m) {
         ui.showModal(new ModalOverlay.ModalCard<Void>() {
@@ -509,10 +498,8 @@ public class ClientPortalView {
         }
     }
 
-    // ---------------------------------------------------------------- kiosk actions
-
     public void donateForm() {
-        Donation[] made = new Donation[1];   // the lambda below fills it; the pay window opens after the form closes
+        Donation[] made = new Donation[1];
         Map<String, Event> campaignChoices = Ui.choices(Ui.campaigns(ui.list("listEvents")), Ui::eventLabel);
         boolean saved = ui.form("Donate", "Continue to payment", f -> {
             Donor me = ui.ask("myDonor");
@@ -532,7 +519,7 @@ public class ClientPortalView {
 
     private void payFor(Donation donation) {
         List<PaymentMethod> methods = ui.list("paymentMethods");
-        Payment p = PaymentWindow.open(ui, donation, methods);   // shows each method's fee live (Strategy)
+        Payment p = PaymentWindow.open(ui, donation, methods);
         if (p == null) {
             ui.info("Your donation is saved as pending. You can pay it any time from your profile.");
         } else if (p.isPaid()) {
@@ -542,11 +529,6 @@ public class ClientPortalView {
         }
     }
 
-    /**
-     * The user's Events screen: every open event with its date, place and type. Events you registered for
-     * show your ticket; the others have a Register button. After registering the list opens again,
-     * so you see the tick at once.
-     */
     private void registerEventForm() {
         while (true) {
             List<Event> open = ui.list("openEvents");
@@ -560,7 +542,7 @@ public class ClientPortalView {
             }
             Event picked = showEventsModal(open, myTickets);
             if (picked == null) {
-                return;   // closed
+                return;
             }
             EventRegistration r = ui.ask("registerForEvent", "eventId", picked.getId());
             if (r != null) {
@@ -569,7 +551,7 @@ public class ClientPortalView {
         }
     }
 
-    /** Shows the open events; returns the one whose Register button was pressed, or null when closed. */
+    // returns the event they want to register for, or null
     private Event showEventsModal(List<Event> open, Map<Long, String> myTickets) {
         return ui.showModal(new ModalOverlay.ModalCard<Event>() {
             private Consumer<Event> closeCallback;
@@ -680,7 +662,6 @@ public class ClientPortalView {
                     }
                 }
                 ui.ok("You joined the volunteer team. Your details are in your profile.");
-                // the facade already told the views to refresh; no second refresh() here
             }
             return created != null;
         }, fields.toArray(com.resala.gui.components.FormDialog.Field[]::new));
@@ -725,7 +706,6 @@ public class ClientPortalView {
                 VBox body = new VBox(16);
                 body.getStyleClass().add("modal-body");
 
-                // Top identity + availability
                 Label nameLabel = new Label(me.getName());
                 nameLabel.getStyleClass().add("vol-hub-name");
                 String phoneText = (me.getPhone() == null || me.getPhone().isBlank()) ? "No phone provided" : me.getPhone();
@@ -738,13 +718,11 @@ public class ClientPortalView {
                 HBox topRow = new HBox(12, nameCol, availPill);
                 topRow.setAlignment(Pos.CENTER_LEFT);
 
-                // Skills & Preferences
                 VBox skillsBlock = labeledChipGroup("Skills",
                     me.getSkills().stream().map(Skill::toString).toList(), "None listed");
                 VBox prefsBlock = labeledChipGroup("Preferred event types",
                     me.getPreferredTypes().stream().map(EventType::toString).toList(), "Any event type");
 
-                // Hours progress toward certificate
                 int hours = me.getTotalHours();
                 double ratio = Math.min(1.0, (double) hours / Certificate.REQUIRED_HOURS);
 
@@ -777,7 +755,6 @@ public class ClientPortalView {
 
                 body.getChildren().addAll(topRow, skillsBlock, prefsBlock, progressCard);
 
-                // Footer actions
                 Button eventBtn = Toolbar.ghost("Volunteer for an event", e -> close(HubAction.VOLUNTEER_EVENT));
                 Button editBtn = Toolbar.ghost("Edit profile", e -> close(HubAction.EDIT_PROFILE));
                 Button certBtn = certificateButton(hours, () -> close(HubAction.CERTIFICATE));
@@ -869,7 +846,6 @@ public class ClientPortalView {
         }
     }
 
-    /** The "Get certificate" button: filled in once the hours are earned, otherwise disabled with a hint. */
     private static Button certificateButton(int hours, Runnable action) {
         boolean earned = hours >= Certificate.REQUIRED_HOURS;
         Button btn = earned
@@ -881,8 +857,6 @@ public class ClientPortalView {
         }
         return btn;
     }
-
-    // ---------------------------------------------------------------- profile screen
 
     public void showProfile() {
         current = this::showProfile;
@@ -974,7 +948,6 @@ public class ClientPortalView {
             col("Campaign", 170, d -> campaignTitle(events, d.getCampaignEventId())),
             col("Status", 110, d -> d.getStatus().name()));
 
-        // Pay only what is still pending; a receipt only for what is paid.
         Button payBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
             Toolbar.ghost("Pay", e -> paySelectedDonation()));
         Button receiptBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PAID,
@@ -1014,7 +987,6 @@ public class ClientPortalView {
         Button volEventBtn = Toolbar.ghost("Volunteer for an event", e -> volunteerForEventForm());
         Button certBtn = certificateButton(hours, () -> showCertificate(me));
 
-        // Volunteer Info Strip
         Label statusPill = Ui.statusPill(me.isAvailable() ? "Available" : "Unavailable", me.isAvailable());
         String phoneDisplay = (me.getPhone() == null || me.getPhone().isBlank()) ? "—" : me.getPhone();
         String hoursDisplay = earned ? (hours + " h (Earned)") : (hours + " / " + Certificate.REQUIRED_HOURS + " h");
@@ -1048,8 +1020,6 @@ public class ClientPortalView {
             assignments);
     }
 
-    // ---------------------------------------------------------------- profile donation helpers
-
     private void paySelectedDonation() {
         Donation selected = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
@@ -1078,9 +1048,6 @@ public class ClientPortalView {
         }
     }
 
-    // ---------------------------------------------------------------- shared UI helpers
-
-    /** The campaign a donation was given for, or "" when none. */
     private static String campaignTitle(List<Event> all, long eventId) {
         for (Event e : all) {
             if (e.getId() == eventId) {
@@ -1090,7 +1057,6 @@ public class ClientPortalView {
         return "";
     }
 
-    /** The same event name as everywhere else; the state has its own column, drawn as a pill. */
     private static String eventLabelFor(List<Event> all, long eventId) {
         for (Event e : all) {
             if (e.getId() == eventId) {

@@ -3,7 +3,7 @@ package com.resala.command;
 import com.resala.beneficiary.BeneficiaryService;
 import com.resala.beneficiary.Distribution;
 
-/** Records aid given to a beneficiary; undo deletes that record. */
+// gives aid to a family, undo deletes it
 public class RecordDistributionCommand implements Command {
 
     private final BeneficiaryService receiver;

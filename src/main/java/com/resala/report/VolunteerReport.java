@@ -27,7 +27,6 @@ public class VolunteerReport extends ReportGenerator {
         return s.isEmpty() ? "No volunteers yet." : s.toString().trim();
     }
 
-    /** Hook override: a list of people needs no money totals. */
     @Override
     protected boolean includeTotals() {
         return false;

@@ -3,7 +3,7 @@ package com.resala.command;
 import com.resala.volunteer.VolunteerAssignment;
 import com.resala.volunteer.VolunteerService;
 
-/** Assigns a volunteer to an event; undo takes the assignment back. */
+// assigns a volunteer to an event, undo removes them
 public class AssignVolunteerCommand implements Command {
 
     private final VolunteerService receiver;

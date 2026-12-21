@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
+// a table with search and sorting
 public final class DataTable<T> {
-
 
     private final TableView<T> tableView;
 
@@ -34,7 +34,7 @@ public final class DataTable<T> {
         return tableView;
     }
 
-    /** A normal text cell, except that a status such as PENDING is drawn as a coloured "Pending" pill. */
+    // shows statuses as colored labels
     private static class StatusAwareCell<T> extends TableCell<T, String> {
         @Override
         protected void updateItem(String item, boolean empty) {
@@ -47,7 +47,6 @@ public final class DataTable<T> {
             } else if (tone == null) {
                 setText(item);
                 setGraphic(null);
-                // a long text may be cut off with "...", so hovering shows all of it
                 if (item.length() > 15) {
                     setTooltip(new Tooltip(item));
                 }
@@ -60,7 +59,6 @@ public final class DataTable<T> {
         }
     }
 
-    /** The colour of a status word, or null when the cell is not a status. */
     static String toneOf(String cell) {
         if (cell == null) {
             return null;
@@ -83,7 +81,6 @@ public final class DataTable<T> {
         }
     }
 
-    /** PENDING -> Pending, IN_KIND -> In kind. */
     public static String niceWord(String word) {
         if (word == null || word.isEmpty()) {
             return "";
@@ -92,10 +89,7 @@ public final class DataTable<T> {
         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
-    /**
-     * Sorting a column: "1,000.00 EGP" comes after "200.00 EGP", and "#10" after "#9".
-     * Two cells that both look like a number are compared as numbers; anything else as text.
-     */
+    // compares numbers as numbers, not as text
     static int compareCells(String a, String b) {
         Double x = numberIn(a);
         Double y = numberIn(b);
@@ -107,7 +101,6 @@ public final class DataTable<T> {
         return left.compareToIgnoreCase(right);
     }
 
-    /** The number in "1,250.50 EGP", "#12" or "7", or null when the cell is not just a number (e.g. a date). */
     private static Double numberIn(String cell) {
         if (cell == null) {
             return null;
@@ -118,7 +111,7 @@ public final class DataTable<T> {
         }
         int space = text.indexOf(' ');
         if (space > 0) {
-            text = text.substring(0, space); // drop a unit such as "EGP" or "h"
+            text = text.substring(0, space);
         }
         text = text.replace(",", "");
         if (!text.matches("-?\\d+(\\.\\d+)?")) {

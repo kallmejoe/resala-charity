@@ -16,12 +16,11 @@ import javafx.stage.Stage;
 
 import java.util.function.Consumer;
 
-// Small read-only text popup used by receipts, statements and reports.
+// shows a receipt or a report
 public final class PreviewDialog {
 
     private PreviewDialog() {}
 
-    /** Shows the preview in the window's in-app overlay (the scene property set by MainWindow). */
     public static void show(Stage stage, String title, String text) {
         Object overlay = stage == null || stage.getScene() == null ? null
             : stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY);
@@ -39,7 +38,7 @@ public final class PreviewDialog {
                     card.getStyleClass().add("modal-card");
                     card.setMaxWidth(700);
                     card.setMinWidth(560);
-                    card.setMaxHeight(Region.USE_PREF_SIZE);   // as tall as the text needs, no empty space below
+                    card.setMaxHeight(Region.USE_PREF_SIZE);
 
                     HBox header = new HBox();
                     header.getStyleClass().add("modal-header");
@@ -65,7 +64,6 @@ public final class PreviewDialog {
                     area.setEditable(false);
                     area.setWrapText(true);
                     area.getStyleClass().add("preview-area");
-                    // a certificate needs a few lines, a report many: the box fits the text and long ones scroll
                     area.setPrefRowCount(Math.min(20, Math.max(4, text.split("\n").length + 1)));
                     VBox.setVgrow(area, Priority.ALWAYS);
 

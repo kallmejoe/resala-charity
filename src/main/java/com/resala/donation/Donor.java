@@ -1,6 +1,6 @@
 package com.resala.donation;
 
-/** A person or organisation that donates. userId links the donor to a login account (0 = none). */
+// user id is 0 if the donor has no account
 public class Donor {
 
     private long id;

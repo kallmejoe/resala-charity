@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Whole-number fields are checked in the form, with the field's name in the message. */
 class FormDialogTest {
 
     private final Field rating = new Field("rating", "Rating", Type.WHOLE, true, "4", 1, 5);

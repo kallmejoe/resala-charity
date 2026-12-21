@@ -5,10 +5,7 @@ import com.resala.auth.User;
 
 import java.util.List;
 
-/**
- * PROXY (Head First's protection proxy): same interface as the real service, but checks that the
- * logged-in user is an admin before passing each call on.
- */
+// proxy pattern: checks that the user is an admin, then calls the real service
 public class AdminServiceProxy implements AdminService {
 
     private final RealAdminService real;

@@ -6,12 +6,12 @@ import com.resala.core.Db;
 
 import java.sql.Connection;
 
-/** Concrete observer: writes every event change into the audit log. */
+// observer pattern: writes event changes in the audit log
 public class AuditObserver implements EventObserver {
 
     private final EventSubject subject;
     private final Connection conn;
-    private final SessionManager session; // to write who made the change
+    private final SessionManager session;
 
     public AuditObserver(EventSubject subject, Connection conn, SessionManager session) {
         this.subject = subject;

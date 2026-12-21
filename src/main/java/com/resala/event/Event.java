@@ -4,13 +4,9 @@ import com.resala.admin.EventType;
 
 import java.time.LocalDate;
 
-/**
- * STATE context (like Head First's GumballMachine): holds one object per state plus the current one,
- * and delegates open / start / complete / register to the current state.
- */
+// state pattern: the current state decides what we can do
 public class Event {
 
-    /** The four lifecycle names, shared by the state objects, the services and the screens. */
     public static final String PLANNED = "PLANNED";
     public static final String OPEN = "OPEN";
     public static final String ONGOING = "ONGOING";
@@ -68,7 +64,6 @@ public class Event {
     public EventState getOngoingState() { return ongoingState; }
     public EventState getCompletedState() { return completedState; }
 
-    /** Current state name, e.g. OPEN. */
     public String getStatus() {
         return state.getName();
     }

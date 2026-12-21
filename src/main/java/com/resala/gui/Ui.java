@@ -47,19 +47,13 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/**
- * Small helper the views share (not a pattern): sends user actions to the Controller, shows errors as
- * toasts, and builds the common widgets (tables, sections, icons, forms).
- */
+// helper methods for the gui
 public class Ui {
 
-    /** While a saving form is open, errors go into the form instead of a toast. */
     private boolean showErrorsInForm;
     private String lastError;
     private String formError;
 
-
-    // Lucide-style 24x24 SVG path data (crisp vector icons, zero emojis)
     public static final String ICON_MOON = "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z";
     public static final String ICON_SUN = "M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41 M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z";
     public static final String ICON_UNDO = "M3 7v6h6 M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13";
@@ -86,9 +80,7 @@ public class Ui {
         this.controller = controller;
     }
 
-    // ---------------------------------------------------------------- talking to the controller
-
-    /** Runs an action and returns its result, or null if it failed (the error is shown to the user). */
+    // returns null and shows the error if it fails
     @SuppressWarnings("unchecked")
     public <T> T ask(String action, Object... keyValues) {
         try {
@@ -99,10 +91,7 @@ public class Ui {
         }
     }
 
-    /**
-     * Like ask, but a failure shows nothing: the screen shows {@link #lastError()} itself
-     * (the login screen puts it in its red banner, so it is not shown twice).
-     */
+    // same, but the login screen shows the error itself
     @SuppressWarnings("unchecked")
     public <T> T askQuietly(String action, Object... keyValues) {
         lastError = null;
@@ -114,12 +103,11 @@ public class Ui {
         }
     }
 
-    /** The message of the last askQuietly that failed. */
     public String lastError() {
         return lastError;
     }
 
-    /** Runs an action; true if it worked. */
+    // returns true if it worked
     public boolean run(String action, Object... keyValues) {
         try {
             controller.handle(action, map(keyValues));
@@ -130,7 +118,6 @@ public class Ui {
         }
     }
 
-    /** Runs a query that returns a list; an empty list if it failed. */
     public <T> List<T> list(String action, Object... keyValues) {
         List<T> result = ask(action, keyValues);
         return result == null ? List.of() : result;
@@ -144,9 +131,7 @@ public class Ui {
         return m;
     }
 
-    // ---------------------------------------------------------------- feedback and dialogs
-
-    /** The message to show the user for an error (never a raw database error or Java class name). */
+    // don't show database errors to the user
     private static String messageOf(Throwable e) {
         Throwable t = e;
         while (t.getCause() != null && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
@@ -154,7 +139,7 @@ public class Ui {
         }
         String message = t.getMessage();
         if (message == null || message.startsWith("Database error") || message.startsWith("java.")) {
-            System.err.println("[UI] " + t);   // the details are for us, not for the user
+            System.err.println("[UI] " + t);
             message = "Something went wrong. Please check the values and try again.";
         }
         return message;
@@ -171,17 +156,13 @@ public class Ui {
     public void error(Throwable e) {
         String message = messageOf(e);
         if (showErrorsInForm) {
-            formError = message;   // an open form shows it (see form(title, save, fields))
+            formError = message;
             return;
         }
         toast.show(stage, message, Toast.Type.ERROR);
     }
 
-    /**
-     * A form that stays open until {@code save} works. {@code button} names what the form does
-     * ("Record check", "Create event", "Save"). Inside {@code save}, use ask/run as usual and
-     * return true when it worked: an error does not pop up as a toast, it is shown in the form instead.
-     */
+    // stays open if saving fails
     public boolean form(String title, String button, Predicate<Map<String, Object>> save, FormDialog.Field... fields) {
         return FormDialog.showAndSave(stage, title, button, List.of(fields), values -> {
             formError = null;
@@ -197,12 +178,10 @@ public class Ui {
         });
     }
 
-    /** Asks before an action; {@code action} is the text of the button that does it, e.g. "Start event". */
     public boolean confirm(String title, String message, String action) {
         return confirmDialog.ask(stage, title, message, action, false);
     }
 
-    /** Like confirm, for something that removes or ends something (delete, cancel, disable): the button is red. */
     public boolean confirmDanger(String title, String message, String action) {
         return confirmDialog.ask(stage, title, message, action, true);
     }
@@ -211,7 +190,6 @@ public class Ui {
         PreviewDialog.show(stage, title, text);
     }
 
-    /** Shows a custom in-app modal card on the window's overlay, or returns null if unavailable. */
     public <T> T showModal(ModalOverlay.ModalCard<T> card) {
         Object overlay = stage == null || stage.getScene() == null ? null
             : stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY);
@@ -225,7 +203,6 @@ public class Ui {
         return new FormDialog.Field(key, label, type, required, options);
     }
 
-    /** The items whose text is in the ticked list of a CHOICES field. */
     public static <T> List<T> pickAll(List<T> items, Object ticked) {
         List<T> picked = new ArrayList<>();
         if (ticked instanceof List<?> names) {
@@ -238,7 +215,6 @@ public class Ui {
         return picked;
     }
 
-    /** The text of each item, for a CHOICES field. */
     public static <T> List<String> names(List<T> items) {
         List<String> names = new ArrayList<>();
         for (T item : items) {
@@ -247,10 +223,7 @@ public class Ui {
         return names;
     }
 
-    /**
-     * The text to show for each item in a drop-down, mapped back to the item (so no "#12" ids are shown).
-     * Two items with the same text get " (2)", " (3)" added so each choice stays unique.
-     */
+    // adds (2), (3) if two items have the same name
     public static <T> Map<String, T> choices(List<T> items, Function<T, String> label) {
         Map<String, T> map = new LinkedHashMap<>();
         for (T item : items) {
@@ -266,13 +239,12 @@ public class Ui {
         return map;
     }
 
-    /** The one way an event is named everywhere: "Iftar drive · 2026-12-31 · Dokki branch". */
     public static String eventLabel(Event e) {
         String place = e.getLocation() == null || e.getLocation().isBlank() ? "" : " · " + e.getLocation();
         return e.getTitle() + " · " + e.getDate() + place;
     }
 
-    /** Events a donation can be given for: not finished yet. */
+    // events that are not finished
     public static List<Event> campaigns(List<Event> events) {
         List<Event> open = new ArrayList<>();
         for (Event e : events) {
@@ -283,15 +255,12 @@ public class Ui {
         return open;
     }
 
-    /** Finds the item whose text matches what the user picked in a combo box. */
     public static <T> T pick(List<T> items, Object chosen) {
         if (chosen == null) {
             return null;
         }
         return items.stream().filter(i -> i.toString().equals(chosen.toString())).findFirst().orElse(null);
     }
-
-    // ---------------------------------------------------------------- icons & theme toggle
 
     public static Node icon(String svgPathData, double size) {
         SVGPath path = new SVGPath();
@@ -308,7 +277,7 @@ public class Ui {
         return box;
     }
 
-    /** Syncs .dark-theme onto JavaFX ComboBox/DatePicker PopupWindows so dropdown lists stay readable. */
+    // makes drop-down lists dark too
     public static void attachDarkPopupSync(ComboBoxBase<?> control) {
         if (control == null) {
             return;
@@ -359,8 +328,6 @@ public class Ui {
         btn.setTooltip(new Tooltip(dark ? "Switch to light mode" : "Switch to dark mode"));
     }
 
-    // ---------------------------------------------------------------- widgets
-
     public record Column<T>(String name, int width, Function<T, String> text) {}
 
     public static <T> Column<T> col(String name, int width, Function<T, String> text) {
@@ -398,12 +365,10 @@ public class Ui {
         return itemCount == 0 ? 136 : Math.min(420, 38 + 34 * itemCount + 6);
     }
 
-    /** Flat section without nested box-inside-box borders: section title + content. */
     public static VBox section(String title, Node... children) {
         return sectionWithActions(title, null, children);
     }
 
-    /** Flat section without nested box-inside-box borders: section title + right action bar + content. */
     public static VBox sectionWithActions(String title, Node actionBar, Node... children) {
         VBox box = new VBox(8);
         box.getStyleClass().add("flat-section");
@@ -429,7 +394,6 @@ public class Ui {
         return box;
     }
 
-    /** Changes the title of a section made by section()/sectionWithActions(), e.g. to name the selected row. */
     public static void setSectionTitle(VBox section, String title) {
         for (Node child : section.getChildren()) {
             if (child instanceof HBox header && header.getStyleClass().contains("section-header")) {
@@ -443,11 +407,10 @@ public class Ui {
         }
     }
 
-    /** Single-row horizontal action panel with title + subtitle on left and controls on right. */
     public static HBox inlinePanel(String title, String subtitle, Node... rightControls) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("section-title");
-        titleLabel.setMinWidth(Region.USE_PREF_SIZE);   // the title is never cut to "Messagi..."
+        titleLabel.setMinWidth(Region.USE_PREF_SIZE);
         VBox textCol = new VBox(3, titleLabel);
         textCol.setMinWidth(170);
         if (subtitle != null && !subtitle.isBlank()) {
@@ -465,7 +428,6 @@ public class Ui {
         return row;
     }
 
-    /** Equal-peer clickable horizontal card tile (e.g. Dashboard reports). */
     public static HBox actionTile(String svgPathData, String title, String subtitle, Runnable action) {
         StackPane iconWrap = new StackPane(icon(svgPathData, 18));
         iconWrap.getStyleClass().add("action-tile-icon");
@@ -505,10 +467,6 @@ public class Ui {
         return pill;
     }
 
-    /**
-     * A row of stat cards that wraps onto a second line when the window is too narrow,
-     * so a value like "20,500.00 EGP" is never cut to "20,500....".
-     */
     public static TilePane stats(String... labelValuePairs) {
         TilePane grid = new TilePane(12, 12);
         grid.getStyleClass().add("stat-grid");
@@ -523,7 +481,6 @@ public class Ui {
         return grid;
     }
 
-    /** Uses as many columns as fit (each card as wide as its widest value needs) and shares the width out. */
     private static void fitStatCards(TilePane grid, double width) {
         int count = grid.getChildren().size();
         if (count == 0 || width <= 0) {
@@ -546,7 +503,7 @@ public class Ui {
         return l;
     }
 
-    /** The database keeps times in UTC ("2026-12-18 13:05:02"); show them in local time ("2026-12-18 15:05"). */
+    // the database saves utc time
     public static String localTime(String utc) {
         if (utc == null || utc.isBlank()) {
             return "";
@@ -556,7 +513,7 @@ public class Ui {
             return time.atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.systemDefault())
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         } catch (DateTimeParseException e) {
-            return utc; // not in the usual form: show it as it is
+            return utc;
         }
     }
 
@@ -568,7 +525,6 @@ public class Ui {
         return String.format("%,.2f EGP", amount);
     }
 
-    /** The certificate text, with the volunteer's name (the model's Certificate only knows the volunteer id). */
     public static String certificateText(Certificate c, String name) {
         return "CERTIFICATE OF APPRECIATION\n\n"
             + "Resala Charity thanks " + name + "\n"
@@ -576,10 +532,6 @@ public class Ui {
             + "Issued " + c.issueDate() + ".";
     }
 
-    /**
-     * A donation in words, with the same money format as the rest of the screens ("1,500.00 EGP").
-     * Donation.describe() in the model writes "1500.00 EGP"; receipts and reports still use that one.
-     */
     public static String describe(Donation d) {
         if (d instanceof CheckDonation c) {
             return "Check #" + c.getCheckNumber() + " from " + c.getBankName() + " for " + money(d.getAmount());

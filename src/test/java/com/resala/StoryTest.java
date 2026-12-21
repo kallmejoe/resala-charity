@@ -24,10 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * The three stories from the reading guide, run end to end through the real Controller and Facade
- * (the same path the screens use), on a fresh database.
- */
+// tests full stories, the same way the gui does it
 class StoryTest {
 
     private ResalaFacade facade;
@@ -55,19 +52,19 @@ class StoryTest {
     void storyA_donorGives500OnlineByCard() {
         call("login", "username", "user", "password", "user");
         Donor me = call("myDonor");
-        Donation donation = call("donate", "type", "ONLINE", "donorId", me.getId(), "amount", "500"); // Factory Method
+        Donation donation = call("donate", "type", "ONLINE", "donorId", me.getId(), "amount", "500");
         assertEquals(DonationStatus.PENDING, donation.getStatus());
 
         assertThrows(IllegalArgumentException.class,
-            () -> call("pay", "donationId", donation.getId(), "method", "CARD", "details", "123"));      // Strategy validate
+            () -> call("pay", "donationId", donation.getId(), "method", "CARD", "details", "123"));
         Payment p = call("pay", "donationId", donation.getId(), "method", "CARD", "details", "4111111111111111");
-        assertTrue(p.isPaid());                                                                        // Adapter -> provider
-        assertEquals(13.75, p.getFee(), 1e-9);                                                         // card fee 2.75%
+        assertTrue(p.isPaid());
+        assertEquals(13.75, p.getFee(), 1e-9);
         assertEquals(DonationStatus.PAID, facade.myDonations().get(0).getStatus());
 
-        String receipt = call("receipt", "donationId", donation.getId(), "tax", true, "thanks", true);  // Decorator
+        String receipt = call("receipt", "donationId", donation.getId(), "tax", true, "thanks", true);
         assertTrue(receipt.contains("Tax section") && receipt.contains("Thank you"));
-        List<Message> inbox = call("inbox");                                                           // Strategy (email)
+        List<Message> inbox = call("inbox");
         assertTrue(inbox.get(0).text().startsWith("Thank you"));
         String statement = call("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
         assertTrue(statement.endsWith("Total: 500.00 EGP"));
@@ -79,7 +76,7 @@ class StoryTest {
         call("login", "username", "admin", "password", "admin");
         Event event = call("createEvent", "title", "Ramadan food boxes", "date", LocalDate.now().plusDays(5),
             "location", "Giza", "capacity", "30");
-        assertEquals("PLANNED", event.getStatus());                                                    // State
+        assertEquals("PLANNED", event.getStatus());
         call("openEvent", "id", event.getId());
         call("logout");
 
@@ -90,13 +87,13 @@ class StoryTest {
 
         call("login", "username", "admin", "password", "admin");
         call("updateEvent", "id", event.getId(), "title", event.getTitle(), "date", LocalDate.now().plusDays(6),
-            "location", "Giza", "capacity", "30");                                                     // Observer
+            "location", "Giza", "capacity", "30");
         List<AuditLog> audit = call("auditLog");
         assertTrue(audit.stream().anyMatch(a -> a.action().contains("date changed")));
         call("startEvent", "id", event.getId());
         call("markAttended", "registrationId", ticket.id());
         call("completeEvent", "id", event.getId());
-        assertThrows(RuntimeException.class, () -> call("openEvent", "id", event.getId()));          // completed is final
+        assertThrows(RuntimeException.class, () -> call("openEvent", "id", event.getId()));
         call("logout");
 
         call("login", "username", "user", "password", "user");
@@ -107,7 +104,7 @@ class StoryTest {
     @Test
     void storyC_adminWorksThenUndoes() {
         call("login", "username", "user", "password", "user");
-        assertThrows(IllegalStateException.class, () -> call("addLookup", "table", "skills", "name", "Driving")); // Proxy
+        assertThrows(IllegalStateException.class, () -> call("addLookup", "table", "skills", "name", "Driving"));
         call("logout");
 
         call("login", "username", "admin", "password", "admin");
@@ -116,17 +113,17 @@ class StoryTest {
 
         NeedType food = facade.needTypes().stream().filter(n -> n.name().equals("Food")).findFirst().orElseThrow();
         Beneficiary family = call("addBeneficiary", "name", "Hassan family", "familySize", "5", "needType", food, "needLevel", "4");
-        call("giveAid", "beneficiaryId", family.getId(), "item", "Food", "quantity", "2");          // Command
+        call("giveAid", "beneficiaryId", family.getId(), "item", "Food", "quantity", "2");
         assertEquals(1, facade.aidHistory(family.getId()).size());
         assertEquals("give 2 Food to beneficiary #" + family.getId(), call("nextUndo"));
         call("undo");
         assertEquals(0, facade.aidHistory(family.getId()).size());
 
-        for (String type : List.of("DONATIONS", "VOLUNTEERS", "IMPACT")) {                           // Template Method
+        for (String type : List.of("DONATIONS", "VOLUNTEERS", "IMPACT")) {
             String report = call("report", "type", type);
             assertTrue(report.startsWith("RESALA CHARITY") && report.endsWith("-- end of report --"));
         }
-        call("setChannel", "channel", "SMS");                                                         // Strategy at runtime
+        call("setChannel", "channel", "SMS");
         long userId = facade.users().stream().filter(u -> u.getUsername().equals("user")).findFirst().orElseThrow().getId();
         call("sendMessage", "userId", userId, "text", "Your food box is ready");
         call("logout");

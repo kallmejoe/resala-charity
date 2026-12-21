@@ -11,10 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Events module. OBSERVER concrete subject (like Head First's WeatherData): every change is pushed to the
- * registered observers. The open / start / complete rules live in the Event's STATE objects.
- */
+// observer pattern: tells the observers when an event changes
 public class EventService implements EventSubject {
 
     private final Connection conn;
@@ -23,8 +20,6 @@ public class EventService implements EventSubject {
     public EventService(Connection conn) {
         this.conn = conn;
     }
-
-    // ---------------------------------------------------------------- observer
 
     @Override
     public void registerObserver(EventObserver o) {
@@ -45,8 +40,6 @@ public class EventService implements EventSubject {
         }
     }
 
-    // ---------------------------------------------------------------- events
-
     public Event createEvent(EventRequest data) {
         validate(data);
         if (data.date().isBefore(LocalDate.now())) {
@@ -60,7 +53,6 @@ public class EventService implements EventSubject {
         return event;
     }
 
-    /** CR4: if anything changes, every registered attendee is told automatically. */
     public void updateEvent(long id, EventRequest data) {
         validate(data);
         Event before = getEvent(id);
@@ -83,9 +75,9 @@ public class EventService implements EventSubject {
         notifyObservers(after, change);
     }
 
+    // not allowed after the event started
     public void deleteEvent(long id) {
         Event event = getEvent(id);
-        // An event that already ran keeps its history (volunteer hours, attendance).
         if (Event.ONGOING.equals(event.getStatus()) || Event.COMPLETED.equals(event.getStatus())) {
             throw new IllegalStateException("An event that has started cannot be deleted.");
         }
@@ -95,7 +87,7 @@ public class EventService implements EventSubject {
 
     public void openEvent(long id) {
         Event event = getEvent(id);
-        event.open();                      // State: the current state decides if this is allowed
+        event.open();
         saveStatusAndNotify(event, "Registration is now open.");
     }
 
@@ -111,7 +103,7 @@ public class EventService implements EventSubject {
         saveStatusAndNotify(event, "The event is completed. Thank you for joining!");
     }
 
-    /** Free registration with a ticket code. The event's state decides if registering is allowed. */
+    // the state says if we can register, then we check the capacity
     public EventRegistration register(long eventId, long userId) {
         Event event = getEvent(eventId);
         event.register(userId);
@@ -142,8 +134,6 @@ public class EventService implements EventSubject {
             + (event.getLocation() == null ? "" : " at " + event.getLocation()) + ".");
     }
 
-    // ---------------------------------------------------------------- queries
-
     public Event getEvent(long id) {
         return Db.one(conn, SELECT_EVENT + " WHERE e.id = ?", this::event, id)
             .orElseThrow(() -> new IllegalArgumentException("Event #" + id + " not found."));
@@ -170,14 +160,10 @@ public class EventService implements EventSubject {
             .orElseThrow(() -> new IllegalArgumentException("Registration #" + id + " not found."));
     }
 
-    /** Read-only list of event types for forms (editing them is admin-only, through the proxy). */
     public List<EventType> listEventTypes() {
         return Db.list(conn, "SELECT id, name FROM event_types ORDER BY name", rs -> new EventType(rs.getLong(1), rs.getString(2)));
     }
 
-    // ---------------------------------------------------------------- helpers
-
-    /** Saves the event's new state, then tells every observer (Observer pattern). */
     private void saveStatusAndNotify(Event event, String message) {
         Db.update(conn, "UPDATE events SET status = ? WHERE id = ?", event.getStatus(), event.getId());
         notifyObservers(event, message);

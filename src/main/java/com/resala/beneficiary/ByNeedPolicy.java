@@ -4,11 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Shares follow need: weight = need level x family size.
- * Each family first gets the whole part of its share; the items left over go one by one
- * to the families with the biggest fraction left (largest-remainder rounding).
- */
+// more items for bigger families with higher need
 public class ByNeedPolicy implements DistributionPolicy {
 
     @Override
@@ -23,7 +19,7 @@ public class ByNeedPolicy implements DistributionPolicy {
             weightSum += weight(b);
         }
 
-        // 1. whole part of each share
+        // first give each family the whole part of its share
         int n = people.size();
         int[] qty = new int[n];
         double[] fraction = new double[n];
@@ -35,7 +31,7 @@ public class ByNeedPolicy implements DistributionPolicy {
             given += qty[i];
         }
 
-        // 2. hand out the leftover items, one each, biggest fraction first
+        // then give the leftover items to the biggest fractions
         for (int left = total - given; left > 0; left--) {
             int best = 0;
             for (int i = 1; i < n; i++) {
@@ -44,10 +40,10 @@ public class ByNeedPolicy implements DistributionPolicy {
                 }
             }
             qty[best]++;
-            fraction[best] = -1; // this family already got its extra item
+            fraction[best] = -1;
         }
 
-        // 3. keep only families that get something
+        // skip families that got nothing
         for (int i = 0; i < n; i++) {
             if (qty[i] > 0) {
                 out.put(people.get(i), qty[i]);

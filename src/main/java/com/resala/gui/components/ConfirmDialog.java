@@ -16,13 +16,9 @@ import javafx.stage.Window;
 
 import java.util.function.Consumer;
 
+// asks "are you sure?"
 public class ConfirmDialog {
 
-    /**
-     * Asks before an action. {@code action} names the button that does it ("Start event", "Delete");
-     * {@code danger} draws it red. The other button is always "Go back", so it is never unclear
-     * (a "Cancel donation" dialog used to have both "Cancel" and "Confirm").
-     */
     public boolean ask(Window owner, String title, String message, String action, boolean danger) {
         if (owner instanceof Stage stage && stage.getScene() != null
                 && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {

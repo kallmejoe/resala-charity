@@ -1,6 +1,6 @@
 package com.resala.donation;
 
-/** DECORATOR concrete component: the plain receipt that decorators wrap. */
+// decorator pattern: the plain receipt
 public class BasicReceipt extends Receipt {
 
     private final Donation donation;

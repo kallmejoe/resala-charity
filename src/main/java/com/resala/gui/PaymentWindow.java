@@ -19,10 +19,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Pay window that shows the Strategy pattern live: picking cash, card or wallet swaps the PaymentMethod,
- * and its own fee() and validate() update the total and the check of the typed details.
- */
+// shows the fee of each payment method
 public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
 
     private final Ui ui;
@@ -42,7 +39,6 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         this.methods = methods;
     }
 
-    /** Opens the window; returns the payment, or null if the user closed it. */
     public static Payment open(Ui ui, Donation donation, List<PaymentMethod> methods) {
         return ui.showModal(new PaymentWindow(ui, donation, methods));
     }
@@ -119,7 +115,6 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         return choice.getSelectedToggle() == null ? null : (PaymentMethod) choice.getSelectedToggle().getUserData();
     }
 
-    /** Shows the chosen strategy's fee and total, and whether the typed details pass its validate(). */
     private void update() {
         PaymentMethod method = chosen();
         if (method == null) {
@@ -145,7 +140,7 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
             + "\nTotal charged: " + Ui.money(donation.getAmount() + fee));
     }
 
-    /** "1234567812345678" becomes "1234 5678 1234 5678" while typing a card number. */
+    // adds a space after every 4 digits and keeps the cursor in place
     private void groupCardDigits() {
         PaymentMethod method = chosen();
         if (method == null || !method.getName().equalsIgnoreCase("CARD")) {
@@ -163,8 +158,6 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         if (grouped.toString().equals(current)) {
             return;
         }
-        // Keep the caret where the user was typing: count the digits before it and map
-        // that count into the grouped text, instead of always jumping to the end.
         int caret = details.getCaretPosition();
         int digitsBefore = 0;
         for (int i = 0; i < caret && i < current.length(); i++) {

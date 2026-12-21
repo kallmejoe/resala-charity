@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** STRATEGY: the Notifier delegates to whichever channel is set, and the channel can change at runtime. */
+// we can change the channel while running
 class NotifierStrategyTest {
 
     @Test

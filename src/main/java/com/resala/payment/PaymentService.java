@@ -11,10 +11,7 @@ import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Payment module. STRATEGY context for PaymentMethod (setMethod) and ADAPTER client of PaymentGateway.
- * A successful payment marks the donation as paid.
- */
+// pays donations with the chosen method
 public class PaymentService {
 
     private final Connection conn;
@@ -36,7 +33,6 @@ public class PaymentService {
         return method;
     }
 
-    /** Charges an online donation with the current payment method. A failed charge is saved as FAILED. */
     public Payment pay(long donationId, double amount) {
         if (method == null) {
             throw new IllegalStateException("Choose a payment method first.");

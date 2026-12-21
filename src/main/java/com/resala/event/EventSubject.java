@@ -1,6 +1,6 @@
 package com.resala.event;
 
-/** OBSERVER subject (like Head First's Subject): observers register here to hear about event changes. */
+// observer pattern: observers register here
 public interface EventSubject {
 
     void registerObserver(EventObserver o);

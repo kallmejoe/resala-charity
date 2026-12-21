@@ -11,10 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Beneficiaries module. STRATEGY context: the DistributionPolicy decides how items are split.
- * The "item" of a distribution is the kind of aid (a need type such as Food or Clothing).
- */
+// strategy pattern: the policy decides how to split the items
 public class BeneficiaryService {
 
     private static final int DAYS_BETWEEN_SAME_AID = 30;
@@ -45,8 +42,8 @@ public class BeneficiaryService {
         }
     }
 
+    // not allowed if they already got aid
     public void deleteBeneficiary(long id) {
-        // CR5: keep the aid history, so a beneficiary who received aid cannot be deleted
         if (Db.count(conn, "SELECT COUNT(*) FROM distributions WHERE beneficiary_id = ?", id) > 0) {
             throw new IllegalStateException("This beneficiary has an aid history and cannot be deleted.");
         }
@@ -63,12 +60,12 @@ public class BeneficiaryService {
         return policy;
     }
 
-    /** Splits `quantity` units of an aid type between the beneficiaries who need it and may receive it now. */
+    // split the items between everyone who needs them
     public List<Distribution> distribute(String itemTyped, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be more than zero.");
         }
-        String item = itemTyped == null ? "" : itemTyped.trim(); // " Food " is the same item as "Food"
+        String item = itemTyped == null ? "" : itemTyped.trim();
         List<Beneficiary> eligible = listBeneficiaries().stream()
             .filter(b -> b.getNeedType() != null && b.getNeedType().name().equalsIgnoreCase(item))
             .filter(b -> canReceive(b.getId(), item))
@@ -97,21 +94,19 @@ public class BeneficiaryService {
         return new Distribution(id, beneficiaryId, donationId, item.trim(), quantity, today);
     }
 
-    /** Used by RecordDistributionCommand.undo(). */
     public void deleteDistribution(long id) {
         Db.update(conn, "DELETE FROM distributions WHERE id = ?", id);
     }
 
-    /** CR5: one aid history per beneficiary. */
     public List<Distribution> history(long beneficiaryId) {
         return Db.list(conn, "SELECT id, beneficiary_id, donation_id, item, quantity, date FROM distributions WHERE beneficiary_id = ? ORDER BY date DESC, id DESC",
             BeneficiaryService::distribution, beneficiaryId);
     }
 
-    /** CR4/CR5: no one receives the same kind of aid twice within 30 days. */
+    // no same aid twice in 30 days
     public boolean canReceive(long benId, String needType) {
         if (needType != null) {
-            needType = needType.trim(); // items are stored trimmed
+            needType = needType.trim();
         }
         String since = LocalDate.now().minusDays(DAYS_BETWEEN_SAME_AID).toString();
         return Db.count(conn, "SELECT COUNT(*) FROM distributions WHERE beneficiary_id = ? AND LOWER(item) = LOWER(?) AND date > ?",
@@ -146,8 +141,6 @@ public class BeneficiaryService {
         return s.toString().trim();
     }
 
-    // ---------------------------------------------------------------- queries
-
     public Beneficiary getBeneficiary(long id) {
         return Db.one(conn, SELECT_BENEFICIARY + " WHERE b.id = ?", BeneficiaryService::beneficiary, id)
             .orElseThrow(() -> new IllegalArgumentException("Beneficiary #" + id + " not found."));
@@ -166,12 +159,9 @@ public class BeneficiaryService {
         return List.of(new EqualPolicy(), new ByNeedPolicy(), new FifoPolicy());
     }
 
-    /** Read-only list of need types for forms (editing them is admin-only, through the proxy). */
     public List<NeedType> listNeedTypes() {
         return Db.list(conn, "SELECT id, name FROM need_types ORDER BY name", rs -> new NeedType(rs.getLong(1), rs.getString(2)));
     }
-
-    // ---------------------------------------------------------------- helpers
 
     private static final String SELECT_BENEFICIARY = """
         SELECT b.id, b.name, b.family_size, b.need_level, b.registered_on, n.id AS need_id, n.name AS need_name

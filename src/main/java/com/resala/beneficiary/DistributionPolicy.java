@@ -3,7 +3,7 @@ package com.resala.beneficiary;
 import java.util.List;
 import java.util.Map;
 
-/** STRATEGY: how a number of items is split between beneficiaries. */
+// strategy pattern: a way to split items between families
 public interface DistributionPolicy {
 
     Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total);

@@ -15,6 +15,7 @@ import javafx.scene.layout.HBox;
 
 import java.util.function.Predicate;
 
+// buttons above the tables
 public final class Toolbar {
 
     private Toolbar() {}
@@ -28,7 +29,6 @@ public final class Toolbar {
         return toolbar;
     }
 
-    /** Binds visibility and layout management of contextual controls to table row selection. */
     public static void showWhenSelected(TableView<?> table, Node... nodes) {
         BooleanBinding hasSelection = table.getSelectionModel().selectedItemProperty().isNotNull();
         for (Node node : nodes) {
@@ -37,10 +37,7 @@ public final class Toolbar {
         }
     }
 
-    /**
-     * Shows a button only when the selected row passes the rule, e.g. "Pay" only for a PENDING donation,
-     * so the user never sees an action that can only fail.
-     */
+    // shows the button only if the selected row fits
     public static <T, N extends Node> N onlyWhen(TableView<T> table, Predicate<T> rule, N node) {
         BooleanBinding allowed = Bindings.createBooleanBinding(() -> {
             T row = table.getSelectionModel().getSelectedItem();
@@ -51,7 +48,6 @@ public final class Toolbar {
         return node;
     }
 
-    /** Convenience HBox of contextual actions shown only when a row is selected in the table. */
     public static HBox whenSelected(TableView<?> table, Node... nodes) {
         HBox box = new HBox(8, nodes);
         box.setAlignment(Pos.CENTER_LEFT);

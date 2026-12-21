@@ -25,7 +25,6 @@ public class OpenState implements EventState {
 
     @Override
     public void register(long userId) {
-        // allowed: registration is open (EventService checks capacity)
     }
 
     @Override

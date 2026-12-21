@@ -16,11 +16,11 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+// small message at the bottom of the screen
 public class Toast {
 
     public enum Type { INFO, SUCCESS, ERROR }
 
-    /** Toasts on screen now, oldest first: a new one goes above them instead of on top of them. */
     private final List<Stage> open = new ArrayList<>();
 
     public void show(Stage owner, String msg, Type type) {
@@ -62,8 +62,6 @@ public class Toast {
         toastStage.setY(owner.getY() + owner.getHeight() - 80 - above);
         toastStage.show();
         open.add(toastStage);
-        // Leaving the list when the stage hides (fade finished or the app closed it) keeps the
-        // list truthful, so later toasts are never stacked above a stale entry.
         toastStage.setOnHidden(e -> open.remove(toastStage));
 
         label.setOpacity(0);

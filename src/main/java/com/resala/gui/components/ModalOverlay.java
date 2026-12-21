@@ -14,12 +14,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+// shows a popup inside the window
 public final class ModalOverlay {
 
     public static final String OVERLAY_PROPERTY = "resala.modalOverlay";
 
-    /** How many modals are open right now. A second modal would evict the first card and its
-     *  nested event loop would never exit, freezing the whole window — so nesting is refused. */
     private static boolean modalOpen = false;
 
     private ModalOverlay() {}
@@ -30,13 +29,11 @@ public final class ModalOverlay {
         default void onOpened() {}
     }
 
-
     @SuppressWarnings("unchecked")
     public static <T> T show(Stage stage, StackPane overlay, ModalCard<T> card) {
         if (overlay == null) return null;
+        // two popups at the same time would freeze the window
         if (modalOpen) {
-            // A second modal would evict the first card, whose nested event loop could then
-            // never exit. Refuse instead of freezing the window.
             throw new IllegalStateException("A modal is already open; modals do not nest.");
         }
         modalOpen = true;
@@ -67,9 +64,8 @@ public final class ModalOverlay {
             Platform.exitNestedEventLoop(loopKey, resultRef.get());
         };
 
-        // Closing the window while a modal is open must also leave the nested event loop,
-        // otherwise the app hangs with the loop still entered.
         if (stage != null) {
+            // close the popup if the window closes
             stage.showingProperty().addListener((obs, wasShowing, isShowing) -> {
                 if (!isShowing) dismiss.run();
             });

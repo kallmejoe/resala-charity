@@ -13,7 +13,6 @@ import java.time.format.DateTimeFormatter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Text the screens build: local times, and donations with the same money format as everywhere else. */
 class UiTextTest {
 
     @Test
