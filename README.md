@@ -32,7 +32,7 @@ The schema and seed data are in `src/main/resources/schema.sql`.
 ## Test and check
 
 ```bash
-mvn test                                   # 70 tests: every pattern, the business rules, 3 end-to-end stories + GUI helpers
+mvn test                                   # 72 tests: every pattern, the business rules, 3 end-to-end stories + GUI helpers
 python3 docs/phase2/check_diagram.py       # after mvn compile: does the code match the class diagram?
 ```
 
@@ -46,6 +46,32 @@ Screenshots of every screen (optional, needs a display or `xvfb-run`):
 mvn -q test-compile dependency:build-classpath -Dmdep.outputFile=cp.txt -Dmdep.includeScope=test
 xvfb-run -a java -cp "target/classes:target/test-classes:$(cat cp.txt)" com.resala.gui.GuiSnapshots
 # -> target/gui-snapshots/*.png
+```
+
+## Demo data and the full GUI walkthrough
+
+To see the app full of life (six months of donations, events in every state, volunteers with
+certificates, families with aid history, messages), build a demo database and point the app at it:
+
+```bash
+mvn -q test-compile dependency:build-classpath -Dmdep.outputFile=cp.txt -Dmdep.includeScope=test
+mv data/resala-phase2.db data/resala-phase2.backup.db      # keep your own data, if any
+java -cp "target/classes:target/test-classes:$(cat cp.txt)" com.resala.DemoData data/resala-phase2.db
+mvn javafx:run
+```
+
+Demo members log in with their username and the password `demo1234` (for example `ahmed.hassan`,
+who has a certificate); `admin`/`admin`, `user`/`user` and the staff account `sara.staff` work too.
+
+The walkthrough does every action of the app through the real window, the way a person would, and checks
+each result on screen and in the database (about 190 checks, a screenshot per step). It changes the
+database, so give it its own copy:
+
+```bash
+java -cp "target/classes:target/test-classes:$(cat cp.txt)" com.resala.DemoData target/walk.db
+xvfb-run -a java -cp "target/classes:target/test-classes:$(cat cp.txt)" com.resala.gui.GuiWalkthrough \
+    target/walk.db target/walkthrough target/walkthrough.md
+# -> target/walkthrough.md (PASS/FAIL list) and target/walkthrough/*.png
 ```
 
 ## Where each pattern lives
