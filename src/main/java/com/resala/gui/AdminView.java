@@ -130,7 +130,6 @@ public class AdminView {
     private static boolean undoMatchesScope(String scope, String next) {
         String lower = next.toLowerCase(Locale.ROOT);
         return switch (scope) {
-            case "DONATIONS" -> lower.contains("donation") || lower.contains("record ");
             case "VOLUNTEERS" -> lower.contains("assign") || lower.contains("volunteer");
             case "BENEFICIARIES" -> lower.contains("give ") || lower.contains("beneficiar")
                 || lower.contains("aid") || lower.contains("distribut");
@@ -229,7 +228,8 @@ public class AdminView {
             Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
             Ui.sectionWithActions("Donations", donationHeaderActions, donationTable));
         // Online donations are made and paid by the donors themselves; staff record what arrives in hand.
-        setPageHeaderActions("DONATIONS",
+        // No undo arrow here: a check or goods count as received (paid) at once, and a paid donation is never removed.
+        setPageHeaderActions(null,
             Toolbar.ghost("Record goods", e -> recordGoods(donors, events)),
             Toolbar.primary("Record check", e -> recordCheck(donors, events)));
     }
@@ -307,7 +307,7 @@ public class AdminView {
                 "checkNumber", f.get("checkNumber"), "bankName", f.get("bankName"),
                 "campaignEventId", campaignId(campaignChoices, f.get("campaign")));
             if (d != null) {
-                ui.ok("Recorded a check of " + Ui.money(d.getAmount()) + " from " + donor.getName() + "." + UNDO_HINT);
+                ui.ok("Recorded a check of " + Ui.money(d.getAmount()) + " from " + donor.getName() + ".");
             }
             return d != null;
         },
@@ -332,7 +332,7 @@ public class AdminView {
                 "item", f.get("item"), "quantity", f.get("quantity"),
                 "campaignEventId", campaignId(campaignChoices, f.get("campaign")));
             if (d != null) {
-                ui.ok("Recorded " + Ui.describe(d) + " from " + donor.getName() + "." + UNDO_HINT);
+                ui.ok("Recorded " + Ui.describe(d) + " from " + donor.getName() + ".");
             }
             return d != null;
         },
