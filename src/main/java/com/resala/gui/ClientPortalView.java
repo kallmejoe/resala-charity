@@ -914,7 +914,7 @@ public class ClientPortalView {
         List<Event> events = ui.list("listEvents");
         donationTable = Ui.table(myDonations, "No donations yet. Use \"Donate\" to give online.",
             col("Date", 110, d -> d.getDate().toString()),
-            col("Donation", 330, Donation::describe),
+            col("Donation", 330, Ui::describe),
             col("Campaign", 170, d -> campaignTitle(events, d.getCampaignEventId())),
             col("Status", 110, d -> d.getStatus().name()));
 

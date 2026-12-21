@@ -49,7 +49,7 @@ public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
         card.setMinWidth(500);
         card.setMaxHeight(Region.USE_PREF_SIZE);
 
-        Label title = new Label("Receipt for " + donation.describe());
+        Label title = new Label("Receipt for " + Ui.describe(donation));
         title.getStyleClass().add("modal-title");
         title.setWrapText(true);
         Region spacer = new Region();

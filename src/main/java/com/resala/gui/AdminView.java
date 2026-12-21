@@ -194,7 +194,7 @@ public class AdminView {
         donationTable = Ui.table(ui.list("allDonations"), "No donations yet. Use \"Record check\" or \"Record goods\".",
             col("Date", 100, d -> d.getDate().toString()),
             col("Donor", 130, d -> names.getOrDefault(d.getDonorId(), "")),
-            col("Donation", 240, Donation::describe),
+            col("Donation", 240, Ui::describe),
             col("Campaign", 120, d -> campaignName(events, d.getCampaignEventId())),
             col("Status", 100, d -> d.getStatus().name()));
 
@@ -219,7 +219,7 @@ public class AdminView {
                 Toolbar.ghost("Receipt", e -> selected(donationTable).ifPresentOrElse(this::receiptForm, this::selectFirst))),
             Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
                 Toolbar.danger("Cancel donation", e -> selected(donationTable).ifPresentOrElse(d -> {
-                    if (ui.confirmDanger("Cancel donation", "Cancel " + d.describe() + "? It can no longer be paid.", "Cancel donation")
+                    if (ui.confirmDanger("Cancel donation", "Cancel " + Ui.describe(d) + "? It can no longer be paid.", "Cancel donation")
                             && ui.run("cancelDonation", "donationId", d.getId())) {
                         ui.ok("Cancelled the donation.");
                     }
@@ -332,7 +332,7 @@ public class AdminView {
                 "item", f.get("item"), "quantity", f.get("quantity"),
                 "campaignEventId", campaignId(campaignChoices, f.get("campaign")));
             if (d != null) {
-                ui.ok("Recorded " + d.describe() + " from " + donor.getName() + "." + UNDO_HINT);
+                ui.ok("Recorded " + Ui.describe(d) + " from " + donor.getName() + "." + UNDO_HINT);
             }
             return d != null;
         },

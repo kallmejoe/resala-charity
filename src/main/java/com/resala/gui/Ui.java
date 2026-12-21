@@ -1,6 +1,9 @@
 package com.resala.gui;
 
 import com.resala.auth.AuthException;
+import com.resala.donation.CheckDonation;
+import com.resala.donation.Donation;
+import com.resala.donation.InKindDonation;
 import com.resala.event.Event;
 import com.resala.gui.components.ConfirmDialog;
 import com.resala.gui.components.DataTable;
@@ -603,5 +606,19 @@ public class Ui {
 
     public static String money(double amount) {
         return String.format("%,.2f EGP", amount);
+    }
+
+    /**
+     * A donation in words, with the same money format as the rest of the screens ("1,500.00 EGP").
+     * Donation.describe() in the model writes "1500.00 EGP"; receipts and reports still use that one.
+     */
+    public static String describe(Donation d) {
+        if (d instanceof CheckDonation c) {
+            return "Check #" + c.getCheckNumber() + " from " + c.getBankName() + " for " + money(d.getAmount());
+        }
+        if (d instanceof InKindDonation k) {
+            return k.getQuantity() + " x " + k.getItemDescription() + " (worth " + money(d.getAmount()) + ")";
+        }
+        return "Online donation of " + money(d.getAmount());
     }
 }
