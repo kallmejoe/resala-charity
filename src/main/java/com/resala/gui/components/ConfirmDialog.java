@@ -18,21 +18,21 @@ import java.util.function.Consumer;
 
 public class ConfirmDialog {
 
-    public boolean ask(Window owner, String message) {
-        boolean isDelete = message.toLowerCase().contains("delete") || message.toLowerCase().contains("archive");
-        return ask(owner, isDelete ? "Delete Confirmation" : "Confirm Action", message);
-    }
-
-    public boolean ask(Window owner, String title, String message) {
+    /**
+     * Asks before an action. {@code action} names the button that does it ("Start event", "Delete");
+     * {@code danger} draws it red. The other button is always "Go back", so it is never unclear
+     * (a "Cancel donation" dialog used to have both "Cancel" and "Confirm").
+     */
+    public boolean ask(Window owner, String title, String message, String action, boolean danger) {
         if (owner instanceof Stage stage && stage.getScene() != null
                 && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
-            return showInAppModal(stage, overlay, title, message);
+            return showInAppModal(stage, overlay, title, message, action, danger);
         }
 
         return showFallbackAlert(owner, title, message);
     }
 
-    private boolean showInAppModal(Stage stage, StackPane overlay, String title, String message) {
+    private boolean showInAppModal(Stage stage, StackPane overlay, String title, String message, String action, boolean danger) {
         Boolean res = ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Boolean> closeCallback;
 
@@ -78,17 +78,14 @@ public class ConfirmDialog {
                 Region footerSpacer = new Region();
                 HBox.setHgrow(footerSpacer, Priority.ALWAYS);
 
-                Button cancelBtn = new Button("Cancel");
+                Button cancelBtn = new Button("Go back");
                 cancelBtn.getStyleClass().addAll("btn", "btn-ghost");
                 cancelBtn.setOnAction(e -> {
                     if (closeCallback != null) closeCallback.accept(false);
                 });
 
-                boolean isDelete = title.toLowerCase().contains("delete") || message.toLowerCase().contains("delete")
-                        || title.toLowerCase().contains("archive") || message.toLowerCase().contains("archive");
-
-                Button confirmBtn = new Button(isDelete ? "Delete" : "Confirm");
-                confirmBtn.getStyleClass().addAll("btn", isDelete ? "btn-danger-solid" : "btn-primary");
+                Button confirmBtn = new Button(action);
+                confirmBtn.getStyleClass().addAll("btn", danger ? "btn-danger-solid" : "btn-primary");
                 confirmBtn.setOnAction(e -> {
                     if (closeCallback != null) closeCallback.accept(true);
                 });

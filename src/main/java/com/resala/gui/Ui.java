@@ -1,6 +1,7 @@
 package com.resala.gui;
 
 import com.resala.auth.AuthException;
+import com.resala.event.Event;
 import com.resala.gui.components.ConfirmDialog;
 import com.resala.gui.components.DataTable;
 import com.resala.gui.components.FormDialog;
@@ -40,7 +41,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -177,16 +177,13 @@ public class Ui {
         toast.show(stage, message, Toast.Type.ERROR);
     }
 
-    public Optional<Map<String, Object>> form(String title, FormDialog.Field... fields) {
-        return FormDialog.show(stage, title, List.of(fields));
-    }
-
     /**
-     * A form that stays open until {@code save} works. Inside {@code save}, use ask/run as usual and
+     * A form that stays open until {@code save} works. {@code button} names what the form does
+     * ("Record check", "Create event", "Save"). Inside {@code save}, use ask/run as usual and
      * return true when it worked: an error does not pop up as a toast, it is shown in the form instead.
      */
-    public boolean form(String title, Predicate<Map<String, Object>> save, FormDialog.Field... fields) {
-        return FormDialog.showAndSave(stage, title, List.of(fields), values -> {
+    public boolean form(String title, String button, Predicate<Map<String, Object>> save, FormDialog.Field... fields) {
+        return FormDialog.showAndSave(stage, title, button, List.of(fields), values -> {
             formError = null;
             showErrorsInForm = true;
             try {
@@ -200,8 +197,14 @@ public class Ui {
         });
     }
 
-    public boolean confirm(String title, String message) {
-        return confirmDialog.ask(stage, title, message);
+    /** Asks before an action; {@code action} is the text of the button that does it, e.g. "Start event". */
+    public boolean confirm(String title, String message, String action) {
+        return confirmDialog.ask(stage, title, message, action, false);
+    }
+
+    /** Like confirm, for something that removes or ends something (delete, cancel, disable): the button is red. */
+    public boolean confirmDanger(String title, String message, String action) {
+        return confirmDialog.ask(stage, title, message, action, true);
     }
 
     public void preview(String title, String text) {
@@ -243,6 +246,42 @@ public class Ui {
             names.add(item.toString());
         }
         return names;
+    }
+
+    /**
+     * The text to show for each item in a drop-down, mapped back to the item (so no "#12" ids are shown).
+     * Two items with the same text get " (2)", " (3)" added so each choice stays unique.
+     */
+    public static <T> Map<String, T> choices(List<T> items, Function<T, String> label) {
+        Map<String, T> map = new LinkedHashMap<>();
+        for (T item : items) {
+            String text = label.apply(item);
+            String unique = text;
+            int n = 2;
+            while (map.containsKey(unique)) {
+                unique = text + " (" + n + ")";
+                n++;
+            }
+            map.put(unique, item);
+        }
+        return map;
+    }
+
+    /** The one way an event is named everywhere: "Iftar drive · 2026-12-31 · Dokki branch". */
+    public static String eventLabel(Event e) {
+        String place = e.getLocation() == null || e.getLocation().isBlank() ? "" : " · " + e.getLocation();
+        return e.getTitle() + " · " + e.getDate() + place;
+    }
+
+    /** Events a donation can be given for: not finished yet. */
+    public static List<Event> campaigns(List<Event> events) {
+        List<Event> open = new ArrayList<>();
+        for (Event e : events) {
+            if (!e.getStatus().equals("COMPLETED")) {
+                open.add(e);
+            }
+        }
+        return open;
     }
 
     public static <T> T pick(List<T> items, Object chosen) {
@@ -355,11 +394,6 @@ public class Ui {
     }
 
     @SafeVarargs
-    public static <T> TableView<T> table(List<T> items, Column<T>... columns) {
-        return table(items, "No records found", columns);
-    }
-
-    @SafeVarargs
     public static <T> TableView<T> table(List<T> items, String emptyText, Column<T>... columns) {
         return buildTable(items, true, emptyText, columns);
     }
@@ -421,11 +455,27 @@ public class Ui {
         return box;
     }
 
+    /** Changes the title of a section made by section()/sectionWithActions(), e.g. to name the selected row. */
+    public static void setSectionTitle(VBox section, String title) {
+        for (Node child : section.getChildren()) {
+            if (child instanceof HBox header && header.getStyleClass().contains("section-header")) {
+                for (Node n : header.getChildren()) {
+                    if (n instanceof Label label && label.getStyleClass().contains("section-title")) {
+                        label.setText(title);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     /** Single-row horizontal action panel with title + subtitle on left and controls on right. */
     public static HBox inlinePanel(String title, String subtitle, Node... rightControls) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("section-title");
+        titleLabel.setMinWidth(Region.USE_PREF_SIZE);   // the title is never cut to "Messagi..."
         VBox textCol = new VBox(3, titleLabel);
+        textCol.setMinWidth(170);
         if (subtitle != null && !subtitle.isBlank()) {
             Label subLabel = hint(subtitle);
             textCol.getChildren().add(subLabel);
