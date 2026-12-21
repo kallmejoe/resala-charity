@@ -1,7 +1,6 @@
 package com.resala.admin;
 
 import com.resala.TestDb;
-import com.resala.auth.AuthException;
 import com.resala.auth.AuthService;
 import com.resala.auth.Role;
 import com.resala.auth.SessionManager;
@@ -13,7 +12,7 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** PROXY: same interface as the real service, but a USER is stopped before reaching it. */
+// only admins get through the proxy
 class AdminProxyTest {
 
     private SessionManager session;
@@ -31,8 +30,8 @@ class AdminProxyTest {
     @Test
     void userIsBlockedAdminGetsThrough() {
         auth.login("user", "user");
-        assertThrows(AuthException.class, () -> admin.addLookup("skills", "Cooking"));
-        assertThrows(AuthException.class, admin::viewAuditLog);
+        assertThrows(IllegalStateException.class, () -> admin.addLookup("skills", "Cooking"));
+        assertThrows(IllegalStateException.class, admin::viewAuditLog);
 
         auth.logout();
         auth.login("admin", "admin");
@@ -62,7 +61,7 @@ class AdminProxyTest {
         User u = admin.listUsers().stream().filter(x -> x.getUsername().equals("user")).findFirst().orElseThrow();
         u.setActive(false);
         admin.manageUser(u);
-        assertThrows(AuthException.class, () -> auth.login("user", "user"));
+        assertThrows(IllegalStateException.class, () -> auth.login("user", "user"));
         u.setActive(true);
         u.setRole(Role.ADMIN);
         admin.manageUser(u);
@@ -72,7 +71,7 @@ class AdminProxyTest {
     @Test
     void adminCannotLockThemselvesOutAndTheAuditLogSaysWho() {
         User me = auth.login("admin", "admin");
-        User copy = admin.listUsers().get(0); // a separate copy of the seeded admin (the first user)
+        User copy = admin.listUsers().get(0);
         assertEquals(me.getId(), copy.getId());
         copy.setRole(Role.USER);
         assertThrows(IllegalStateException.class, () -> admin.manageUser(copy));

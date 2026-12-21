@@ -11,10 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Events module. OBSERVER concrete subject (like Head First's WeatherData): every change is pushed to the
- * registered observers. The open / start / complete rules live in the Event's STATE objects.
- */
+// observer pattern: tells the observers when an event changes
 public class EventService implements EventSubject {
 
     private final Connection conn;
@@ -23,8 +20,6 @@ public class EventService implements EventSubject {
     public EventService(Connection conn) {
         this.conn = conn;
     }
-
-    // ---------------------------------------------------------------- observer
 
     @Override
     public void registerObserver(EventObserver o) {
@@ -45,8 +40,6 @@ public class EventService implements EventSubject {
         }
     }
 
-    // ---------------------------------------------------------------- events
-
     public Event createEvent(EventRequest data) {
         validate(data);
         if (data.date().isBefore(LocalDate.now())) {
@@ -60,19 +53,18 @@ public class EventService implements EventSubject {
         return event;
     }
 
-    /** CR4: if anything changes, every registered attendee is told automatically. */
     public void updateEvent(long id, EventRequest data) {
         validate(data);
         Event before = getEvent(id);
-        if (before.getStatus().equals("COMPLETED")) {
-            throw new EventException("A completed event cannot be edited.");
+        if (Event.COMPLETED.equals(before.getStatus())) {
+            throw new IllegalStateException("A completed event cannot be edited.");
         }
         if (!data.date().equals(before.getDate()) && data.date().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("The new date cannot be in the past.");
         }
         long registered = Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ?", id);
         if (data.capacity() < registered) {
-            throw new EventException("Capacity cannot be less than the " + registered + " people already registered.");
+            throw new IllegalStateException("Capacity cannot be less than the " + registered + " people already registered.");
         }
         Db.update(conn, "UPDATE events SET title = ?, event_type_id = ?, date = ?, location = ?, capacity = ? WHERE id = ?",
             data.title().trim(), data.typeId() > 0 ? data.typeId() : null, data.date(), data.location(), data.capacity(), id);
@@ -83,11 +75,11 @@ public class EventService implements EventSubject {
         notifyObservers(after, change);
     }
 
+    // not allowed after the event started
     public void deleteEvent(long id) {
         Event event = getEvent(id);
-        // An event that already ran keeps its history (volunteer hours, attendance).
-        if (event.getStatus().equals("ONGOING") || event.getStatus().equals("COMPLETED")) {
-            throw new EventException("An event that has started cannot be deleted.");
+        if (Event.ONGOING.equals(event.getStatus()) || Event.COMPLETED.equals(event.getStatus())) {
+            throw new IllegalStateException("An event that has started cannot be deleted.");
         }
         notifyObservers(event, "The event was cancelled.");
         Db.update(conn, "DELETE FROM events WHERE id = ?", id);
@@ -95,7 +87,7 @@ public class EventService implements EventSubject {
 
     public void openEvent(long id) {
         Event event = getEvent(id);
-        event.open();                      // State: the current state decides if this is allowed
+        event.open();
         saveStatusAndNotify(event, "Registration is now open.");
     }
 
@@ -111,15 +103,15 @@ public class EventService implements EventSubject {
         saveStatusAndNotify(event, "The event is completed. Thank you for joining!");
     }
 
-    /** Free registration with a ticket code. The event's state decides if registering is allowed. */
+    // the state says if we can register, then we check the capacity
     public EventRegistration register(long eventId, long userId) {
         Event event = getEvent(eventId);
         event.register(userId);
         if (Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ? AND user_id = ?", eventId, userId) > 0) {
-            throw new EventException("You are already registered for this event.");
+            throw new IllegalStateException("You are already registered for this event.");
         }
         if (Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ?", eventId) >= event.getCapacity()) {
-            throw new EventException("The event is full.");
+            throw new IllegalStateException("The event is full.");
         }
         String ticket = "EVT" + eventId + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         long id = Db.insert(conn, "INSERT INTO event_registrations (event_id, user_id, ticket_code) VALUES (?, ?, ?)",
@@ -130,8 +122,8 @@ public class EventService implements EventSubject {
     public void markAttended(long registrationId) {
         EventRegistration reg = getRegistration(registrationId);
         String status = getEvent(reg.eventId()).getStatus();
-        if (!status.equals("ONGOING") && !status.equals("COMPLETED")) {
-            throw new EventException("Attendance is taken once the event has started.");
+        if (!Event.ONGOING.equals(status) && !Event.COMPLETED.equals(status)) {
+            throw new IllegalStateException("Attendance is taken once the event has started.");
         }
         Db.update(conn, "UPDATE event_registrations SET attended = 1 WHERE id = ?", registrationId);
     }
@@ -141,8 +133,6 @@ public class EventService implements EventSubject {
         notifyObservers(event, "Reminder: see you on " + event.getDate()
             + (event.getLocation() == null ? "" : " at " + event.getLocation()) + ".");
     }
-
-    // ---------------------------------------------------------------- queries
 
     public Event getEvent(long id) {
         return Db.one(conn, SELECT_EVENT + " WHERE e.id = ?", this::event, id)
@@ -170,14 +160,10 @@ public class EventService implements EventSubject {
             .orElseThrow(() -> new IllegalArgumentException("Registration #" + id + " not found."));
     }
 
-    /** Read-only list of event types for forms (editing them is admin-only, through the proxy). */
     public List<EventType> listEventTypes() {
         return Db.list(conn, "SELECT id, name FROM event_types ORDER BY name", rs -> new EventType(rs.getLong(1), rs.getString(2)));
     }
 
-    // ---------------------------------------------------------------- helpers
-
-    /** Saves the event's new state, then tells every observer (Observer pattern). */
     private void saveStatusAndNotify(Event event, String message) {
         Db.update(conn, "UPDATE events SET status = ? WHERE id = ?", event.getStatus(), event.getId());
         notifyObservers(event, message);

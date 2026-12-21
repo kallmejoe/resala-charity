@@ -12,11 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Donations module. It is the client of two patterns:
- * FACTORY METHOD (DonationCreator) and DECORATOR (Receipt).
- * Thank-you messages go out through the Notifier.
- */
+// saves donations and makes receipts
 public class DonationService {
 
     private final Connection conn;
@@ -30,8 +26,6 @@ public class DonationService {
         this.conn = conn;
         this.notifier = notifier;
     }
-
-    // ---------------------------------------------------------------- donors
 
     public Donor addDonor(Donor data) {
         requireName(data.getName());
@@ -67,15 +61,13 @@ public class DonationService {
         return Db.list(conn, "SELECT id, user_id, name, email, phone FROM donors ORDER BY name", DonationService::donor);
     }
 
-    /** The donor profile of a logged-in user; created the first time they donate. */
+    // makes a donor profile the first time a user donates
     public Donor donorForUser(long userId, String name, String email) {
         return Db.one(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE user_id = ?", DonationService::donor, userId)
             .orElseGet(() -> addDonor(new Donor(0, userId, name, email, null)));
     }
 
-    // ---------------------------------------------------------------- donations
-
-    /** type is ONLINE, CHECK or IN_KIND; the matching creator builds the right Donation. */
+    // type is ONLINE, CHECK or IN_KIND
     public Donation recordDonation(String type, DonationRequest data) {
         DonationCreator creator = creators.get(type == null ? "" : type.toUpperCase());
         if (creator == null) {
@@ -87,7 +79,7 @@ public class DonationService {
             throw new IllegalArgumentException("Campaign event #" + data.campaignEventId() + " not found.");
         }
         Donation donation = creator.record(data);
-        // Online donations wait for their payment; checks and goods are received in hand.
+        // checks and goods are already received, online ones still need to be paid
         if (!(donation instanceof OnlineDonation)) {
             donation.setStatus(DonationStatus.PAID);
         }
@@ -120,7 +112,7 @@ public class DonationService {
         Db.update(conn, "UPDATE donations SET status = 'CANCELLED' WHERE id = ?", donationId);
     }
 
-    /** Builds the receipt, adding the tax and/or thank-you parts as decorators. */
+    // adds the tax and thank you parts if asked
     public Receipt getReceipt(long id, boolean tax, boolean thanks) {
         Donation donation = getDonation(id);
         if (donation.getStatus() != DonationStatus.PAID) {
@@ -136,29 +128,29 @@ public class DonationService {
         return receipt;
     }
 
-    /** CR1: a donor's paid money donations for one year. */
     public String yearlyStatement(long donorId, int year) {
         Donor donor = getDonor(donorId);
         StringBuilder text = new StringBuilder("YEARLY STATEMENT " + year + "\nDonor: " + donor.getName() + "\n");
-        double total = 0;
+        // add in piastres to avoid rounding errors
+        long totalMinor = 0;
         for (Donation d : donationsOf(donorId)) {
             if (d.getDate().getYear() == year && d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
                 text.append(d.getDate()).append("  ").append(d.describe()).append('\n');
-                total += d.getAmount();
+                totalMinor += Money.toMinor(d.getAmount());
             }
         }
-        return text.append(String.format("Total: %,.2f EGP", total)).toString();
+        return text.append(String.format("Total: %,.2f EGP", Money.fromMinor(totalMinor))).toString();
     }
 
-    /** Sum of all paid money donations (goods are not counted). */
+    // goods are not counted
     public double totalRaised() {
-        double total = 0;
+        long totalMinor = 0;
         for (Donation d : allDonations()) {
             if (d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
-                total += d.getAmount();
+                totalMinor += Money.toMinor(d.getAmount());
             }
         }
-        return total;
+        return Money.fromMinor(totalMinor);
     }
 
     public Donation getDonation(long id) {
@@ -174,17 +166,14 @@ public class DonationService {
         return Db.list(conn, SELECT_DONATION + " ORDER BY donation_date, id", DonationService::donation);
     }
 
-    /** Used by RecordDonationCommand.undo(): removes a donation that is not paid yet. */
+    // used by undo, paid donations can't be deleted
     public void deleteDonation(long id) {
-        // a paid payment always marks its donation PAID, so the status alone is enough to check
         if (getDonation(id).getStatus() == DonationStatus.PAID) {
             throw new IllegalStateException("A paid donation cannot be removed.");
         }
         Db.update(conn, "DELETE FROM payments WHERE donation_id = ?", id);
         Db.update(conn, "DELETE FROM donations WHERE id = ?", id);
     }
-
-    // ---------------------------------------------------------------- helpers
 
     private void thank(Donation donation) {
         Donor donor = getDonor(donation.getDonorId());

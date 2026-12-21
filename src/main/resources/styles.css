@@ -1,10 +1,4 @@
-/* ==========================================================================
-   Resala Charity System - Calm Low-Contrast Design System (Pass 2)
-   Principles: Whisper-light borders, soft neutral contrast, borderless icon
-   actions, calm Notion-inspired neutral light & dark palettes.
-   ========================================================================== */
-
-/* 1. Reset & Tokens */
+/* reset & tokens */
 .root {
     -fx-base: #FFFFFF;
     -fx-background-color: #FFFFFF;
@@ -13,7 +7,7 @@
     -fx-font-size: 13px;
 }
 
-/* 2. Layout */
+/* layout */
 
 .sidebar {
     -fx-background-color: #F6F6F4;
@@ -92,7 +86,7 @@
     -fx-background-color: #FFFFFF;
 }
 
-/* Slim modern scrollbars */
+/* slim modern scrollbars */
 .scroll-bar:vertical,
 .scroll-bar:horizontal {
     -fx-background-color: transparent;
@@ -147,7 +141,7 @@
     -fx-padding: 0;
 }
 
-/* Minimal bottom status bar */
+/* minimal bottom status bar */
 .status-bar {
     -fx-background-color: #FAF9F7;
     -fx-border-color: rgba(0, 0, 0, 0.08) transparent transparent transparent;
@@ -175,7 +169,7 @@
     -fx-text-fill: #37352F;
 }
 
-/* 3. Containers & Cards */
+/* containers & cards */
 .card {
     -fx-background-color: #FFFFFF;
     -fx-border-color: rgba(0, 0, 0, 0.08);
@@ -217,7 +211,7 @@
     -fx-border-width: 1;
 }
 
-/* 4. Buttons & Actions */
+/* buttons & actions */
 .toolbar {
     -fx-spacing: 8;
     -fx-padding: 0 0 12 0;
@@ -238,7 +232,7 @@
     -fx-cursor: default;
 }
 
-/* Primary CTA: refined deep slate */
+/* primary cta */
 .btn-primary {
     -fx-background-color: #2F2E2B;
     -fx-text-fill: #FFFFFF;
@@ -253,7 +247,7 @@
     -fx-background-color: #1F1F1E;
 }
 
-/* Secondary / Ghost button: soft neutral surface with whisper border */
+/* secondary / ghost button */
 .btn-ghost {
     -fx-background-color: #F4F4F2;
     -fx-border-color: rgba(0, 0, 0, 0.08);
@@ -271,7 +265,7 @@
     -fx-background-color: #E2E2DE;
 }
 
-/* Danger inline button: soft rose surface */
+/* danger inline button */
 .btn-danger {
     -fx-background-color: #FEF2F2;
     -fx-border-color: rgba(220, 38, 38, 0.18);
@@ -285,7 +279,7 @@
     -fx-text-fill: #991B1B;
 }
 
-/* Solid confirm-delete button for modal confirmation */
+/* solid confirm-delete button for modal confirmation */
 .btn-danger-solid {
     -fx-background-color: #DC2626;
     -fx-text-fill: #FFFFFF;
@@ -296,7 +290,7 @@
     -fx-background-color: #B91C1C;
 }
 
-/* Borderless quiet icon button (navbar, sidebar footer, toolbars, header) */
+/* borderless quiet icon button */
 .btn-icon-quiet {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -370,7 +364,7 @@
     -fx-stroke: #DC2626;
 }
 
-/* 5. Clean Empty State */
+/* clean empty state */
 .empty-state {
     -fx-alignment: CENTER;
     -fx-background-color: transparent;
@@ -390,7 +384,7 @@
     -fx-text-fill: #706F6B;
 }
 
-/* 6. Tables */
+/* tables */
 .table-view {
     -fx-background-color: #FFFFFF;
     -fx-border-color: rgba(0, 0, 0, 0.08);
@@ -457,7 +451,7 @@
     -fx-cursor: default;
 }
 
-/* a row you can click is shaded under the mouse (read-only tables are not) */
+/* a row you can click is shaded under the mouse */
 .table-row-cell:filled:hover {
     -fx-background-color: #F4F4F2;
 }
@@ -469,7 +463,6 @@
 .read-only-table .table-row-cell:filled:even:hover {
     -fx-background-color: #FCFCFB;
 }
-
 
 .table-row-cell:empty,
 .table-row-cell:empty:hover {
@@ -500,7 +493,7 @@
     -fx-font-weight: 600;
 }
 
-/* 7. Forms & Inputs */
+/* forms & inputs */
 .form-label {
     -fx-font-size: 12px;
     -fx-font-weight: 500;
@@ -519,7 +512,6 @@
     -fx-prompt-text-fill: #8E8E8A;
     -fx-effect: null;
 }
-
 
 .input:focused {
     -fx-border-color: #555450;
@@ -540,7 +532,6 @@
     -fx-border-radius: 6;
     -fx-padding: 0;
 }
-
 
 .combo-box:focused {
     -fx-border-color: #555450;
@@ -613,7 +604,6 @@
     -fx-padding: 0;
 }
 
-
 .date-picker:focused {
     -fx-border-color: #555450;
     -fx-border-width: 1.2;
@@ -647,7 +637,6 @@
     -fx-effect: null;
 }
 
-
 .text-area:focused {
     -fx-border-color: #555450;
     -fx-border-width: 1.2;
@@ -660,7 +649,7 @@
     -fx-text-fill: #37352F;
 }
 
-/* 8. Dialogs */
+/* dialogs */
 .dialog-pane {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 10;
@@ -748,9 +737,7 @@
     -fx-background-color: #FFFFFF;
 }
 
-/* Monospace Preview Area: reports line up in columns. JavaFX uses only the first font name, so this is
-   its built-in "Monospaced" font, which every computer has (a list like "JetBrains Mono", ... fell back
-   to the normal font when the first one was not installed). */
+/* monospace preview area */
 .preview-area {
     -fx-font-family: "Monospaced";
     -fx-font-size: 12.5px;
@@ -771,7 +758,7 @@
     -fx-fill: #37352F;
 }
 
-/* 9. Toasts */
+/* toasts */
 .toast {
     -fx-background-color: #2F2E2B;
     -fx-text-fill: #FFFFFF;
@@ -808,7 +795,7 @@
     -fx-border-width: 0 0 0 3;
 }
 
-/* 10. View Specific */
+/* view specific */
 .view {
     -fx-spacing: 14;
     -fx-padding: 20 24;
@@ -839,12 +826,11 @@
     -fx-border-width: 0 0 1 0;
 }
 
-
 .feed-list-view .list-cell:last-child {
     -fx-border-color: transparent;
 }
 
-/* 11. Interactive Focus Rings */
+/* interactive focus rings */
 .input:focused,
 .text-area:focused,
 .date-picker:focused,
@@ -859,7 +845,7 @@
     -fx-border-radius: 7;
 }
 
-/* 11b. Modal Popup Overlay */
+/* modal popup overlay */
 .modal-overlay {
     -fx-background-color: transparent;
 }
@@ -936,7 +922,7 @@
     -fx-alignment: CENTER_RIGHT;
 }
 
-/* 12. Authentication & Shared Tokens */
+/* authentication & shared tokens */
 .auth-screen {
     -fx-background-color: #F9F9F8;
 }
@@ -1094,7 +1080,7 @@
     -fx-max-height: 1;
 }
 
-/* Status pills inside table cells (DataTable.StatusAwareCell) */
+/* status pills inside table cells */
 .table-pill {
     -fx-font-size: 11.5px;
     -fx-font-weight: 600;
@@ -1106,7 +1092,7 @@
 .pill-blue  { -fx-background-color: #E8F0FD; -fx-text-fill: #1D4FA8; }
 .pill-red   { -fx-background-color: #FCEBEA; -fx-text-fill: #A23B32; }
 
-/* Event lifecycle stepper (LifecycleStepper) */
+/* event lifecycle stepper */
 .lifecycle-card { -fx-padding: 14 18 14 18; }
 .lifecycle-step {
     -fx-font-size: 12.5px;
@@ -1120,10 +1106,10 @@
 .lifecycle-current { -fx-background-color: #2C2C29; -fx-text-fill: #FFFFFF; }
 .lifecycle-arrow { -fx-text-fill: #B5B4AF; -fx-font-size: 14px; }
 
-/* Receipt builder: the decorator layers line */
+/* receipt builder */
 .receipt-layers { -fx-font-family: "Monospaced"; -fx-font-size: 12px; -fx-text-fill: #4338CA; }
 
-/* Pay window (PaymentWindow) */
+/* pay window */
 .payment-total { -fx-font-size: 13px; -fx-text-fill: #2C2C29; -fx-background-color: #F6F6F4; -fx-background-radius: 10; -fx-padding: 10 12; }
 .payment-check { -fx-font-size: 12px; }
 .payment-check-ok { -fx-text-fill: #146C43; }
@@ -1207,7 +1193,7 @@
     -fx-text-fill: #1F1F1E;
 }
 
-/* 13. Member Portal (Airy Top Navbar, Kiosk Home, Flat Inbox, Profile) */
+/* member portal */
 .portal-canvas {
     -fx-background-color: #F9F9F8;
 }
@@ -1278,7 +1264,6 @@
     -fx-alignment: CENTER;
 }
 
-
 .kiosk-icon {
     -fx-fill: transparent;
     -fx-stroke: #37352F;
@@ -1286,7 +1271,6 @@
     -fx-stroke-line-cap: round;
     -fx-stroke-line-join: round;
 }
-
 
 .kiosk-title {
     -fx-font-size: 22px;
@@ -1470,9 +1454,6 @@
     -fx-text-fill: #706F6B;
 }
 
-/* ==========================================================================
-   14. Neutral Charcoal Dark Theme (.dark-theme)
-   ========================================================================== */
 .dark-theme.root,
 .dark-theme .root {
     -fx-base: #191918;
@@ -1722,7 +1703,6 @@
     -fx-background-color: #1C1C1B;
 }
 
-
 .dark-theme .table-row-cell:filled:selected,
 .dark-theme .table-row-cell:filled:selected:focused,
 .dark-theme .table-row-cell:filled:selected:hover {
@@ -1773,7 +1753,6 @@
     -fx-text-fill: #ECECE9;
     -fx-prompt-text-fill: #7E7D78;
 }
-
 
 .dark-theme .input:focused,
 .dark-theme .combo-box:focused,
@@ -1918,7 +1897,6 @@
     -fx-border-color: transparent transparent rgba(255, 255, 255, 0.05) transparent;
 }
 
-
 .dark-theme .modal-backdrop {
     -fx-background-color: rgba(0, 0, 0, 0.60);
 }
@@ -1994,11 +1972,9 @@
     -fx-background-color: #2A2A29;
 }
 
-
 .dark-theme .kiosk-icon {
     -fx-stroke: #D4D4D2;
 }
-
 
 .dark-theme .kiosk-title {
     -fx-text-fill: #ECECE9;
@@ -2295,8 +2271,7 @@
     -fx-text-fill: #6E6D6A;
 }
 
-
-/* 15. Inline Action Panels & Report Action Tiles */
+/* inline action panels & report action tiles */
 .inline-panel {
     -fx-background-color: #FFFFFF;
     -fx-border-color: rgba(0, 0, 0, 0.08);
@@ -2333,7 +2308,6 @@
     -fx-alignment: CENTER;
 }
 
-
 .action-tile-title {
     -fx-font-size: 13.5px;
     -fx-font-weight: 600;
@@ -2368,7 +2342,6 @@
     -fx-background-color: #2A2A29;
 }
 
-
 .dark-theme .action-tile-title {
     -fx-text-fill: #ECECE9;
 }
@@ -2385,7 +2358,7 @@
     -fx-stroke: #ECECE9;
 }
 
-/* Reduced motion */
+/* reduced motion */
 @media (prefers-reduced-motion: reduce) {
     * {
         -fx-transition-duration: 0ms;

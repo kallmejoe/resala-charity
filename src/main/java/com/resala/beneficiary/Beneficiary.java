@@ -4,7 +4,7 @@ import com.resala.admin.NeedType;
 
 import java.time.LocalDate;
 
-/** A family or person Resala helps. needLevel: 1 (low) to 5 (urgent). */
+// a family that gets aid, need level is 1 (low) to 5 (urgent)
 public class Beneficiary {
 
     private long id;

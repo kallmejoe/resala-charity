@@ -7,7 +7,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/** A fresh in-memory database with the real schema and seed data, for each test. */
+// a new empty database for each test
 public final class TestDb {
 
     private TestDb() {}
@@ -22,7 +22,6 @@ public final class TestDb {
         }
     }
 
-    /** Creates a USER login and returns its id. */
     public static long user(Connection conn, String name) {
         return Db.insert(conn, "INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, 'USER')",
             name, name + "@test.local", "pw");

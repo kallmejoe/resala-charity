@@ -1,6 +1,6 @@
 package com.resala.auth;
 
-/** Remembers who is logged in, so the menu, the proxy and "my ..." screens know the current user. */
+// remembers who is logged in
 public class SessionManager {
 
     private User currentUser;
@@ -31,11 +31,5 @@ public class SessionManager {
 
     public boolean isAuthenticated() {
         return currentUser != null;
-    }
-
-    public void requireAuthenticated() {
-        if (currentUser == null) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "Please log in first.");
-        }
     }
 }

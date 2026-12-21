@@ -19,10 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * MVC controller: turns each user action from the view into a call on the ResalaFacade.
- * It holds no business rules; it only reads the typed values and picks the facade method.
- */
+// mvc controller: takes actions from the gui and calls the facade
 public class AppController implements Controller {
 
     private final ResalaFacade facade;
@@ -38,12 +35,10 @@ public class AppController implements Controller {
             in = new HashMap<>();
         }
         switch (action) {
-            // ---- account
             case "login": return facade.login(str(in, "username"), str(in, "password"));
             case "logout": facade.logout(); return null;
             case "register": return facade.registerAccount(str(in, "username"), str(in, "email"), str(in, "password"));
             case "currentUser": return facade.currentUser();
-            // ---- donations and payments
             case "myDonations": return facade.myDonations();
             case "myDonor": return facade.myDonor();
             case "donate": return facade.donate(str(in, "type"), donationRequest(in));
@@ -59,7 +54,6 @@ public class AppController implements Controller {
             case "allDonations": return facade.allDonations();
             case "cancelDonation": facade.cancelDonation(lng(in, "donationId")); return null;
             case "totalRaised": return facade.totalRaised();
-            // ---- events
             case "listEvents": return facade.listEvents();
             case "openEvents": return facade.openEvents();
             case "createEvent": return facade.createEvent(eventRequest(in));
@@ -74,7 +68,6 @@ public class AppController implements Controller {
             case "registrationsFor": return facade.registrationsFor(lng(in, "eventId"));
             case "markAttended": facade.markAttended(lng(in, "registrationId")); return null;
             case "eventTypes": return facade.eventTypes();
-            // ---- volunteers
             case "listVolunteers": return facade.listVolunteers();
             case "addVolunteer": return facade.addVolunteer(volunteer(in, 0));
             case "updateVolunteer": facade.updateVolunteer(lng(in, "id"), volunteer(in, lng(in, "id"))); return null;
@@ -91,7 +84,6 @@ public class AppController implements Controller {
                 !in.containsKey("available") || bool(in, "available"));
             case "volunteerForEvent": return facade.volunteerForEvent(lng(in, "eventId"), str(in, "task"));
             case "skills": return facade.skills();
-            // ---- beneficiaries
             case "listBeneficiaries": return facade.listBeneficiaries();
             case "addBeneficiary": return facade.addBeneficiary(beneficiary(in, 0));
             case "updateBeneficiary": facade.updateBeneficiary(lng(in, "id"), beneficiary(in, lng(in, "id"))); return null;
@@ -105,7 +97,6 @@ public class AppController implements Controller {
             case "addImpactNote": return facade.addImpactNote(str(in, "program"), str(in, "note"), (int) lng(in, "rating"));
             case "impactSummary": return facade.impactSummary();
             case "needTypes": return facade.needTypes();
-            // ---- admin
             case "users": return facade.users();
             case "manageUser": facade.manageUser(managedUser(in)); return null;
             case "lookups": return facade.lookups(str(in, "table"));
@@ -117,7 +108,7 @@ public class AppController implements Controller {
             case "undo": return facade.undo();
             case "canUndo": return facade.canUndo();
             case "nextUndo": return facade.nextUndo();
-            // ---- communication
+            case "nextUndoScope": return facade.nextUndoScope();
             case "inbox": return facade.getInbox();
             case "sendMessage": facade.sendMessage(lng(in, "userId"), str(in, "text")); return null;
             case "setChannel": facade.setChannel(str(in, "channel")); return null;
@@ -127,8 +118,6 @@ public class AppController implements Controller {
             default: throw new IllegalArgumentException("Unknown action: " + action);
         }
     }
-
-    // ---------------------------------------------------------------- reading the typed values
 
     private static DonationRequest donationRequest(Map<String, Object> in) {
         return new DonationRequest(lng(in, "donorId"), dbl(in, "amount"), LocalDate.now(), lng(in, "campaignEventId"),
@@ -163,7 +152,7 @@ public class AppController implements Controller {
             (int) lng(in, "needLevel"), LocalDate.now());
     }
 
-    /** A copy of the user with the new role or active flag, so the table row only changes once the save works. */
+    // use a copy so the table only changes if saving works
     private static User managedUser(Map<String, Object> in) {
         User row = (User) in.get("user");
         User u = new User(row.getId(), row.getUsername(), row.getEmail(), row.getPasswordHash(),
@@ -231,7 +220,6 @@ public class AppController implements Controller {
         return LocalDate.parse(v.toString().trim());
     }
 
-    /** The form sends one Skill or a list of them. */
     private static List<Skill> skills(Map<String, Object> in) {
         List<Skill> out = new ArrayList<>();
         Object v = in.get("skills");
@@ -247,7 +235,6 @@ public class AppController implements Controller {
         return out;
     }
 
-    /** The form sends one EventType or a list of them (the volunteer's preferred event types). */
     private static List<EventType> eventTypes(Map<String, Object> in) {
         List<EventType> out = new ArrayList<>();
         Object v = in.get("preferences");

@@ -2,7 +2,6 @@ package com.resala.payment;
 
 import java.time.LocalDate;
 
-/** One payment made for a donation through the gateway. */
 public class Payment {
 
     private long id;

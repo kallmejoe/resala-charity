@@ -2,10 +2,7 @@ package com.resala.donation;
 
 import java.time.LocalDate;
 
-/**
- * FACTORY METHOD creator (like Head First's PizzaStore): record() is the fixed part (like orderPizza()),
- * createDonation() is the factory method each subclass implements (like createPizza()).
- */
+// factory pattern: each subclass creates its own type of donation
 public abstract class DonationCreator {
 
     public Donation record(DonationRequest data) {

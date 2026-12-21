@@ -7,8 +7,6 @@ import com.resala.admin.EventType;
 import com.resala.admin.NeedType;
 import com.resala.admin.RealAdminService;
 import com.resala.admin.Skill;
-import com.resala.auth.AuthError;
-import com.resala.auth.AuthException;
 import com.resala.auth.AuthService;
 import com.resala.auth.Role;
 import com.resala.auth.SessionManager;
@@ -58,12 +56,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * FACADE (like Head First's HomeTheaterFacade): the one class the controller talks to.
- * It wires the subsystems together and forwards each use case to the right service; the business rules
- * stay in the services. It is also the model's front door in MVC: after every change it notifies the
- * views (ModelObserver) so they can refresh.
- */
+// facade pattern: the gui only talks to this class
 public class ResalaFacade {
 
     private final AuthService auth;
@@ -96,16 +89,13 @@ public class ResalaFacade {
         this.reports = new DonationReport(donations);
     }
 
-    // ================================================================ the diagram's use cases
-
     public User login(String username, String password) {
         User user = auth.login(username, password);
-        commands.clear(); // the undo list belongs to the person who is logged in
+        commands.clear();
         notifyObservers();
         return user;
     }
 
-    /** Records a donation as an undoable command. */
     public Donation donate(String type, DonationRequest data) {
         requireOwnDonor(data.donorId());
         RecordDonationCommand cmd = new RecordDonationCommand(donations, type, data);
@@ -130,7 +120,6 @@ public class ResalaFacade {
         return event;
     }
 
-    /** Registers the logged-in user for an open event. */
     public EventRegistration registerForEvent(long eventId) {
         EventRegistration registration = events.register(eventId, requireUser().getId());
         notifyObservers();
@@ -148,7 +137,7 @@ public class ResalaFacade {
         return given;
     }
 
-    /** type: DONATIONS, VOLUNTEERS or IMPACT. The chosen report runs the same template method. */
+    // type is DONATIONS, VOLUNTEERS or IMPACT
     public String report(String type) {
         requireAdmin();
         String name = type == null ? "" : type.toUpperCase();
@@ -203,8 +192,6 @@ public class ResalaFacade {
         notifyObservers();
     }
 
-    // ================================================================ MVC: the model tells the views
-
     public void registerObserver(ModelObserver o) {
         if (!observers.contains(o)) {
             observers.add(o);
@@ -216,8 +203,6 @@ public class ResalaFacade {
             o.modelChanged();
         }
     }
-
-    // ================================================================ account
 
     public void logout() {
         auth.logout();
@@ -252,35 +237,31 @@ public class ResalaFacade {
         return user != null && user.getRole() == Role.ADMIN;
     }
 
-    /** Staff-only actions: a normal USER only uses the "my ..." screens. */
     private void requireAdmin() {
         requireUser();
         if (!isAdmin()) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "Only an admin can do this.");
+            throw new IllegalStateException("Only an admin can do this.");
         }
     }
 
-    /** A normal USER may only use their own donor profile (an admin may use any). */
+    // a user can only use their own profile, an admin can use any
     private void requireOwnDonor(long donorId) {
         if (!isAdmin() && myDonor().getId() != donorId) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "You can only use your own donor profile.");
+            throw new IllegalStateException("You can only use your own donor profile.");
         }
     }
 
-    /** A normal USER may only use their own volunteer profile (an admin may use any). */
+    // same for the volunteer profile
     private void requireOwnVolunteer(long volId) {
         if (isAdmin()) {
             return;
         }
         Volunteer me = myVolunteer().orElse(null);
         if (me == null || me.getId() != volId) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "You can only see your own volunteer profile.");
+            throw new IllegalStateException("You can only see your own volunteer profile.");
         }
     }
 
-    // ================================================================ donations and payments
-
-    /** The donor profile of the logged-in user (created the first time). */
     public Donor myDonor() {
         User user = requireUser();
         return donations.donorForUser(user.getId(), user.getUsername(), user.getEmail());
@@ -350,8 +331,6 @@ public class ResalaFacade {
 
     public List<PaymentMethod> paymentMethods() { return payments.availableMethods(); }
 
-    // ================================================================ events
-
     public List<Event> listEvents() { return events.listEvents(); }
 
     public List<Event> openEvents() { return events.listOpenEvents(); }
@@ -405,8 +384,6 @@ public class ResalaFacade {
 
     public List<EventType> eventTypes() { return events.listEventTypes(); }
 
-    // ================================================================ volunteers
-
     public List<Volunteer> listVolunteers() {
         requireAdmin();
         return volunteers.listVolunteers();
@@ -431,7 +408,6 @@ public class ResalaFacade {
         notifyObservers();
     }
 
-    /** Assigns a volunteer as an undoable command. */
     public VolunteerAssignment assignVolunteer(long volId, long eventId, String task) {
         requireAdmin();
         AssignVolunteerCommand cmd = new AssignVolunteerCommand(volunteers, volId, eventId, task);
@@ -463,7 +439,6 @@ public class ResalaFacade {
 
     public Optional<Volunteer> myVolunteer() { return volunteers.volunteerForUser(requireUser().getId()); }
 
-    /** A logged-in user signs up as a volunteer. */
     public Volunteer becomeVolunteer(String name, String phone, List<Skill> skills, List<EventType> preferences) {
         if (myVolunteer().isPresent()) {
             throw new IllegalStateException("You are already a volunteer.");
@@ -476,7 +451,6 @@ public class ResalaFacade {
         return saved;
     }
 
-    /** Updates the logged-in user's own volunteer profile while preserving id and userId. */
     public Volunteer updateMyVolunteer(String name, String phone, List<Skill> skills, List<EventType> preferences, boolean available) {
         Volunteer existing = myVolunteer().orElse(null);
         if (existing == null) {
@@ -490,14 +464,13 @@ public class ResalaFacade {
         return volunteers.getVolunteer(existing.getId());
     }
 
-    /** Self-assigns the logged-in volunteer to an open event. */
     public VolunteerAssignment volunteerForEvent(long eventId, String task) {
         Volunteer me = myVolunteer().orElse(null);
         if (me == null) {
             throw new IllegalStateException("Please register as a volunteer first.");
         }
         Event event = events.getEvent(eventId);
-        if (!"OPEN".equals(event.getStatus())) {
+        if (!Event.OPEN.equals(event.getStatus())) {
             throw new IllegalStateException("You can only volunteer for open events.");
         }
         VolunteerAssignment assignment = volunteers.assign(me.getId(), eventId, task);
@@ -506,8 +479,6 @@ public class ResalaFacade {
     }
 
     public List<Skill> skills() { return volunteers.listSkills(); }
-
-    // ================================================================ beneficiaries
 
     public List<Beneficiary> listBeneficiaries() {
         requireAdmin();
@@ -533,10 +504,8 @@ public class ResalaFacade {
         notifyObservers();
     }
 
-    /** Records aid for one beneficiary as an undoable command. */
     public Distribution giveAid(long beneficiaryId, String item, int quantity) {
         requireAdmin();
-        // the 30-day rule is checked inside recordDistribution
         RecordDistributionCommand cmd = new RecordDistributionCommand(beneficiaries, beneficiaryId, null, item, quantity);
         commands.run(cmd);
         notifyObservers();
@@ -582,8 +551,6 @@ public class ResalaFacade {
 
     public List<NeedType> needTypes() { return beneficiaries.listNeedTypes(); }
 
-    // ================================================================ admin (through the protection proxy)
-
     public List<User> users() { return admin.listUsers(); }
 
     public void manageUser(User user) {
@@ -620,7 +587,10 @@ public class ResalaFacade {
         return commands.peek();
     }
 
-    // ================================================================ communication channel (Strategy at runtime)
+    public String nextUndoScope() {
+        requireAdmin();
+        return commands.nextUndoScope();
+    }
 
     public void setChannel(String name) {
         requireAdmin();
@@ -631,7 +601,7 @@ public class ResalaFacade {
         } else if (channel.equals("SOCIAL")) {
             strategy = new SocialStrategy();
         } else {
-            strategy = emailStrategy;      // default channel
+            strategy = emailStrategy;
         }
         notifier.setStrategy(strategy);
         notifyObservers();

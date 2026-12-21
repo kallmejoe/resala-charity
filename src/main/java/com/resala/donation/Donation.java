@@ -2,7 +2,7 @@ package com.resala.donation;
 
 import java.time.LocalDate;
 
-/** FACTORY METHOD product: every kind of donation is a Donation. */
+// factory pattern: parent of all donation types
 public abstract class Donation {
 
     private long id;
@@ -20,10 +20,8 @@ public abstract class Donation {
         this.campaignEventId = campaignEventId;
     }
 
-    /** One line that says what was given, e.g. "Online donation of 500.00 EGP". */
     public abstract String describe();
 
-    /** The type name stored in the database: ONLINE, CHECK or IN_KIND. */
     public abstract String getType();
 
     public long getId() { return id; }

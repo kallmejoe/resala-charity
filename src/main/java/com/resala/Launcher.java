@@ -1,6 +1,6 @@
 package com.resala;
 
-/** Plain main() so `mvn exec:java` and IDEs can start the JavaFX app from the classpath. */
+// starts the app from the ide
 public final class Launcher {
 
     private Launcher() {}

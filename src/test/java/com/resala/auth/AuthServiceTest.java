@@ -2,12 +2,12 @@ package com.resala.auth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.resala.core.Db;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,24 +53,21 @@ class AuthServiceTest {
 
     @Test
     void loginRejectsWrongPasswordAndUnknownUser() {
-        AuthException badPass = assertThrows(AuthException.class,
+        assertThrows(IllegalStateException.class,
             () -> authService.login("admin", "wrong"));
-        assertEquals(AuthError.INVALID_CREDENTIALS, badPass.error());
 
-        AuthException unknown = assertThrows(AuthException.class,
+        assertThrows(IllegalStateException.class,
             () -> authService.login("nobody", "pass"));
-        assertEquals(AuthError.INVALID_CREDENTIALS, unknown.error());
         assertFalse(authService.isAuthenticated());
     }
 
     @Test
     void loginRejectsInactiveAccount() {
         User alice = authService.register("alice", "alice@resala.local", "secret123", Role.USER);
-        authService.setUserActive(alice.getId(), false);
+        Db.update(conn, "UPDATE users SET active = 0 WHERE id = ?", alice.getId());
 
-        AuthException ex = assertThrows(AuthException.class,
+        assertThrows(IllegalStateException.class,
             () -> authService.login("alice", "secret123"));
-        assertEquals(AuthError.ACCOUNT_INACTIVE, ex.error());
         assertFalse(authService.isAuthenticated());
     }
 
@@ -89,40 +86,18 @@ class AuthServiceTest {
         assertTrue(found.isPresent());
         assertEquals(created.getId(), found.get().getId());
 
-        AuthException dupUser = assertThrows(AuthException.class,
+        assertThrows(IllegalStateException.class,
             () -> authService.register("bob", "other@resala.local", "pass123", Role.USER));
-        assertEquals(AuthError.USERNAME_TAKEN, dupUser.error());
-        assertThrows(AuthException.class, () -> authService.register("BOB", "bob2@resala.local", "pass123", Role.USER));
+        assertThrows(IllegalStateException.class, () -> authService.register("BOB", "bob2@resala.local", "pass123", Role.USER));
 
-        AuthException dupEmail = assertThrows(AuthException.class,
+        assertThrows(IllegalStateException.class,
             () -> authService.register("charlie", "BOB@resala.local", "pass123", Role.USER));
-        assertEquals(AuthError.EMAIL_TAKEN, dupEmail.error());
     }
 
     @Test
-    void changePasswordVerifiesOldAndUpdatesHash() {
-        User alice = authService.register("alice", "alice@resala.local", "oldpass", Role.USER);
-
-        AuthException badOld = assertThrows(AuthException.class,
-            () -> authService.changePassword(alice.getId(), "wrong", "newpass"));
-        assertEquals(AuthError.INVALID_CREDENTIALS, badOld.error());
-
-        authService.changePassword(alice.getId(), "oldpass", "newpass");
-
-        assertThrows(AuthException.class, () -> authService.login("alice", "oldpass"));
-        User loggedIn = authService.login("alice", "newpass");
-        assertEquals("alice", loggedIn.getUsername());
-    }
-
-    @Test
-    void adminHelpersListAndUpdateRole() {
-        User alice = authService.register("alice", "alice@resala.local", "secret", Role.USER);
-        authService.updateUserRole(alice.getId(), Role.ADMIN);
-
-        List<User> all = authService.listUsers();
-        assertTrue(all.size() >= 2);
-        User reloaded = authService.findById(alice.getId()).orElseThrow();
-        assertEquals(Role.ADMIN, reloaded.getRole());
+    void passwordIsStoredHashed() {
+        User alice = authService.register("alice", "alice@resala.local", "secret123", Role.USER);
+        assertFalse(alice.getPasswordHash().contains("secret123"));
     }
 
     @Test

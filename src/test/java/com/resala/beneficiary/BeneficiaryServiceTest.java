@@ -41,11 +41,11 @@ class BeneficiaryServiceTest {
         assertEquals(6, equal.get(a));
         assertEquals(5, equal.get(b));
 
-        Map<Beneficiary, Integer> byNeed = new ByNeedPolicy().allocate(people, 11); // weights 2 and 20
+        Map<Beneficiary, Integer> byNeed = new ByNeedPolicy().allocate(people, 11);
         assertEquals(11, byNeed.values().stream().mapToInt(Integer::intValue).sum());
         assertTrue(byNeed.get(b) > byNeed.getOrDefault(a, 0));
 
-        Map<Beneficiary, Integer> fifo = new FifoPolicy().allocate(people, 3); // A registered first, family of 2
+        Map<Beneficiary, Integer> fifo = new FifoPolicy().allocate(people, 3);
         assertEquals(2, fifo.get(a));
         assertEquals(1, fifo.get(b));
     }
@@ -84,7 +84,6 @@ class BeneficiaryServiceTest {
         assertEquals(1, service.history(a.getId()).size());
         assertTrue(commands.peek().startsWith("give 1 Food"));
 
-        // undo gives the right back, so the aid can be recorded again
         commands.undo();
         assertFalse(commands.canUndo());
         commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
@@ -108,7 +107,7 @@ class BeneficiaryServiceTest {
         assertEquals("This beneficiary has an aid history and cannot be deleted.", e.getMessage());
         assertEquals(1, service.history(a.getId()).size());
 
-        service.deleteBeneficiary(b.getId()); // no aid yet: delete is fine
+        service.deleteBeneficiary(b.getId());
         assertThrows(IllegalArgumentException.class, () -> service.getBeneficiary(b.getId()));
     }
 }

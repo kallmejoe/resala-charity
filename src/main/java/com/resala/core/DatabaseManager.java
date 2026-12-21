@@ -10,10 +10,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/**
- * SINGLETON (like Head First's ChocolateBoiler): one shared SQLite connection for the whole app.
- * Private constructor, static uniqueInstance, static getInstance().
- */
+// singleton pattern: one database connection for the whole app
 public class DatabaseManager {
 
     private static final String SQLITE_PREFIX = "jdbc:sqlite:";
@@ -55,7 +52,7 @@ public class DatabaseManager {
         }
     }
 
-    /** Runs schema.sql on any connection (the app's file database, or an in-memory one in tests). */
+    // runs schema.sql, the tests use it too
     public static void createSchema(Connection conn) {
         String script = readResource("/schema.sql").replaceAll("(?m)--.*$", "");
         try (Statement st = conn.createStatement()) {

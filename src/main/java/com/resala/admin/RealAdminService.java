@@ -9,7 +9,7 @@ import java.sql.Connection;
 import java.util.List;
 import java.util.Map;
 
-/** PROXY real subject: does the actual admin work (users, lookup tables, audit log). No access checks here. */
+// proxy pattern: does the real work, the proxy checks the user first
 public class RealAdminService implements AdminService {
 
     private static final Map<String, String> TABLES = Map.of(
@@ -18,17 +18,16 @@ public class RealAdminService implements AdminService {
         "need_types", "need_types", "needtype", "need_types");
 
     private final Connection conn;
-    private final SessionManager session; // only to write who did what in the audit log
+    private final SessionManager session;
 
     public RealAdminService(Connection conn, SessionManager session) {
         this.conn = conn;
         this.session = session;
     }
 
-    /** Saves an admin's edit of a user: email, role and whether the account is active. */
     @Override
     public void manageUser(User user) {
-        // An admin may not remove their own admin access, so there is always at least one admin left.
+        // an admin can't remove their own admin role
         User me = session.getCurrentUser();
         boolean staysAdmin = user.getRole() == Role.ADMIN && user.isActive();
         if (me != null && me.getId() == user.getId() && !staysAdmin) {
@@ -75,7 +74,7 @@ public class RealAdminService implements AdminService {
     @Override
     public void deleteLookup(String table, long id) {
         String t = table(table);
-        // read the name first: after the delete it is gone, and the audit log should say what was deleted
+        // get the name before deleting so we can log it
         String name = Db.one(conn, "SELECT name FROM " + t + " WHERE id = ?", rs -> rs.getString(1), id)
             .orElseThrow(() -> new IllegalArgumentException("Row #" + id + " not found in " + t + "."));
         Db.update(conn, "DELETE FROM " + t + " WHERE id = ?", id);

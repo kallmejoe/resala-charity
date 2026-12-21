@@ -17,6 +17,7 @@ mvn javafx:run
 | `user`   | `user`   | USER  |
 
 The database is created at `data/resala-phase2.db` on the first run. Delete that file to start fresh.
+If you have an old one, delete it: passwords are hashed now, so old accounts cannot log in.
 
 ## Test
 

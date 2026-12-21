@@ -19,10 +19,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Pay window that shows the Strategy pattern live: picking cash, card or wallet swaps the PaymentMethod,
- * and its own fee() and validate() update the total and the check of the typed details.
- */
+// shows the fee of each payment method
 public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
 
     private final Ui ui;
@@ -42,7 +39,6 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         this.methods = methods;
     }
 
-    /** Opens the window; returns the payment, or null if the user closed it. */
     public static Payment open(Ui ui, Donation donation, List<PaymentMethod> methods) {
         return ui.showModal(new PaymentWindow(ui, donation, methods));
     }
@@ -119,7 +115,6 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         return choice.getSelectedToggle() == null ? null : (PaymentMethod) choice.getSelectedToggle().getUserData();
     }
 
-    /** Shows the chosen strategy's fee and total, and whether the typed details pass its validate(). */
     private void update() {
         PaymentMethod method = chosen();
         if (method == null) {
@@ -141,17 +136,18 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         detailsCheck.getStyleClass().add(ok ? "payment-check-ok" : "payment-check-bad");
 
         double fee = method.fee(donation.getAmount());
-        total.setText(niceName(method) + " fee (" + method.getClass().getSimpleName() + ".fee): " + Ui.money(fee)
+        total.setText(niceName(method) + " fee: " + Ui.money(fee)
             + "\nTotal charged: " + Ui.money(donation.getAmount() + fee));
     }
 
-    /** "1234567812345678" becomes "1234 5678 1234 5678" while typing a card number. */
+    // adds a space after every 4 digits and keeps the cursor in place
     private void groupCardDigits() {
         PaymentMethod method = chosen();
         if (method == null || !method.getName().equalsIgnoreCase("CARD")) {
             return;
         }
-        String digits = details.getText().replaceAll("[^0-9]", "");
+        String current = details.getText();
+        String digits = current.replaceAll("[^0-9]", "");
         StringBuilder grouped = new StringBuilder();
         for (int i = 0; i < digits.length() && i < 16; i++) {
             if (i > 0 && i % 4 == 0) {
@@ -159,10 +155,27 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
             }
             grouped.append(digits.charAt(i));
         }
-        if (!grouped.toString().equals(details.getText())) {
-            details.setText(grouped.toString());
-            details.positionCaret(grouped.length());
+        if (grouped.toString().equals(current)) {
+            return;
         }
+        int caret = details.getCaretPosition();
+        int digitsBefore = 0;
+        for (int i = 0; i < caret && i < current.length(); i++) {
+            if (Character.isDigit(current.charAt(i))) {
+                digitsBefore++;
+            }
+        }
+        String text = grouped.toString();
+        details.setText(text);
+        int newCaret = 0;
+        int seen = 0;
+        while (newCaret < text.length() && seen < digitsBefore) {
+            if (Character.isDigit(text.charAt(newCaret))) {
+                seen++;
+            }
+            newCaret++;
+        }
+        details.positionCaret(newCaret);
     }
 
     private void pay() {

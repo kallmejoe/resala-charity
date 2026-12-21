@@ -1,6 +1,6 @@
 package com.resala.payment;
 
-/** Card payments cost 2.75%; details = a 16-digit card number. */
+// needs a 16 digit card number, fee is 2.75%
 public class CardPaymentMethod implements PaymentMethod {
 
     @Override

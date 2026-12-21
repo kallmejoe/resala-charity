@@ -7,7 +7,6 @@ import com.resala.event.Event;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A volunteer: skills, the event types they prefer, availability, and hours given so far. */
 public class Volunteer {
 
     private long id;
@@ -27,10 +26,7 @@ public class Volunteer {
         this.available = available;
     }
 
-    /**
-     * Client requirement CR2: only assign a volunteer who is available, has at least one skill,
-     * and (if they told us their preferences) likes this kind of event.
-     */
+    // must be available, have a skill and like this type of event
     public boolean isQualifiedFor(Event e) {
         if (!available || skills.isEmpty()) {
             return false;

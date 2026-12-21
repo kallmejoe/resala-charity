@@ -81,7 +81,7 @@ class ResendEmailStrategyTest {
             assertTrue(strategy.isConfigured());
 
             String msg = "Line 1 \"quoted\" \\ backslash\nLine 2\tTabbed\u0007";
-            strategy.post("donor@example.com", msg); // the HTTP part of send(), without the background thread
+            strategy.post("donor@example.com", msg);
 
             assertEquals(EmailStrategy.STATUS_SENT, strategy.getLastDeliveryStatus());
             assertEquals("POST", methodRef.get());
@@ -115,7 +115,7 @@ class ResendEmailStrategyTest {
                 Notifier notifier = new Notifier(conn, strategy);
 
                 assertDoesNotThrow(() -> notifier.send(userId, "Receipt attached"));
-                waitWhileSending(strategy); // send() posts on a background thread
+                waitWhileSending(strategy);
                 assertNotNull(strategy.getLastDeliveryStatus());
                 assertTrue(strategy.getLastDeliveryStatus().startsWith("FAILED: HTTP " + status),
                     "Unexpected status: " + strategy.getLastDeliveryStatus());

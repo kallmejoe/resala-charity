@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Small JDBC helper so the services read as plain SQL (no repository layer, as the team agreed). */
+// small helper to run sql
 public final class Db {
 
     private Db() {}
@@ -19,7 +19,7 @@ public final class Db {
         T map(ResultSet rs) throws SQLException;
     }
 
-    /** INSERT and return the generated id. */
+    // returns the new id
     public static long insert(Connection conn, String sql, Object... params) {
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(ps, params);
@@ -35,7 +35,7 @@ public final class Db {
         }
     }
 
-    /** UPDATE / DELETE, returns how many rows changed. */
+    // returns how many rows changed
     public static int update(Connection conn, String sql, Object... params) {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             bind(ps, params);

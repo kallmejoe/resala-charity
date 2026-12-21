@@ -1,16 +1,11 @@
 package com.resala.admin;
 
-import com.resala.auth.AuthError;
-import com.resala.auth.AuthException;
 import com.resala.auth.SessionManager;
 import com.resala.auth.User;
 
 import java.util.List;
 
-/**
- * PROXY (Head First's protection proxy): same interface as the real service, but checks that the
- * logged-in user is an admin before passing each call on.
- */
+// proxy pattern: checks that the user is an admin, then calls the real service
 public class AdminServiceProxy implements AdminService {
 
     private final RealAdminService real;
@@ -65,7 +60,7 @@ public class AdminServiceProxy implements AdminService {
 
     private void checkAdmin() {
         if (!session.isAdmin()) {
-            throw new AuthException(AuthError.ACCESS_DENIED, "Only an admin can do this.");
+            throw new IllegalStateException("Only an admin can do this.");
         }
     }
 }

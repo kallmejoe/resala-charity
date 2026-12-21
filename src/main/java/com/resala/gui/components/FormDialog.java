@@ -19,27 +19,17 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+// a popup form
 public final class FormDialog {
 
     private FormDialog() {}
 
     public record Field(String key, String label, Type type, boolean required, Object... options) {}
 
-    /**
-     * WHOLE is a whole number; its options are (initial value, smallest allowed, largest allowed),
-     * e.g. field("rating", "Rating", Type.WHOLE, true, "4", 1, 5). The limits may be left out.
-     * CHOICES is a set of check boxes (pick any number); its options are (all choices, the ones ticked at first),
-     * and its value is the list of ticked choices.
-     */
     public enum Type {
         TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX, CHOICES
     }
 
-    /**
-     * A form that saves itself: the button (named by {@code button}, e.g. "Record check") calls {@code save}
-     * with the typed values. It returns null when it worked (the form closes) or an error message, which is
-     * shown inside the form so nothing typed is lost. Returns true when the values were saved.
-     */
     public static boolean showAndSave(Window owner, String title, String button, List<Field> fields,
                                       Function<Map<String, Object>, String> save) {
         Optional<Map<String, Object>> result;
@@ -49,7 +39,6 @@ public final class FormDialog {
         } else {
             result = showFallbackDialog(owner, title, fields, save);
         }
-        // Esc / backdrop dismiss in ModalOverlay yields null.
         return result != null && result.isPresent();
     }
 
@@ -95,7 +84,6 @@ public final class FormDialog {
                 VBox formBox = new VBox(14);
                 formBox.getStyleClass().add("modal-body");
 
-                // Filled when saving fails, e.g. "already received Food in the last 30 days".
                 saveError.getStyleClass().addAll("auth-banner", "auth-banner-error");
                 saveError.setWrapText(true);
                 saveError.setMaxWidth(Double.MAX_VALUE);
@@ -187,7 +175,7 @@ public final class FormDialog {
                 if (save != null) {
                     String error = save.apply(data);
                     if (error != null) {
-                        saveError.setText(error);   // stay open: the user fixes the value and tries again
+                        saveError.setText(error);
                         saveError.setVisible(true);
                         saveError.setManaged(true);
                         return;
@@ -239,14 +227,15 @@ public final class FormDialog {
             return null;
         });
         Optional<Map<String, Object>> result = dialog.showAndWait();
-        if (result.isPresent() && save != null) {
+        while (result.isPresent() && save != null) {
             String error = save.apply(result.get());
-            if (error != null) {
-                Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
-                alert.initOwner(owner);
-                alert.showAndWait();
-                return Optional.empty();
+            if (error == null) {
+                return result;
             }
+            Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
+            alert.initOwner(owner);
+            alert.showAndWait();
+            result = dialog.showAndWait();
         }
         return result;
     }
@@ -407,10 +396,10 @@ public final class FormDialog {
         return true;
     }
 
-    /** Null when the text is fine for a WHOLE field, otherwise what is wrong with it. */
+    // returns null if the number is ok
     static String wholeNumberProblem(Field field, String text) {
         if (text.isEmpty()) {
-            return null; // an empty optional field; "required" is checked before
+            return null;
         }
         int value;
         try {
@@ -434,19 +423,29 @@ public final class FormDialog {
         if (control instanceof Control c) {
             c.getStyleClass().add("input-error");
         }
-        Tooltip tooltip = new Tooltip(message);
-        Tooltip.install(control, tooltip);
+        Tooltip tooltip = (Tooltip) control.getUserData();
+        if (tooltip == null) {
+            tooltip = new Tooltip(message);
+            Tooltip.install(control, tooltip);
+            control.setUserData(tooltip);
+            control.focusedProperty().addListener((obs, old, focused) -> {
+                if (focused) {
+                    if (control instanceof Control c) {
+                        c.getStyleClass().remove("input-error");
+                    }
+                    Tooltip installed = (Tooltip) control.getUserData();
+                    if (installed != null) {
+                        Tooltip.uninstall(control, installed);
+                        control.setUserData(null);
+                    }
+                }
+            });
+        } else {
+            tooltip.setText(message);
+        }
         try {
             tooltip.show(control, control.localToScreen(0, 0).getX(), control.localToScreen(0, 0).getY());
         } catch (Exception ignored) {}
-        control.focusedProperty().addListener((obs, old, focused) -> {
-            if (focused) {
-                if (control instanceof Control c) {
-                    c.getStyleClass().remove("input-error");
-                }
-                Tooltip.uninstall(control, tooltip);
-            }
-        });
     }
 
     private static Object extractValue(Field field, Node control) {

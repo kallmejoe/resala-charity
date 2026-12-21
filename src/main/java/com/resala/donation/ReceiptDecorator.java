@@ -1,9 +1,6 @@
 package com.resala.donation;
 
-/**
- * DECORATOR (like Head First's CondimentDecorator): is-a Receipt and has-a Receipt.
- * By default it just passes the wrapped text through; subclasses add their part.
- */
+// decorator pattern: wraps a receipt and adds to it
 public abstract class ReceiptDecorator extends Receipt {
 
     protected Receipt wrapped;

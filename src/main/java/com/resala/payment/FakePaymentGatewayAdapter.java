@@ -2,7 +2,7 @@ package com.resala.payment;
 
 import com.resala.core.Money;
 
-/** ADAPTER (like Head First's TurkeyAdapter): looks like a PaymentGateway, talks to the FakePaymentProvider. */
+// adapter pattern: makes the fake provider work with our interface
 public class FakePaymentGatewayAdapter implements PaymentGateway {
 
     private final FakePaymentProvider provider;

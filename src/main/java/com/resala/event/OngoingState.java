@@ -10,12 +10,12 @@ public class OngoingState implements EventState {
 
     @Override
     public void open() {
-        throw new EventException("The event is already running.");
+        throw new IllegalStateException("The event is already running.");
     }
 
     @Override
     public void start() {
-        throw new EventException("The event is already running.");
+        throw new IllegalStateException("The event is already running.");
     }
 
     @Override
@@ -25,11 +25,11 @@ public class OngoingState implements EventState {
 
     @Override
     public void register(long userId) {
-        throw new EventException("Registration closed: the event has started.");
+        throw new IllegalStateException("Registration closed: the event has started.");
     }
 
     @Override
     public String getName() {
-        return "ONGOING";
+        return Event.ONGOING;
     }
 }

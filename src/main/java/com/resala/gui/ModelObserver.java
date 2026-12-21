@@ -1,6 +1,6 @@
 package com.resala.gui;
 
-/** MVC + OBSERVER (Head First's DJ View): the model calls this after every change so the view can refresh. */
+// observer pattern: the gui gets told when the data changes
 public interface ModelObserver {
 
     void modelChanged();

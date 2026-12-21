@@ -66,8 +66,8 @@ class DonationPatternsTest {
     void donationsOfOneDonorAndYearlyStatementTotalsPaidMoneyOnly() {
         Donor other = donations.addDonor(new Donor(0, 0, "Other", null, null));
         donations.recordDonation("CHECK", DonationRequest.check(donor.getId(), 1300, "A", "NBE"));
-        donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 999));          // pending: not counted
-        donations.recordDonation("IN_KIND", DonationRequest.inKind(donor.getId(), 50, "Rice", 5)); // goods: not counted
+        donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 999));
+        donations.recordDonation("IN_KIND", DonationRequest.inKind(donor.getId(), 50, "Rice", 5));
         donations.recordDonation("CHECK", DonationRequest.check(other.getId(), 700, "B", "CIB"));
 
         List<Donation> mine = donations.donationsOf(donor.getId());

@@ -10,11 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
 
-/**
- * EMAIL channel backed by the Resend HTTP API.
- * Falls back silently (no network call, no exception) when no API key is configured
- * or when sending to local/seed addresses such as *.local or *.example.
- */
+// strategy pattern: sends real emails if there is an api key
 public class EmailStrategy implements NotificationStrategy {
 
     public static final String DEFAULT_API_URL = "https://api.resend.com/emails";
@@ -44,7 +40,6 @@ public class EmailStrategy implements NotificationStrategy {
         this.httpClient = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
     }
 
-    /** Constructor for tests or custom configuration without falling back to environment/config properties. */
     public EmailStrategy(String apiKey, String fromAddress, String endpointUrl) {
         this.apiKey = blankToNull(apiKey);
         String cleanFrom = blankToNull(fromAddress);
@@ -54,17 +49,14 @@ public class EmailStrategy implements NotificationStrategy {
         this.httpClient = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
     }
 
-    /** Returns true if a Resend API key is configured via environment variables or config.properties. */
     public static boolean hasConfiguredApiKey() {
         return resolveEnvOrConfig("RESEND_API_KEY", "resend.api.key") != null;
     }
 
-    /** Returns true iff this strategy instance has a non-blank API key. */
     public boolean isConfigured() {
         return apiKey != null && !apiKey.isBlank();
     }
 
-    /** Returns the status of the most recent delivery attempt, or null if none has occurred yet. */
     public String getLastDeliveryStatus() {
         return lastDeliveryStatus;
     }
@@ -80,14 +72,13 @@ public class EmailStrategy implements NotificationStrategy {
             lastDeliveryStatus = STATUS_SKIPPED_LOCAL_ADDRESS;
             return;
         }
-        // The HTTP call can take seconds, so it runs on its own thread and the screen does not freeze.
         lastDeliveryStatus = STATUS_SENDING;
+        // send in the background so the screen doesn't freeze
         Thread sender = new Thread(() -> post(recipient, message));
         sender.setDaemon(true);
         sender.start();
     }
 
-    /** Sends one email and waits for Resend's answer (package-private so the tests can call it directly). */
     void post(String recipient, String message) {
         String payload = buildPayload(fromAddress, recipient, DEFAULT_SUBJECT, message == null ? "" : message);
         try {

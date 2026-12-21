@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Everyone gets the same share; the remainder goes to the first people in the list. */
+// same share for everyone, the first ones take the leftover
 public class EqualPolicy implements DistributionPolicy {
 
     @Override

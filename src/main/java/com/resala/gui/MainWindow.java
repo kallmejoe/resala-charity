@@ -24,11 +24,7 @@ import javafx.stage.Stage;
 import java.util.Map;
 import java.util.prefs.Preferences;
 
-/**
- * MVC view (Head First's DJ View): the one window of the app. It sends every user action to its
- * Controller (Strategy) and is a ModelObserver, so the model tells it to refresh after each change.
- * After login it shows the ClientPortalView (USER) or the AdminView (ADMIN).
- */
+// mvc view: the main window
 public class MainWindow implements ModelObserver {
 
     private User currentUser;
@@ -41,7 +37,6 @@ public class MainWindow implements ModelObserver {
     private AdminView adminView;
     private boolean refreshing;
     private boolean darkTheme = false;
-    /** Only the real app remembers the theme (see rememberTheme); tests leave the user's settings alone. */
     private Preferences savedSettings;
     private Runnable themeSync;
 
@@ -85,7 +80,7 @@ public class MainWindow implements ModelObserver {
         return darkTheme;
     }
 
-    /** Starts in the theme the user picked last time, and saves every change from now on. */
+    // loads the saved theme
     public void rememberTheme() {
         savedSettings = Preferences.userNodeForPackage(MainWindow.class);
         if (savedSettings.getBoolean("darkTheme", false) != darkTheme) {
@@ -151,15 +146,10 @@ public class MainWindow implements ModelObserver {
         }
     }
 
-    public User getCurrentUser() {
-        return currentUser;
-    }
-
     public Stage getStage() {
         return stage;
     }
 
-    /** Logs in through the controller (used by the login button). */
     public boolean login(String username, String password) {
         User user = ui.askQuietly("login", "username", username, "password", password);
         if (user == null) {
@@ -212,7 +202,6 @@ public class MainWindow implements ModelObserver {
         errorBanner.setVisible(false);
         errorBanner.setManaged(false);
 
-        // ---- Sign In pane
         TextField signInUser = new TextField();
         signInUser.setPromptText("Enter your username");
         signInUser.getStyleClass().add("input");
@@ -253,7 +242,6 @@ public class MainWindow implements ModelObserver {
         signInUser.setOnAction(e -> signInPass.requestFocus());
         signInPass.setOnAction(e -> submitSignIn.run());
 
-        // ---- Create Account (Sign Up) pane
         TextField signUpUser = new TextField();
         signUpUser.setPromptText("Choose a username");
         signUpUser.getStyleClass().add("input");
@@ -322,7 +310,6 @@ public class MainWindow implements ModelObserver {
         signUpPass.setOnAction(e -> signUpConfirm.requestFocus());
         signUpConfirm.setOnAction(e -> submitSignUp.run());
 
-        // ---- Tab switching
         signInTab.setOnAction(e -> {
             if (!signInTab.getStyleClass().contains("active")) {
                 signInTab.getStyleClass().add("active");

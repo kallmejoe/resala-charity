@@ -2,7 +2,6 @@ package com.resala.facade;
 
 import com.resala.TestDb;
 import com.resala.admin.NeedType;
-import com.resala.auth.AuthException;
 import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
@@ -14,7 +13,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Staff actions need an admin, a USER only sees their own things, and undo belongs to whoever is logged in. */
+// users can't do admin actions
 class FacadeAccessTest {
 
     @Test
@@ -26,9 +25,9 @@ class FacadeAccessTest {
         facade.logout();
 
         facade.login("user", "user");
-        assertThrows(AuthException.class, facade::listDonors);
-        assertThrows(AuthException.class, () -> facade.receipt(theirs.getId(), false, false));
-        assertThrows(AuthException.class, () -> facade.donate("ONLINE", DonationRequest.online(walkIn.getId(), 50)));
+        assertThrows(IllegalStateException.class, facade::listDonors);
+        assertThrows(IllegalStateException.class, () -> facade.receipt(theirs.getId(), false, false));
+        assertThrows(IllegalStateException.class, () -> facade.donate("ONLINE", DonationRequest.online(walkIn.getId(), 50)));
         assertNotNull(facade.donate("ONLINE", DonationRequest.online(facade.myDonor().getId(), 50)));
     }
 
@@ -55,7 +54,7 @@ class FacadeAccessTest {
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> facade.giveAid(b.getId(), " Food ", 1));
         assertEquals("This beneficiary already received Food in the last 30 days.", e.getMessage());
         assertEquals(1, facade.aidHistory(b.getId()).size());
-        assertTrue(facade.undo().startsWith("give 1 Food")); // only the first aid was recorded
+        assertTrue(facade.undo().startsWith("give 1 Food"));
         assertFalse(facade.canUndo());
     }
 
@@ -73,6 +72,6 @@ class FacadeAccessTest {
         facade.login("admin", "admin");
         assertThrows(IllegalArgumentException.class, () -> facade.report("anything-unknown"));
         assertThrows(IllegalArgumentException.class, () -> facade.report(null));
-        assertNotNull(facade.report("volunteers")); // the type is not case-sensitive
+        assertNotNull(facade.report("volunteers"));
     }
 }

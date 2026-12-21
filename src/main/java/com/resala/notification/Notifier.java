@@ -5,11 +5,7 @@ import com.resala.core.Db;
 import java.sql.Connection;
 import java.util.List;
 
-/**
- * STRATEGY context (like Head First's Duck): holds the current channel and delegates sending to it.
- * The channel can be switched at runtime with setStrategy(). Every message is also saved to the
- * user's inbox.
- */
+// sends with the current strategy and saves to the inbox
 public class Notifier {
 
     private NotificationStrategy strategy;
@@ -28,14 +24,12 @@ public class Notifier {
         return strategy;
     }
 
-    /** Sends a message to a user through the current channel and saves it in their inbox. */
     public void send(long userId, String text) {
         strategy.send(addressFor(userId), text);
         Db.insert(conn, "INSERT INTO messages (user_id, channel, text) VALUES (?, ?, ?)",
             userId, strategy.getName(), text);
     }
 
-    /** Email for the EMAIL channel, a phone number for SMS (from the volunteer or donor profile), the username otherwise. */
     private String addressFor(long userId) {
         String address;
         if (strategy.getName().equals("EMAIL")) {
@@ -53,7 +47,6 @@ public class Notifier {
         return address;
     }
 
-    /** For people without a login (e.g. a walk-in donor): send only, there is no inbox to save to. */
     public void sendToAddress(String address, String text) {
         strategy.send(address, text);
     }

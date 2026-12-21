@@ -23,7 +23,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** COMMAND: each action is an object the CommandManager can undo, newest first. */
+// undo works, newest first
 class CommandUndoTest {
 
     @Test

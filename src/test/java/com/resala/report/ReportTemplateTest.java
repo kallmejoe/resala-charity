@@ -15,7 +15,7 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** TEMPLATE METHOD: every report follows the same skeleton; the hook switches the totals section off. */
+// all reports have the same steps
 class ReportTemplateTest {
 
     @Test

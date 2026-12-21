@@ -7,10 +7,7 @@ import com.resala.gui.MainWindow;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
-/**
- * Entry point and composition root (not drawn in the diagram): opens the database, builds the facade,
- * the controller and the window, connects them, and shows the login screen.
- */
+// opens the database, builds the app and shows the login screen
 public class Main extends Application {
 
     @Override

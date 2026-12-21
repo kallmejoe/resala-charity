@@ -6,7 +6,7 @@ import com.resala.notification.Notifier;
 import java.sql.Connection;
 import java.util.List;
 
-/** Concrete observer: messages every registered attendee (CR4) through the Notifier. */
+// observer pattern: messages everyone registered for the event
 public class AttendeeNotificationObserver implements EventObserver {
 
     private final EventSubject subject;

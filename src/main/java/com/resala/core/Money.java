@@ -1,6 +1,6 @@
 package com.resala.core;
 
-/** Converts between pounds (double, used by the models) and piastres (long, stored in the database). */
+// the database saves money in piastres
 public final class Money {
 
     private Money() {}

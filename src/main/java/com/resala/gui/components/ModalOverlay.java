@@ -14,9 +14,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+// shows a popup inside the window
 public final class ModalOverlay {
 
     public static final String OVERLAY_PROPERTY = "resala.modalOverlay";
+
+    private static boolean modalOpen = false;
 
     private ModalOverlay() {}
 
@@ -26,10 +29,14 @@ public final class ModalOverlay {
         default void onOpened() {}
     }
 
-
     @SuppressWarnings("unchecked")
     public static <T> T show(Stage stage, StackPane overlay, ModalCard<T> card) {
         if (overlay == null) return null;
+        // two popups at the same time would freeze the window
+        if (modalOpen) {
+            throw new IllegalStateException("A modal is already open; modals do not nest.");
+        }
+        modalOpen = true;
 
         String loopKey = "MODAL_" + UUID.randomUUID();
         AtomicReference<T> resultRef = new AtomicReference<>(null);
@@ -46,6 +53,7 @@ public final class ModalOverlay {
 
         Runnable dismiss = () -> {
             if (closed.getAndSet(true)) return;
+            modalOpen = false;
             overlay.setVisible(false);
             overlay.setManaged(false);
             overlay.getChildren().clear();
@@ -55,6 +63,13 @@ public final class ModalOverlay {
             }
             Platform.exitNestedEventLoop(loopKey, resultRef.get());
         };
+
+        if (stage != null) {
+            // close the popup if the window closes
+            stage.showingProperty().addListener((obs, wasShowing, isShowing) -> {
+                if (!isShowing) dismiss.run();
+            });
+        }
 
         card.setCloseHandler(val -> {
             resultRef.set(val);

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
-/** The layout both portals share (helper, not a pattern): sidebar with navigation, header, scrolling content. */
+// the side menu and header
 public class Shell {
 
     private final BorderPane root = new BorderPane();
@@ -38,10 +38,6 @@ public class Shell {
     private final Button themeButton;
     private final BooleanSupplier isDarkTheme;
     private ScrollPane scroll;
-
-    public Shell(User user, Runnable onLogout) {
-        this(user, onLogout, () -> false, () -> {});
-    }
 
     public Shell(User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.isDarkTheme = isDarkTheme == null ? () -> false : isDarkTheme;
@@ -169,10 +165,7 @@ public class Shell {
         content.getChildren().setAll(nodes);
     }
 
-    /**
-     * Draws the same page again after a change, but keeps what the user was looking at:
-     * the selected row of every table (found again by its id) and the scroll position.
-     */
+    // keeps the selected rows and scroll position
     public void redraw(Runnable page) {
         String pageBefore = title.getText();
         List<Object> selectedKeys = new ArrayList<>();
@@ -184,7 +177,7 @@ public class Shell {
         page.run();
 
         if (!pageBefore.equals(title.getText())) {
-            return; // the action opened another page: start that one fresh
+            return;
         }
         List<TableView<?>> tables = tablesIn(content);
         for (int i = 0; i < tables.size() && i < selectedKeys.size(); i++) {
@@ -195,7 +188,6 @@ public class Shell {
         Platform.runLater(() -> scroll.setVvalue(scrollPosition));
     }
 
-    /** Every table on the page, top to bottom (a detail table comes after the table it belongs to). */
     private static List<TableView<?>> tablesIn(Parent parent) {
         List<TableView<?>> found = new ArrayList<>();
         for (Node child : parent.getChildrenUnmodifiable()) {
@@ -221,7 +213,6 @@ public class Shell {
         }
     }
 
-    /** What makes a row the same row after a reload: its getId() / id(), or its text. */
     private static Object rowKey(Object row) {
         if (row == null) {
             return null;
@@ -231,7 +222,6 @@ public class Shell {
             try {
                 return row.getClass().getName() + "#" + row.getClass().getMethod(name).invoke(row);
             } catch (ReflectiveOperationException ignored) {
-                // this row type has no method with that name; try the next one
             }
         }
         return row.toString();

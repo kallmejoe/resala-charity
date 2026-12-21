@@ -6,10 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-/**
- * Shows where the selected event is in its life: Planned -> Open -> Ongoing -> Completed.
- * The current step is the Event's current State object (Event.getStatus() asks it for its name).
- */
+// shows if the event is planned, open, ongoing or completed
 public class LifecycleStepper extends VBox {
 
     private static final String[] STATES = {"PLANNED", "OPEN", "ONGOING", "COMPLETED"};
@@ -21,7 +18,7 @@ public class LifecycleStepper extends VBox {
     public LifecycleStepper() {
         super(10);
         getStyleClass().addAll("card", "lifecycle-card");
-        Label title = new Label("Lifecycle (State pattern)");
+        Label title = new Label("Event lifecycle");
         title.getStyleClass().add("section-title");
         steps.setAlignment(Pos.CENTER_LEFT);
         caption.getStyleClass().add("section-subtitle");
@@ -30,7 +27,6 @@ public class LifecycleStepper extends VBox {
         show(null);
     }
 
-    /** Redraws the steps for this event (or a hint when nothing is selected). */
     public void show(Event event) {
         steps.getChildren().clear();
         int current = -1;
@@ -59,10 +55,10 @@ public class LifecycleStepper extends VBox {
         if (event == null) {
             caption.setText("Select an event to see where it is in its life.");
         } else if (current == STATES.length - 1) {
-            caption.setText(event.getTitle() + " is completed: CompletedState refuses every further step.");
+            caption.setText(event.getTitle() + " is completed.");
         } else {
-            caption.setText(event.getTitle() + " is in " + niceName(STATES[current]) + "State. Next step: \""
-                + NEXT_BUTTON[current] + "\". Any other step is refused by the state object.");
+            caption.setText(event.getTitle() + " is " + niceName(STATES[current]).toLowerCase()
+                + ". Next step: \"" + NEXT_BUTTON[current] + "\".");
         }
     }
 

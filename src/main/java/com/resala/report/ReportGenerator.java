@@ -2,11 +2,7 @@ package com.resala.report;
 
 import java.time.LocalDate;
 
-/**
- * TEMPLATE METHOD (like Head First's CaffeineBeverage): generate() is the fixed recipe
- * header -> title -> body -> totals -> footer. Subclasses fill in title() and body();
- * includeTotals() is a hook they may override.
- */
+// template pattern: all reports have the same steps
 public abstract class ReportGenerator {
 
     public final String generate() {
@@ -34,7 +30,7 @@ public abstract class ReportGenerator {
         return "-- end of report --";
     }
 
-    /** Hook: show the totals section? Yes by default. */
+    // subclasses can turn this off
     protected boolean includeTotals() {
         return true;
     }

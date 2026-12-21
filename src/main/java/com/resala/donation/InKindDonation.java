@@ -2,7 +2,7 @@ package com.resala.donation;
 
 import java.time.LocalDate;
 
-/** Goods instead of money; amount is the estimated value. */
+// goods, the amount is their estimated value
 public class InKindDonation extends Donation {
 
     private String itemDescription;

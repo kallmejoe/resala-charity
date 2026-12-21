@@ -5,6 +5,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+// a small card with a number
 public final class StatCard {
 
     private StatCard() {}
@@ -22,13 +23,9 @@ public final class StatCard {
         Label valueNode = new Label(value);
         valueNode.getStyleClass().add("stat-value");
         valueNode.setId("stat-value");
-        valueNode.setMinWidth(Region.USE_PREF_SIZE); // show the whole number, never "20,500...."
+        valueNode.setMinWidth(Region.USE_PREF_SIZE);
 
         card.getChildren().addAll(labelNode, valueNode);
         return card;
-    }
-
-    public static Label valueLabel(VBox statCard) {
-        return (Label) statCard.getChildren().get(1);
     }
 }

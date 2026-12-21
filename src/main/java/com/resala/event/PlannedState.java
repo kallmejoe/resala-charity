@@ -15,21 +15,21 @@ public class PlannedState implements EventState {
 
     @Override
     public void start() {
-        throw new EventException("Open the event for registration before starting it.");
+        throw new IllegalStateException("Open the event for registration before starting it.");
     }
 
     @Override
     public void complete() {
-        throw new EventException("A planned event cannot be completed before it runs.");
+        throw new IllegalStateException("A planned event cannot be completed before it runs.");
     }
 
     @Override
     public void register(long userId) {
-        throw new EventException("Registration has not opened yet.");
+        throw new IllegalStateException("Registration has not opened yet.");
     }
 
     @Override
     public String getName() {
-        return "PLANNED";
+        return Event.PLANNED;
     }
 }

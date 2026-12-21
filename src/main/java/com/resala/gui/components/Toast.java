@@ -16,11 +16,11 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+// small message at the bottom of the screen
 public class Toast {
 
-    public enum Type { INFO, SUCCESS, WARNING, ERROR }
+    public enum Type { INFO, SUCCESS, ERROR }
 
-    /** Toasts on screen now, oldest first: a new one goes above them instead of on top of them. */
     private final List<Stage> open = new ArrayList<>();
 
     public void show(Stage owner, String msg, Type type) {
@@ -42,7 +42,7 @@ public class Toast {
         StackPane root = new StackPane(container);
         root.setStyle("-fx-background-color: transparent;");
 
-        if (owner != null && owner.getScene() != null && owner.getScene().getRoot() != null
+        if (owner.getScene() != null && owner.getScene().getRoot() != null
                 && owner.getScene().getRoot().getStyleClass().contains("dark-theme")) {
             root.getStyleClass().add("dark-theme");
         }
@@ -62,6 +62,7 @@ public class Toast {
         toastStage.setY(owner.getY() + owner.getHeight() - 80 - above);
         toastStage.show();
         open.add(toastStage);
+        toastStage.setOnHidden(e -> open.remove(toastStage));
 
         label.setOpacity(0);
         label.setTranslateY(10);
@@ -78,10 +79,7 @@ public class Toast {
         FadeTransition fadeOut = new FadeTransition(Duration.millis(150), label);
         fadeOut.setDelay(Duration.millis(2800));
         fadeOut.setToValue(0);
-        fadeOut.setOnFinished(e -> {
-            toastStage.close();
-            open.remove(toastStage);
-        });
+        fadeOut.setOnFinished(e -> toastStage.close());
         fadeOut.play();
     }
 }

@@ -1,6 +1,6 @@
 package com.resala.admin;
 
-/** Lookup table row, managed by admins through AdminService. */
+// one row of the need types table
 public record NeedType(long id, String name) {
     @Override
     public String toString() {
