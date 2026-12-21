@@ -30,6 +30,6 @@ public class OngoingState implements EventState {
 
     @Override
     public String getName() {
-        return "ONGOING";
+        return Event.ONGOING;
     }
 }

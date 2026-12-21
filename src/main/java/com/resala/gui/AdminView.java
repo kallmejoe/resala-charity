@@ -63,10 +63,6 @@ public class AdminView {
     private Runnable current;
     private TableView<Donation> donationTable;
 
-    public AdminView(Ui ui, User user, Runnable onLogout) {
-        this(ui, user, onLogout, () -> false, () -> {});
-    }
-
     public AdminView(Ui ui, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.ui = ui;
         this.shell = new Shell(user, onLogout, isDarkTheme, onToggleTheme);
@@ -108,7 +104,8 @@ public class AdminView {
         List<Node> list = new ArrayList<>();
         if (undoScope != null) {
             String next = ui.ask("nextUndo");
-            if (next != null && undoMatchesScope(undoScope, next)) {
+            // the command itself says which page its undo belongs to; no guessing from its text
+            if (next != null && undoScope.equals(ui.ask("nextUndoScope"))) {
                 Button undoBtn = new Button();
                 undoBtn.getStyleClass().add("btn-icon-quiet");
                 undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
@@ -125,16 +122,6 @@ public class AdminView {
             }
         }
         shell.setHeaderActions(list.toArray(Node[]::new));
-    }
-
-    private static boolean undoMatchesScope(String scope, String next) {
-        String lower = next.toLowerCase(Locale.ROOT);
-        return switch (scope) {
-            case "VOLUNTEERS" -> lower.contains("assign") || lower.contains("volunteer");
-            case "BENEFICIARIES" -> lower.contains("give ") || lower.contains("beneficiar")
-                || lower.contains("aid") || lower.contains("distribut");
-            default -> false;
-        };
     }
 
     /** Added to the success message of an action the undo arrow can take back. */
@@ -726,6 +713,7 @@ public class AdminView {
 
     public void showUsers() {
         current = this::showUsers;
+        usersPage++;
         List<User> users = ui.list("users");
         TableView<User> table = Ui.table(users, "No accounts yet",
             col("Username", 160, User::getUsername),
@@ -765,7 +753,7 @@ public class AdminView {
             boolean ok = ui.run("sendMessage", "userId", u.getId(), "text", f.get("text"));
             if (ok) {
                 if ("EMAIL".equalsIgnoreCase(channel.getValue())) {
-                    showEmailResult(EMAIL_STATUS_CHECKS);
+                    showEmailResult(EMAIL_STATUS_CHECKS, usersPage);
                 } else {
                     ui.ok("Sent the message to " + u.getUsername() + " by " + channel.getValue() + ".");
                 }
@@ -819,15 +807,22 @@ public class AdminView {
     /** How many times (every 300 ms) to look at the email status while it is still being sent: about 10 seconds. */
     private static final int EMAIL_STATUS_CHECKS = 34;
 
+    /** Counts page renders, so a polling chain stops when the user has left this page. */
+    private int usersPage;
+
     /**
      * The email is sent on a background thread, so its status is "SENDING" at first.
      * Look again every 300 ms until it is known, then show the matching message.
+     * The chain stops as soon as this page is drawn again (the user moved on).
      */
-    private void showEmailResult(int checksLeft) {
+    private void showEmailResult(int checksLeft, int pageAtSend) {
+        if (pageAtSend != usersPage) {
+            return;   // the user is somewhere else now; this result belongs to the past
+        }
         String status = ui.ask("lastEmailStatus");
         if ("SENDING".equals(status) && checksLeft > 0) {
             PauseTransition wait = new PauseTransition(Duration.millis(300));
-            wait.setOnFinished(e -> showEmailResult(checksLeft - 1));
+            wait.setOnFinished(e -> showEmailResult(checksLeft - 1, pageAtSend));
             wait.play();
             return;
         }
@@ -842,7 +837,7 @@ public class AdminView {
         } else if ("SENDING".equals(status)) {
             ui.info("Saved the message to the inbox. The email is still being sent.");
         } else {
-            ui.ok("Sent the message by email.");
+            ui.info("Saved the message to the inbox; the email status is not known.");
         }
     }
 
@@ -850,22 +845,36 @@ public class AdminView {
 
     private String lookupTable = "event_types";
 
+    /** One lookup table the way the screen shows it: the combo label, the database table, and the singular word for buttons and messages. */
+    private record LookupTable(String label, String table, String singular) {}
+
+    private static final List<LookupTable> LOOKUP_TABLES = List.of(
+        new LookupTable("Event types", "event_types", "event type"),
+        new LookupTable("Skills", "skills", "skill"),
+        new LookupTable("Need types", "need_types", "need type"));
+
     public void showLookups() {
         current = this::showLookups;
         ComboBox<String> tableChoice = new ComboBox<>();
         Ui.attachDarkPopupSync(tableChoice);
-        Map<String, String> tables = Map.of("Event types", "event_types", "Skills", "skills", "Need types", "need_types");
-        tableChoice.getItems().setAll("Event types", "Skills", "Need types");
-        String shown = tables.entrySet().stream().filter(e -> e.getValue().equals(lookupTable)).findFirst().orElseThrow().getKey();
-        tableChoice.setValue(shown);
+        tableChoice.getItems().setAll(LOOKUP_TABLES.stream().map(LookupTable::label).toList());
+        LookupTable shown = LOOKUP_TABLES.stream()
+            .filter(t -> t.table().equals(lookupTable))
+            .findFirst()
+            .orElse(LOOKUP_TABLES.get(0));
+        lookupTable = shown.table();
+        tableChoice.setValue(shown.label());
         tableChoice.setOnAction(e -> {
-            lookupTable = tables.get(tableChoice.getValue());
+            lookupTable = LOOKUP_TABLES.stream()
+                .filter(t -> t.label().equals(tableChoice.getValue()))
+                .findFirst()
+                .orElse(shown)
+                .table();
             showLookups();
         });
-        // "Event types" -> "event type", used in buttons and messages
-        String one = shown.substring(0, shown.length() - 1).toLowerCase(Locale.ROOT);
+        String one = shown.singular();
         List<Object> rows = ui.list("lookups", "table", lookupTable);
-        TableView<Object> table = Ui.table(rows, "No " + shown.toLowerCase(Locale.ROOT) + " yet. Use \"Add\" to create one.",
+        TableView<Object> table = Ui.table(rows, "No " + shown.label().toLowerCase(Locale.ROOT) + " yet. Use \"Add\" to create one.",
             col("Name", 340, Object::toString));
 
         HBox lookupSelectionActions = Toolbar.whenSelected(table,

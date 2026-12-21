@@ -55,7 +55,7 @@ public class VolunteerService {
     public VolunteerAssignment assign(long volId, long eventId, String task) {
         Volunteer volunteer = getVolunteer(volId);
         Event event = events.getEvent(eventId);
-        if (event.getStatus().equals("COMPLETED")) {
+        if (Event.COMPLETED.equals(event.getStatus())) {
             throw new IllegalStateException("The event is already completed.");
         }
         if (!volunteer.isQualifiedFor(event)) {
@@ -84,7 +84,7 @@ public class VolunteerService {
         }
         VolunteerAssignment a = getAssignment(assignmentId);
         String status = events.getEvent(a.eventId()).getStatus();
-        if (!status.equals("ONGOING") && !status.equals("COMPLETED")) {
+        if (!Event.ONGOING.equals(status) && !Event.COMPLETED.equals(status)) {
             throw new IllegalStateException("Hours can be logged once the event has started.");
         }
         Db.update(conn, "UPDATE volunteer_assignments SET hours = hours + ? WHERE id = ?", hours, assignmentId);

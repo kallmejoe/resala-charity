@@ -10,6 +10,12 @@ import java.time.LocalDate;
  */
 public class Event {
 
+    /** The four lifecycle names, shared by the state objects, the services and the screens. */
+    public static final String PLANNED = "PLANNED";
+    public static final String OPEN = "OPEN";
+    public static final String ONGOING = "ONGOING";
+    public static final String COMPLETED = "COMPLETED";
+
     private long id;
     private String title;
     private LocalDate date;
@@ -72,11 +78,11 @@ public class Event {
             return plannedState;
         }
         switch (status) {
-            case "OPEN":
+            case OPEN:
                 return openState;
-            case "ONGOING":
+            case ONGOING:
                 return ongoingState;
-            case "COMPLETED":
+            case COMPLETED:
                 return completedState;
             default:
                 return plannedState;

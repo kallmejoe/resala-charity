@@ -11,12 +11,17 @@ import javafx.stage.Stage;
 
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public final class ModalOverlay {
 
     public static final String OVERLAY_PROPERTY = "resala.modalOverlay";
+
+    /** How many modals are open right now. A second modal would evict the first card and its
+     *  nested event loop would never exit, freezing the whole window — so nesting is refused. */
+    private static final AtomicInteger openModals = new AtomicInteger();
 
     private ModalOverlay() {}
 
@@ -30,6 +35,12 @@ public final class ModalOverlay {
     @SuppressWarnings("unchecked")
     public static <T> T show(Stage stage, StackPane overlay, ModalCard<T> card) {
         if (overlay == null) return null;
+        if (openModals.get() > 0) {
+            // A second modal would evict the first card, whose nested event loop could then
+            // never exit. Refuse instead of freezing the window.
+            throw new IllegalStateException("A modal is already open; modals do not nest.");
+        }
+        openModals.incrementAndGet();
 
         String loopKey = "MODAL_" + UUID.randomUUID();
         AtomicReference<T> resultRef = new AtomicReference<>(null);
@@ -46,6 +57,7 @@ public final class ModalOverlay {
 
         Runnable dismiss = () -> {
             if (closed.getAndSet(true)) return;
+            openModals.decrementAndGet();
             overlay.setVisible(false);
             overlay.setManaged(false);
             overlay.getChildren().clear();
@@ -55,6 +67,14 @@ public final class ModalOverlay {
             }
             Platform.exitNestedEventLoop(loopKey, resultRef.get());
         };
+
+        // Closing the window while a modal is open must also leave the nested event loop,
+        // otherwise the app hangs with the loop still entered.
+        if (stage != null) {
+            stage.showingProperty().addListener((obs, wasShowing, isShowing) -> {
+                if (!isShowing) dismiss.run();
+            });
+        }
 
         card.setCloseHandler(val -> {
             resultRef.set(val);

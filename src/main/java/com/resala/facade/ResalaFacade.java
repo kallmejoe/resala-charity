@@ -497,7 +497,7 @@ public class ResalaFacade {
             throw new IllegalStateException("Please register as a volunteer first.");
         }
         Event event = events.getEvent(eventId);
-        if (!"OPEN".equals(event.getStatus())) {
+        if (!Event.OPEN.equals(event.getStatus())) {
             throw new IllegalStateException("You can only volunteer for open events.");
         }
         VolunteerAssignment assignment = volunteers.assign(me.getId(), eventId, task);
@@ -618,6 +618,12 @@ public class ResalaFacade {
     public String nextUndo() {
         requireAdmin();
         return commands.peek();
+    }
+
+    /** The page scope of the next undo ("VOLUNTEERS", "BENEFICIARIES"), or null. */
+    public String nextUndoScope() {
+        requireAdmin();
+        return commands.nextUndoScope();
     }
 
     // ================================================================ communication channel (Strategy at runtime)

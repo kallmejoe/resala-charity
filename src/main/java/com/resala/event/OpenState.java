@@ -30,6 +30,6 @@ public class OpenState implements EventState {
 
     @Override
     public String getName() {
-        return "OPEN";
+        return Event.OPEN;
     }
 }

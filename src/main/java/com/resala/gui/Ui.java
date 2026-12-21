@@ -16,7 +16,6 @@ import com.resala.gui.components.Toast;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -66,7 +65,6 @@ public class Ui {
     public static final String ICON_SUN = "M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41 M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z";
     public static final String ICON_UNDO = "M3 7v6h6 M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13";
     public static final String ICON_LOGOUT = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9";
-    public static final String ICON_CHECK = "M20 6L9 17l-5-5";
     public static final String ICON_BELL = "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0";
     public static final String ICON_USER = "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
     public static final String ICON_DONATE = "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z";
@@ -77,7 +75,6 @@ public class Ui {
     public static final String ICON_TRASH = "M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6";
     public static final String ICON_RECEIPT = "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8";
     public static final String ICON_SEND = "M22 2L11 13 M22 2l-7 20-4-9-9-4 20-7z";
-    public static final String ICON_PLUS = "M5 12h14 M12 5v14";
     public static final String ICON_CHEVRON_RIGHT = "M9 18l6-6-6-6";
 
     private final Stage stage;
@@ -229,7 +226,6 @@ public class Ui {
         return new FormDialog.Field(key, label, type, required, options);
     }
 
-    /** Finds the item whose text matches what the user picked in a combo box. */
     /** The items whose text is in the ticked list of a CHOICES field. */
     public static <T> List<T> pickAll(List<T> items, Object ticked) {
         List<T> picked = new ArrayList<>();
@@ -288,6 +284,7 @@ public class Ui {
         return open;
     }
 
+    /** Finds the item whose text matches what the user picked in a combo box. */
     public static <T> T pick(List<T> items, Object chosen) {
         if (chosen == null) {
             return null;
@@ -296,10 +293,6 @@ public class Ui {
     }
 
     // ---------------------------------------------------------------- icons & theme toggle
-
-    public static Node icon(String svgPathData) {
-        return icon(svgPathData, 15);
-    }
 
     public static Node icon(String svgPathData, double size) {
         SVGPath path = new SVGPath();
@@ -314,28 +307,6 @@ public class Ui {
         box.setPrefSize(size, size);
         box.setMaxSize(size, size);
         return box;
-    }
-
-    public static Button themeToggleButton(BooleanSupplier isDarkTheme, Runnable onToggle) {
-        Button btn = new Button();
-        btn.getStyleClass().addAll("btn", "btn-ghost", "theme-toggle-btn");
-        btn.setGraphicTextGap(8);
-        syncThemeButton(btn, isDarkTheme != null && isDarkTheme.getAsBoolean());
-        btn.setOnAction(e -> {
-            if (onToggle != null) {
-                onToggle.run();
-            }
-            syncThemeButton(btn, isDarkTheme != null && isDarkTheme.getAsBoolean());
-        });
-        return btn;
-    }
-
-    public static void syncThemeButton(Button btn, boolean dark) {
-        if (btn == null) {
-            return;
-        }
-        btn.setText(dark ? "Light mode" : "Dark mode");
-        btn.setGraphic(icon(dark ? ICON_SUN : ICON_MOON, 15));
     }
 
     /** Syncs .dark-theme onto JavaFX ComboBox/DatePicker PopupWindows so dropdown lists stay readable. */
@@ -526,17 +497,6 @@ public class Ui {
             }
         });
         return tile;
-    }
-
-    /** Kept for backward compatibility with ClientPortalView until its separate redesign. */
-    public static VBox card(String title, Node... children) {
-        Label heading = new Label(title);
-        heading.getStyleClass().add("card-title");
-        VBox box = new VBox(10, heading);
-        box.getChildren().addAll(children);
-        box.getStyleClass().add("section-card");
-        box.setPadding(new Insets(16));
-        return box;
     }
 
     public static Label statusPill(String text, boolean ok) {

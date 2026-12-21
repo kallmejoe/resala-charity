@@ -39,10 +39,6 @@ public class Shell {
     private final BooleanSupplier isDarkTheme;
     private ScrollPane scroll;
 
-    public Shell(User user, Runnable onLogout) {
-        this(user, onLogout, () -> false, () -> {});
-    }
-
     public Shell(User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.isDarkTheme = isDarkTheme == null ? () -> false : isDarkTheme;
         root.getStyleClass().add("shell-root");

@@ -27,8 +27,4 @@ public final class StatCard {
         card.getChildren().addAll(labelNode, valueNode);
         return card;
     }
-
-    public static Label valueLabel(VBox statCard) {
-        return (Label) statCard.getChildren().get(1);
-    }
 }

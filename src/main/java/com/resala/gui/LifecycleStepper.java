@@ -21,7 +21,7 @@ public class LifecycleStepper extends VBox {
     public LifecycleStepper() {
         super(10);
         getStyleClass().addAll("card", "lifecycle-card");
-        Label title = new Label("Lifecycle (State pattern)");
+        Label title = new Label("Event lifecycle");
         title.getStyleClass().add("section-title");
         steps.setAlignment(Pos.CENTER_LEFT);
         caption.getStyleClass().add("section-subtitle");
@@ -59,10 +59,10 @@ public class LifecycleStepper extends VBox {
         if (event == null) {
             caption.setText("Select an event to see where it is in its life.");
         } else if (current == STATES.length - 1) {
-            caption.setText(event.getTitle() + " is completed: CompletedState refuses every further step.");
+            caption.setText(event.getTitle() + " is completed.");
         } else {
-            caption.setText(event.getTitle() + " is in " + niceName(STATES[current]) + "State. Next step: \""
-                + NEXT_BUTTON[current] + "\". Any other step is refused by the state object.");
+            caption.setText(event.getTitle() + " is " + niceName(STATES[current]).toLowerCase()
+                + ". Next step: \"" + NEXT_BUTTON[current] + "\".");
         }
     }
 

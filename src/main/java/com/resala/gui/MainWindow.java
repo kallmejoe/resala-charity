@@ -153,10 +153,6 @@ public class MainWindow implements ModelObserver {
         }
     }
 
-    public User getCurrentUser() {
-        return currentUser;
-    }
-
     public Stage getStage() {
         return stage;
     }

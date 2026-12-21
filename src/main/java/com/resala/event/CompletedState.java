@@ -30,6 +30,6 @@ public class CompletedState implements EventState {
 
     @Override
     public String getName() {
-        return "COMPLETED";
+        return Event.COMPLETED;
     }
 }

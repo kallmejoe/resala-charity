@@ -34,6 +34,11 @@ public class AssignVolunteerCommand implements Command {
         return "assign volunteer #" + volunteerId + " to event #" + eventId;
     }
 
+    @Override
+    public String scope() {
+        return "VOLUNTEERS";
+    }
+
     public VolunteerAssignment getAssignment() {
         return assignment;
     }

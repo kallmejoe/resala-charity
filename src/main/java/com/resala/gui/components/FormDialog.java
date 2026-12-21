@@ -239,14 +239,17 @@ public final class FormDialog {
             return null;
         });
         Optional<Map<String, Object>> result = dialog.showAndWait();
-        if (result.isPresent() && save != null) {
+        // A failed save shows the error and re-opens the same dialog with the same controls,
+        // so nothing the user typed is lost (the in-app modal keeps the form open the same way).
+        while (result.isPresent() && save != null) {
             String error = save.apply(result.get());
-            if (error != null) {
-                Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
-                alert.initOwner(owner);
-                alert.showAndWait();
-                return Optional.empty();
+            if (error == null) {
+                return result;
             }
+            Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
+            alert.initOwner(owner);
+            alert.showAndWait();
+            result = dialog.showAndWait();
         }
         return result;
     }
@@ -434,19 +437,31 @@ public final class FormDialog {
         if (control instanceof Control c) {
             c.getStyleClass().add("input-error");
         }
-        Tooltip tooltip = new Tooltip(message);
-        Tooltip.install(control, tooltip);
+        // One tooltip and one focus listener per control, however many times a save fails
+        // (the tooltip itself is kept as the control's user data).
+        Tooltip tooltip = (Tooltip) control.getUserData();
+        if (tooltip == null) {
+            tooltip = new Tooltip(message);
+            Tooltip.install(control, tooltip);
+            control.setUserData(tooltip);
+            control.focusedProperty().addListener((obs, old, focused) -> {
+                if (focused) {
+                    if (control instanceof Control c) {
+                        c.getStyleClass().remove("input-error");
+                    }
+                    Tooltip installed = (Tooltip) control.getUserData();
+                    if (installed != null) {
+                        Tooltip.uninstall(control, installed);
+                        control.setUserData(null);
+                    }
+                }
+            });
+        } else {
+            tooltip.setText(message);
+        }
         try {
             tooltip.show(control, control.localToScreen(0, 0).getX(), control.localToScreen(0, 0).getY());
         } catch (Exception ignored) {}
-        control.focusedProperty().addListener((obs, old, focused) -> {
-            if (focused) {
-                if (control instanceof Control c) {
-                    c.getStyleClass().remove("input-error");
-                }
-                Tooltip.uninstall(control, tooltip);
-            }
-        });
     }
 
     private static Object extractValue(Field field, Node control) {

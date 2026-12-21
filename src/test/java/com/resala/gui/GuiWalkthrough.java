@@ -509,7 +509,7 @@ public class GuiWalkthrough {
         r.selectRow("Test food drive");
         r.expect(r.hasButton("Open registration") && !r.hasButton("Start event") && !r.hasButton("Send reminder"),
             "a planned event offers Open registration (no Start, no reminder)");
-        r.expect(r.pageContainsText("PlannedState"), "the lifecycle box shows PlannedState");
+        r.expect(r.pageContainsText("is planned"), "the lifecycle box shows the event's state");
         clickIcon("Edit");
         r.type("Capacity", "3");
         r.click("Save changes");

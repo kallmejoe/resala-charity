@@ -64,7 +64,7 @@ public class EventService implements EventSubject {
     public void updateEvent(long id, EventRequest data) {
         validate(data);
         Event before = getEvent(id);
-        if (before.getStatus().equals("COMPLETED")) {
+        if (Event.COMPLETED.equals(before.getStatus())) {
             throw new EventException("A completed event cannot be edited.");
         }
         if (!data.date().equals(before.getDate()) && data.date().isBefore(LocalDate.now())) {
@@ -86,7 +86,7 @@ public class EventService implements EventSubject {
     public void deleteEvent(long id) {
         Event event = getEvent(id);
         // An event that already ran keeps its history (volunteer hours, attendance).
-        if (event.getStatus().equals("ONGOING") || event.getStatus().equals("COMPLETED")) {
+        if (Event.ONGOING.equals(event.getStatus()) || Event.COMPLETED.equals(event.getStatus())) {
             throw new EventException("An event that has started cannot be deleted.");
         }
         notifyObservers(event, "The event was cancelled.");
@@ -130,7 +130,7 @@ public class EventService implements EventSubject {
     public void markAttended(long registrationId) {
         EventRegistration reg = getRegistration(registrationId);
         String status = getEvent(reg.eventId()).getStatus();
-        if (!status.equals("ONGOING") && !status.equals("COMPLETED")) {
+        if (!Event.ONGOING.equals(status) && !Event.COMPLETED.equals(status)) {
             throw new EventException("Attendance is taken once the event has started.");
         }
         Db.update(conn, "UPDATE event_registrations SET attended = 1 WHERE id = ?", registrationId);

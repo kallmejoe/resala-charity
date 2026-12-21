@@ -11,4 +11,12 @@ public interface Command {
     default String describe() {
         return getClass().getSimpleName().replace("Command", "");
     }
+
+    /**
+     * The admin page this command's undo arrow belongs to (e.g. "VOLUNTEERS"), or null when the
+     * undo is not tied to a page. The page asks for this instead of guessing from describe() text.
+     */
+    default String scope() {
+        return null;
+    }
 }

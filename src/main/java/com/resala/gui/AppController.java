@@ -117,6 +117,7 @@ public class AppController implements Controller {
             case "undo": return facade.undo();
             case "canUndo": return facade.canUndo();
             case "nextUndo": return facade.nextUndo();
+            case "nextUndoScope": return facade.nextUndoScope();
             // ---- communication
             case "inbox": return facade.getInbox();
             case "sendMessage": facade.sendMessage(lng(in, "userId"), str(in, "text")); return null;

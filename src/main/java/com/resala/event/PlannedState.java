@@ -30,6 +30,6 @@ public class PlannedState implements EventState {
 
     @Override
     public String getName() {
-        return "PLANNED";
+        return Event.PLANNED;
     }
 }

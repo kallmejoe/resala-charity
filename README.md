@@ -92,3 +92,9 @@ xvfb-run -a java -cp "target/classes:target/test-classes:$(cat cp.txt)" com.resa
 | Proxy | `admin`: AdminService, AdminServiceProxy, RealAdminService |
 
 Design notes, requirement traceability and the Head First mapping are in `docs/phase2/DESIGN.md`.
+
+## Maintenance
+
+The `final_patches` branch is a round of bug fixes, dead-code removal and safe simplifications
+(kept every design pattern). The full list of changes, and what was reviewed and deliberately left
+alone, is in [`patches.md`](patches.md).

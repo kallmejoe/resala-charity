@@ -36,6 +36,11 @@ public class RecordDistributionCommand implements Command {
         return "give " + quantity + " " + item + " to beneficiary #" + beneficiaryId;
     }
 
+    @Override
+    public String scope() {
+        return "BENEFICIARIES";
+    }
+
     public Distribution getDistribution() {
         return distribution;
     }

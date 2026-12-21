@@ -140,25 +140,25 @@ public class DonationService {
     public String yearlyStatement(long donorId, int year) {
         Donor donor = getDonor(donorId);
         StringBuilder text = new StringBuilder("YEARLY STATEMENT " + year + "\nDonor: " + donor.getName() + "\n");
-        double total = 0;
+        long totalMinor = 0;   // summed in piastres, like the database stores them, so no rounding drift
         for (Donation d : donationsOf(donorId)) {
             if (d.getDate().getYear() == year && d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
                 text.append(d.getDate()).append("  ").append(d.describe()).append('\n');
-                total += d.getAmount();
+                totalMinor += Money.toMinor(d.getAmount());
             }
         }
-        return text.append(String.format("Total: %.2f EGP", total)).toString();
+        return text.append(String.format("Total: %.2f EGP", Money.fromMinor(totalMinor))).toString();
     }
 
     /** Sum of all paid money donations (goods are not counted). */
     public double totalRaised() {
-        double total = 0;
+        long totalMinor = 0;
         for (Donation d : allDonations()) {
             if (d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
-                total += d.getAmount();
+                totalMinor += Money.toMinor(d.getAmount());
             }
         }
-        return total;
+        return Money.fromMinor(totalMinor);
     }
 
     public Donation getDonation(long id) {

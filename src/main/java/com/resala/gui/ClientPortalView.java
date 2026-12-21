@@ -87,10 +87,6 @@ public class ClientPortalView {
     private boolean viewingProfile;
     private Runnable current;
 
-    public ClientPortalView(Ui ui, User user, Runnable onLogout) {
-        this(ui, user, onLogout, () -> false, () -> {});
-    }
-
     public ClientPortalView(Ui ui, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.ui = ui;
         this.user = user;
@@ -263,6 +259,7 @@ public class ClientPortalView {
 
     public void showHome() {
         current = this::showHome;
+        donationTable = null;   // the home page has no donation table; refresh() must not touch the old one
         updateNavState(false);
 
         List<Message> inbox = ui.list("inbox");
@@ -340,14 +337,15 @@ public class ClientPortalView {
         HBox header = new HBox(10, heading, countPill);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        VBox listBox = buildInboxListBox(inbox, false);
+        VBox listBox = buildInboxListBox(inbox, this::showMessagePopup);
 
         VBox section = new VBox(12, header, listBox);
         section.getStyleClass().add("flat-section");
         return section;
     }
 
-    private VBox buildInboxListBox(List<Message> inbox, boolean insideModal) {
+    /** The inbox rows, the same on the home page and in the profile modal; clicking a row runs onRowClick. */
+    private VBox buildInboxListBox(List<Message> inbox, Consumer<Message> onRowClick) {
         VBox listBox = new VBox();
         listBox.getStyleClass().add("inbox-list");
 
@@ -362,8 +360,8 @@ public class ClientPortalView {
         for (int i = 0; i < inbox.size(); i++) {
             Message m = inbox.get(i);
             HBox row = buildInboxRow(m, i == inbox.size() - 1);
-            if (!insideModal) {
-                row.setOnMouseClicked(e -> showMessagePopup(m));
+            if (onRowClick != null) {
+                row.setOnMouseClicked(e -> onRowClick.accept(m));
             }
             listBox.getChildren().add(row);
         }
@@ -477,23 +475,7 @@ public class ClientPortalView {
 
                 HBox header = buildModalHeader("Inbox (" + inbox.size() + ")", () -> close(null));
 
-                VBox listBox = new VBox();
-                listBox.getStyleClass().add("inbox-list");
-                if (inbox.isEmpty()) {
-                    Label empty = new Label("No messages yet. Event updates, reminders, and receipts will appear here.");
-                    empty.getStyleClass().add("inbox-empty-row");
-                    empty.setWrapText(true);
-                    listBox.getChildren().add(empty);
-                } else {
-                    for (int i = 0; i < inbox.size(); i++) {
-                        Message m = inbox.get(i);
-                        HBox row = buildInboxRow(m, i == inbox.size() - 1);
-                        row.setOnMouseClicked(e -> close(m));
-                        listBox.getChildren().add(row);
-                    }
-                }
-
-                ScrollPane bodyScroll = new ScrollPane(listBox);
+                ScrollPane bodyScroll = new ScrollPane(buildInboxListBox(inbox, m -> close(m)));
                 bodyScroll.getStyleClass().add("modal-scroll");
                 bodyScroll.setFitToWidth(true);
                 bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -698,7 +680,7 @@ public class ClientPortalView {
                     }
                 }
                 ui.ok("You joined the volunteer team. Your details are in your profile.");
-                refresh();
+                // the facade already told the views to refresh; no second refresh() here
             }
             return created != null;
         }, fields.toArray(com.resala.gui.components.FormDialog.Field[]::new));
@@ -798,14 +780,7 @@ public class ClientPortalView {
                 // Footer actions
                 Button eventBtn = Toolbar.ghost("Volunteer for an event", e -> close(HubAction.VOLUNTEER_EVENT));
                 Button editBtn = Toolbar.ghost("Edit profile", e -> close(HubAction.EDIT_PROFILE));
-                boolean earned = hours >= Certificate.REQUIRED_HOURS;
-                Button certBtn = earned
-                    ? Toolbar.primary("Get certificate", e -> close(HubAction.CERTIFICATE))
-                    : Toolbar.ghost("Get certificate", e -> close(HubAction.CERTIFICATE));
-                certBtn.setDisable(!earned);
-                if (!earned) {
-                    certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
-                }
+                Button certBtn = certificateButton(hours, () -> close(HubAction.CERTIFICATE));
 
                 Region fSpacer = new Region();
                 HBox.setHgrow(fSpacer, Priority.ALWAYS);
@@ -856,7 +831,6 @@ public class ClientPortalView {
             VolunteerAssignment va = ui.ask("volunteerForEvent", "eventId", selected.getId(), "task", AdminView.taskOrDefault(f.get("task")));
             if (va != null) {
                 ui.ok("You are volunteering at " + selected.getTitle() + ".");
-                refresh();
             }
             return va != null;
         },
@@ -878,7 +852,6 @@ public class ClientPortalView {
                 "available", available);
             if (updated != null) {
                 ui.ok("Updated your volunteer profile.");
-                refresh();
             }
             return updated != null;
         },
@@ -894,6 +867,19 @@ public class ClientPortalView {
         if (c != null) {
             ui.preview("Certificate · " + me.getName(), Ui.certificateText(c, me.getName()));
         }
+    }
+
+    /** The "Get certificate" button: filled in once the hours are earned, otherwise disabled with a hint. */
+    private static Button certificateButton(int hours, Runnable action) {
+        boolean earned = hours >= Certificate.REQUIRED_HOURS;
+        Button btn = earned
+            ? Toolbar.primary("Get certificate", e -> action.run())
+            : Toolbar.ghost("Get certificate", e -> action.run());
+        btn.setDisable(!earned);
+        if (!earned) {
+            btn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
+        }
+        return btn;
     }
 
     // ---------------------------------------------------------------- profile screen
@@ -1026,13 +1012,7 @@ public class ClientPortalView {
 
         Button editBtn = Toolbar.ghost("Edit profile", e -> editVolunteerForm(me));
         Button volEventBtn = Toolbar.ghost("Volunteer for an event", e -> volunteerForEventForm());
-        Button certBtn = earned
-            ? Toolbar.primary("Get certificate", e -> showCertificate(me))
-            : Toolbar.ghost("Get certificate", e -> showCertificate(me));
-        certBtn.setDisable(!earned);
-        if (!earned) {
-            certBtn.setTooltip(new Tooltip("Earn " + (Certificate.REQUIRED_HOURS - hours) + " more hours to unlock"));
-        }
+        Button certBtn = certificateButton(hours, () -> showCertificate(me));
 
         // Volunteer Info Strip
         Label statusPill = Ui.statusPill(me.isAvailable() ? "Available" : "Unavailable", me.isAvailable());

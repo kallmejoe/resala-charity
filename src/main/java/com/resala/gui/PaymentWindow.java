@@ -141,7 +141,7 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         detailsCheck.getStyleClass().add(ok ? "payment-check-ok" : "payment-check-bad");
 
         double fee = method.fee(donation.getAmount());
-        total.setText(niceName(method) + " fee (" + method.getClass().getSimpleName() + ".fee): " + Ui.money(fee)
+        total.setText(niceName(method) + " fee: " + Ui.money(fee)
             + "\nTotal charged: " + Ui.money(donation.getAmount() + fee));
     }
 
@@ -151,7 +151,8 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         if (method == null || !method.getName().equalsIgnoreCase("CARD")) {
             return;
         }
-        String digits = details.getText().replaceAll("[^0-9]", "");
+        String current = details.getText();
+        String digits = current.replaceAll("[^0-9]", "");
         StringBuilder grouped = new StringBuilder();
         for (int i = 0; i < digits.length() && i < 16; i++) {
             if (i > 0 && i % 4 == 0) {
@@ -159,10 +160,29 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
             }
             grouped.append(digits.charAt(i));
         }
-        if (!grouped.toString().equals(details.getText())) {
-            details.setText(grouped.toString());
-            details.positionCaret(grouped.length());
+        if (grouped.toString().equals(current)) {
+            return;
         }
+        // Keep the caret where the user was typing: count the digits before it and map
+        // that count into the grouped text, instead of always jumping to the end.
+        int caret = details.getCaretPosition();
+        int digitsBefore = 0;
+        for (int i = 0; i < caret && i < current.length(); i++) {
+            if (Character.isDigit(current.charAt(i))) {
+                digitsBefore++;
+            }
+        }
+        String text = grouped.toString();
+        details.setText(text);
+        int newCaret = 0;
+        int seen = 0;
+        while (newCaret < text.length() && seen < digitsBefore) {
+            if (Character.isDigit(text.charAt(newCaret))) {
+                seen++;
+            }
+            newCaret++;
+        }
+        details.positionCaret(newCaret);
     }
 
     private void pay() {
