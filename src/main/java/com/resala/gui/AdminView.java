@@ -566,6 +566,7 @@ public class AdminView {
         ComboBox<String> channel = new ComboBox<>();
         Ui.attachDarkPopupSync(channel);
         channel.getItems().setAll("EMAIL", "SMS", "SOCIAL");
+        channel.setMinWidth(110);   // never squeeze it so small that the chosen channel is hidden
         String currentChannel = ui.ask("channel");
         channel.setValue(currentChannel);
 
