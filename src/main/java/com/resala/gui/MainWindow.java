@@ -22,6 +22,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.util.Map;
+import java.util.prefs.Preferences;
 
 /**
  * MVC view (Head First's DJ View): the one window of the app. It sends every user action to its
@@ -40,6 +41,8 @@ public class MainWindow implements ModelObserver {
     private AdminView adminView;
     private boolean refreshing;
     private boolean darkTheme = false;
+    /** Only the real app remembers the theme (see rememberTheme); tests and snapshots leave the user's settings alone. */
+    private Preferences savedSettings;
     private Runnable themeSync;
     private Runnable switchToSignUp;
 
@@ -83,8 +86,19 @@ public class MainWindow implements ModelObserver {
         return darkTheme;
     }
 
+    /** Starts in the theme the user picked last time, and saves every change from now on. */
+    public void rememberTheme() {
+        savedSettings = Preferences.userNodeForPackage(MainWindow.class);
+        if (savedSettings.getBoolean("darkTheme", false) != darkTheme) {
+            toggleTheme();
+        }
+    }
+
     public void toggleTheme() {
         darkTheme = !darkTheme;
+        if (savedSettings != null) {
+            savedSettings.putBoolean("darkTheme", darkTheme);
+        }
         if (darkTheme) {
             if (!root.getStyleClass().contains("dark-theme")) {
                 root.getStyleClass().add("dark-theme");
@@ -164,7 +178,7 @@ public class MainWindow implements ModelObserver {
 
     /** Logs in through the controller (used by the login button and by the GUI smoke test). */
     public boolean login(String username, String password) {
-        User user = ui.ask("login", "username", username, "password", password);
+        User user = ui.askQuietly("login", "username", username, "password", password);
         if (user == null) {
             return false;
         }
@@ -249,7 +263,7 @@ public class MainWindow implements ModelObserver {
             }
             clearAuthError(errorBanner);
             if (!login(u.trim(), p)) {
-                showAuthError(errorBanner, "Sign in failed. Check your username and password.");
+                showAuthError(errorBanner, ui.lastError() == null ? "Sign in failed. Check your username and password." : ui.lastError());
             }
         };
         signInSubmit.setOnAction(e -> submitSignIn.run());
@@ -308,9 +322,9 @@ public class MainWindow implements ModelObserver {
                 return;
             }
             clearAuthError(errorBanner);
-            User created = ui.ask("register", "username", u, "email", em, "password", p);
+            User created = ui.askQuietly("register", "username", u, "email", em, "password", p);
             if (created == null) {
-                showAuthError(errorBanner, "Could not create account. Try a different username or email.");
+                showAuthError(errorBanner, ui.lastError() == null ? "Could not create account. Try a different username or email." : ui.lastError());
                 return;
             }
             login(u, p);

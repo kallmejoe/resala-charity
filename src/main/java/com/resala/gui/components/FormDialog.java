@@ -4,6 +4,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public final class FormDialog {
 
@@ -23,27 +25,49 @@ public final class FormDialog {
 
     public record Field(String key, String label, Type type, boolean required, Object... options) {}
 
+    /**
+     * WHOLE is a whole number; its options are (initial value, smallest allowed, largest allowed),
+     * e.g. field("rating", "Rating", Type.WHOLE, true, "4", 1, 5). The limits may be left out.
+     * CHOICES is a set of check boxes (pick any number); its options are (all choices, the ones ticked at first),
+     * and its value is the list of ticked choices.
+     */
     public enum Type {
-        TEXT, PASSWORD, NUMBER, COMBO, DATE, TEXTAREA, CHECKBOX
+        TEXT, PASSWORD, NUMBER, WHOLE, COMBO, DATE, TEXTAREA, CHECKBOX, CHOICES
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
+        return show(owner, title, fields, null);
+    }
+
+    /**
+     * A form that saves itself: Save calls {@code save} with the typed values. It returns null when it worked
+     * (the form closes) or an error message, which is shown inside the form so nothing typed is lost.
+     * Returns true when the values were saved.
+     */
+    public static boolean showAndSave(Window owner, String title, List<Field> fields, Function<Map<String, Object>, String> save) {
+        return show(owner, title, fields, save).isPresent();
+    }
+
+    private static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields,
+                                                     Function<Map<String, Object>, String> save) {
         Optional<Map<String, Object>> result;
         if (owner instanceof Stage stage && stage.getScene() != null
                 && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
-            result = showInAppModal(stage, overlay, title, fields);
+            result = showInAppModal(stage, overlay, title, fields, save);
         } else {
-            result = showFallbackDialog(owner, title, fields);
+            result = showFallbackDialog(owner, title, fields, save);
         }
         // Esc / backdrop dismiss in ModalOverlay yields null; callers expect a non-null Optional.
         return result == null ? Optional.empty() : result;
     }
 
-    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields) {
+    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields,
+                                                                Function<Map<String, Object>, String> save) {
         return ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Optional<Map<String, Object>>> closeCallback;
             private Node firstControl;
             private final Map<String, Node> controls = new LinkedHashMap<>();
+            private final Label saveError = new Label();
 
             @Override
             public Node getNode() {
@@ -78,6 +102,14 @@ public final class FormDialog {
 
                 VBox formBox = new VBox(14);
                 formBox.getStyleClass().add("modal-body");
+
+                // Filled when saving fails, e.g. "already received Food in the last 30 days".
+                saveError.getStyleClass().addAll("auth-banner", "auth-banner-error");
+                saveError.setWrapText(true);
+                saveError.setMaxWidth(Double.MAX_VALUE);
+                saveError.setVisible(false);
+                saveError.setManaged(false);
+                formBox.getChildren().add(saveError);
 
                 for (Field field : fields) {
                     Node control = createControl(field);
@@ -160,6 +192,15 @@ public final class FormDialog {
                 for (Field f : fields) {
                     data.put(f.key(), extractValue(f, controls.get(f.key())));
                 }
+                if (save != null) {
+                    String error = save.apply(data);
+                    if (error != null) {
+                        saveError.setText(error);   // stay open: the user fixes the value and tries again
+                        saveError.setVisible(true);
+                        saveError.setManaged(true);
+                        return;
+                    }
+                }
                 if (closeCallback != null) {
                     closeCallback.accept(Optional.of(data));
                 }
@@ -179,7 +220,8 @@ public final class FormDialog {
         });
     }
 
-    private static Optional<Map<String, Object>> showFallbackDialog(Window owner, String title, List<Field> fields) {
+    private static Optional<Map<String, Object>> showFallbackDialog(Window owner, String title, List<Field> fields,
+                                                                    Function<Map<String, Object>, String> save) {
         Dialog<Map<String, Object>> dialog = new Dialog<>();
         dialog.initOwner(owner);
         dialog.setTitle(title);
@@ -204,7 +246,17 @@ public final class FormDialog {
             }
             return null;
         });
-        return dialog.showAndWait();
+        Optional<Map<String, Object>> result = dialog.showAndWait();
+        if (result.isPresent() && save != null) {
+            String error = save.apply(result.get());
+            if (error != null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
+                alert.initOwner(owner);
+                alert.showAndWait();
+                return Optional.empty();
+            }
+        }
+        return result;
     }
 
     private static Node createControl(Field field) {
@@ -223,7 +275,7 @@ public final class FormDialog {
                 }
                 yield pf;
             }
-            case NUMBER -> {
+            case NUMBER, WHOLE -> {
                 TextField tf = new TextField();
                 tf.setPromptText("0");
                 if (field.options().length > 0 && field.options()[0] != null) {
@@ -298,6 +350,18 @@ public final class FormDialog {
                 }
                 yield ta;
             }
+            case CHOICES -> {
+                FlowPane boxes = new FlowPane(14, 8);
+                Object[] opts = field.options();
+                Collection<?> all = opts.length > 0 && opts[0] instanceof Collection<?> c ? c : List.of();
+                Collection<?> ticked = opts.length > 1 && opts[1] instanceof Collection<?> c ? c : List.of();
+                for (Object choice : all) {
+                    CheckBox box = new CheckBox(choice.toString());
+                    box.setSelected(ticked.contains(choice.toString()));
+                    boxes.getChildren().add(box);
+                }
+                yield boxes;
+            }
             case CHECKBOX -> {
                 CheckBox cb = new CheckBox();
                 if (field.options().length > 0 && field.options()[0] instanceof String label) {
@@ -314,6 +378,13 @@ public final class FormDialog {
     private static boolean validate(List<Field> fields, Map<String, Node> controls) {
         for (Field field : fields) {
             Node control = controls.get(field.key());
+            if (field.required() && field.type() == Type.CHOICES) {
+                if (((List<?>) extractValue(field, control)).isEmpty()) {
+                    showValidationError(control, "Tick at least one: " + field.label());
+                    return false;
+                }
+                continue;
+            }
             if (field.required()) {
                 Object val = extractValue(field, control);
                 String value = val != null ? val.toString().trim() : "";
@@ -328,13 +399,43 @@ public final class FormDialog {
                     try {
                         Double.parseDouble(tf.getText().trim());
                     } catch (NumberFormatException ex) {
-                        showValidationError(control, "Must be a valid number");
+                        showValidationError(control, field.label() + " must be a number");
                         return false;
                     }
                 }
             }
+            if (field.type() == Type.WHOLE) {
+                String problem = wholeNumberProblem(field, ((TextField) control).getText().trim());
+                if (problem != null) {
+                    showValidationError(control, problem);
+                    return false;
+                }
+            }
         }
         return true;
+    }
+
+    /** Null when the text is fine for a WHOLE field, otherwise what is wrong with it. */
+    static String wholeNumberProblem(Field field, String text) {
+        if (text.isEmpty()) {
+            return null; // an empty optional field; "required" is checked before
+        }
+        int value;
+        try {
+            value = Integer.parseInt(text);
+        } catch (NumberFormatException ex) {
+            return field.label() + " must be a whole number";
+        }
+        Object[] options = field.options();
+        Integer min = options.length > 1 && options[1] instanceof Integer m ? m : null;
+        Integer max = options.length > 2 && options[2] instanceof Integer m ? m : null;
+        if (min != null && max != null && (value < min || value > max)) {
+            return field.label() + " must be between " + min + " and " + max;
+        }
+        if (min != null && value < min) {
+            return field.label() + " must be at least " + min;
+        }
+        return null;
     }
 
     private static void showValidationError(Node control, String message) {
@@ -359,7 +460,7 @@ public final class FormDialog {
     private static Object extractValue(Field field, Node control) {
         if (control == null) return null;
         return switch (field.type()) {
-            case TEXT, PASSWORD, NUMBER -> ((TextField) control).getText().trim();
+            case TEXT, PASSWORD, NUMBER, WHOLE -> ((TextField) control).getText().trim();
             case COMBO -> {
                 @SuppressWarnings("unchecked")
                 ComboBox<String> cb = (ComboBox<String>) control;
@@ -373,6 +474,15 @@ public final class FormDialog {
             }
             case TEXTAREA -> ((TextArea) control).getText().trim();
             case CHECKBOX -> ((CheckBox) control).isSelected();
+            case CHOICES -> {
+                List<String> ticked = new ArrayList<>();
+                for (Node child : ((FlowPane) control).getChildren()) {
+                    if (child instanceof CheckBox box && box.isSelected()) {
+                        ticked.add(box.getText());
+                    }
+                }
+                yield ticked;
+            }
         };
     }
 

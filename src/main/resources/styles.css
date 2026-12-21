@@ -1112,6 +1112,41 @@
     -fx-max-height: 1;
 }
 
+/* Status pills inside table cells (DataTable.StatusAwareCell) */
+.table-pill {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 2 9;
+    -fx-background-radius: 999;
+}
+.pill-green { -fx-background-color: #E7F6EE; -fx-text-fill: #146C43; }
+.pill-amber { -fx-background-color: #FDF3E1; -fx-text-fill: #8A5A00; }
+.pill-blue  { -fx-background-color: #E8F0FD; -fx-text-fill: #1D4FA8; }
+.pill-red   { -fx-background-color: #FCEBEA; -fx-text-fill: #A23B32; }
+
+/* Event lifecycle stepper (LifecycleStepper) */
+.lifecycle-card { -fx-padding: 14 18 14 18; }
+.lifecycle-step {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-padding: 5 14;
+    -fx-background-radius: 999;
+    -fx-background-color: #F1F1EE;
+    -fx-text-fill: #8A8984;
+}
+.lifecycle-done { -fx-background-color: #E7F6EE; -fx-text-fill: #146C43; }
+.lifecycle-current { -fx-background-color: #2C2C29; -fx-text-fill: #FFFFFF; }
+.lifecycle-arrow { -fx-text-fill: #B5B4AF; -fx-font-size: 14px; }
+
+/* Receipt builder: the decorator layers line */
+.receipt-layers { -fx-font-family: "JetBrains Mono", "Fira Code", monospace; -fx-font-size: 12px; -fx-text-fill: #4338CA; }
+
+/* Pay window (PaymentWindow) */
+.payment-total { -fx-font-size: 13px; -fx-text-fill: #2C2C29; -fx-background-color: #F6F6F4; -fx-background-radius: 10; -fx-padding: 10 12; }
+.payment-check { -fx-font-size: 12px; }
+.payment-check-ok { -fx-text-fill: #146C43; }
+.payment-check-bad { -fx-text-fill: #A23B32; }
+
 .status-pill {
     -fx-font-size: 12px;
     -fx-padding: 5 10;
@@ -2172,6 +2207,22 @@
 .dark-theme .section-divider {
     -fx-background-color: rgba(255, 255, 255, 0.06);
 }
+
+.dark-theme .pill-green { -fx-background-color: rgba(52, 211, 153, 0.14); -fx-text-fill: #6EE7B7; }
+.dark-theme .pill-amber { -fx-background-color: rgba(251, 191, 36, 0.14); -fx-text-fill: #FCD34D; }
+.dark-theme .pill-blue  { -fx-background-color: rgba(96, 165, 250, 0.15); -fx-text-fill: #93C5FD; }
+.dark-theme .pill-red   { -fx-background-color: rgba(248, 113, 113, 0.15); -fx-text-fill: #FCA5A5; }
+
+.dark-theme .lifecycle-step { -fx-background-color: #2C2C2A; -fx-text-fill: #8D8C87; }
+.dark-theme .lifecycle-done { -fx-background-color: rgba(52, 211, 153, 0.14); -fx-text-fill: #6EE7B7; }
+.dark-theme .lifecycle-current { -fx-background-color: #EDEDEA; -fx-text-fill: #1A1A18; }
+.dark-theme .lifecycle-arrow { -fx-text-fill: #5E5D59; }
+
+.dark-theme .receipt-layers { -fx-text-fill: #C7D2FE; }
+
+.dark-theme .payment-total { -fx-text-fill: #DAD9D5; -fx-background-color: #2A2A28; }
+.dark-theme .payment-check-ok { -fx-text-fill: #6EE7B7; }
+.dark-theme .payment-check-bad { -fx-text-fill: #FCA5A5; }
 
 .dark-theme .status-pill-ok {
     -fx-background-color: rgba(16, 185, 129, 0.12);

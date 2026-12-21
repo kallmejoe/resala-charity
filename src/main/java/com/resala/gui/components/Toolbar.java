@@ -1,6 +1,7 @@
 package com.resala.gui.components;
 
 import com.resala.gui.Ui;
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -11,6 +12,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
+
+import java.util.function.Predicate;
 
 public final class Toolbar {
 
@@ -32,6 +35,20 @@ public final class Toolbar {
             node.visibleProperty().bind(hasSelection);
             node.managedProperty().bind(hasSelection);
         }
+    }
+
+    /**
+     * Shows a button only when the selected row passes the rule, e.g. "Pay" only for a PENDING donation,
+     * so the user never sees an action that can only fail.
+     */
+    public static <T, N extends Node> N onlyWhen(TableView<T> table, Predicate<T> rule, N node) {
+        BooleanBinding allowed = Bindings.createBooleanBinding(() -> {
+            T row = table.getSelectionModel().getSelectedItem();
+            return row != null && rule.test(row);
+        }, table.getSelectionModel().selectedItemProperty());
+        node.visibleProperty().bind(allowed);
+        node.managedProperty().bind(allowed);
+        return node;
     }
 
     /** Convenience HBox of contextual actions shown only when a row is selected in the table. */

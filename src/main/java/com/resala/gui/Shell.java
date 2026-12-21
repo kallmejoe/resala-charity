@@ -1,13 +1,16 @@
 package com.resala.gui;
 
 import com.resala.auth.User;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -15,7 +18,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
@@ -32,6 +37,7 @@ public class Shell {
     private final VBox footer = new VBox(6);
     private final Button themeButton;
     private final BooleanSupplier isDarkTheme;
+    private ScrollPane scroll;
 
     public Shell(User user, Runnable onLogout) {
         this(user, onLogout, () -> false, () -> {});
@@ -110,7 +116,7 @@ public class Shell {
 
         content.getStyleClass().add("content-area");
         content.setPadding(new Insets(20, 24, 24, 24));
-        ScrollPane scroll = new ScrollPane(content);
+        scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("content-area");
@@ -161,6 +167,74 @@ public class Shell {
         title.setText(heading);
         subtitle.setText(sub);
         content.getChildren().setAll(nodes);
+    }
+
+    /**
+     * Draws the same page again after a change, but keeps what the user was looking at:
+     * the selected row of every table (found again by its id) and the scroll position.
+     */
+    public void redraw(Runnable page) {
+        String pageBefore = title.getText();
+        List<Object> selectedKeys = new ArrayList<>();
+        for (TableView<?> table : tablesIn(content)) {
+            selectedKeys.add(rowKey(table.getSelectionModel().getSelectedItem()));
+        }
+        double scrollPosition = scroll.getVvalue();
+
+        page.run();
+
+        if (!pageBefore.equals(title.getText())) {
+            return; // the action opened another page: start that one fresh
+        }
+        List<TableView<?>> tables = tablesIn(content);
+        for (int i = 0; i < tables.size() && i < selectedKeys.size(); i++) {
+            selectRowWithKey(tables.get(i), selectedKeys.get(i));
+        }
+        content.applyCss();
+        content.layout();
+        Platform.runLater(() -> scroll.setVvalue(scrollPosition));
+    }
+
+    /** Every table on the page, top to bottom (a detail table comes after the table it belongs to). */
+    private static List<TableView<?>> tablesIn(Parent parent) {
+        List<TableView<?>> found = new ArrayList<>();
+        for (Node child : parent.getChildrenUnmodifiable()) {
+            if (child instanceof TableView<?> table) {
+                found.add(table);
+            } else if (child instanceof Parent inner) {
+                found.addAll(tablesIn(inner));
+            }
+        }
+        return found;
+    }
+
+    private static <T> void selectRowWithKey(TableView<T> table, Object key) {
+        if (key == null) {
+            return;
+        }
+        for (int i = 0; i < table.getItems().size(); i++) {
+            if (key.equals(rowKey(table.getItems().get(i)))) {
+                table.getSelectionModel().select(i);
+                table.scrollTo(i);
+                return;
+            }
+        }
+    }
+
+    /** What makes a row the same row after a reload: its getId() / id(), or its text. */
+    private static Object rowKey(Object row) {
+        if (row == null) {
+            return null;
+        }
+        String[] idMethods = {"getId", "id"};
+        for (String name : idMethods) {
+            try {
+                return row.getClass().getName() + "#" + row.getClass().getMethod(name).invoke(row);
+            } catch (ReflectiveOperationException ignored) {
+                // this row type has no method with that name; try the next one
+            }
+        }
+        return row.toString();
     }
 
     public Region getRoot() {

@@ -51,7 +51,6 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -369,7 +368,7 @@ public class ClientPortalView {
         preview.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(preview, Priority.ALWAYS);
 
-        Label time = new Label(m.sentAt() == null ? "" : m.sentAt());
+        Label time = new Label(Ui.localTime(m.sentAt()));
         time.getStyleClass().add("inbox-time");
         time.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -517,40 +516,35 @@ public class ClientPortalView {
     // ---------------------------------------------------------------- kiosk actions
 
     public void donateForm() {
-        Optional<Map<String, Object>> form = ui.form("Donate online",
-            field("amount", "Amount (EGP)", Type.NUMBER, true),
-            field("campaign", "For a campaign (optional)", Type.COMBO, false, campaigns()));
-        form.ifPresent(f -> {
+        Donation[] made = new Donation[1];   // the lambda below fills it; the pay window opens after the form closes
+        boolean saved = ui.form("Donate online", f -> {
             Donor me = ui.ask("myDonor");
             if (me == null) {
-                return;
+                return false;
             }
             Event campaign = Ui.pick(ui.<Event>list("listEvents"), f.get("campaign"));
-            Donation d = ui.ask("donate", "type", "ONLINE", "donorId", me.getId(), "amount", f.get("amount"),
+            made[0] = ui.ask("donate", "type", "ONLINE", "donorId", me.getId(), "amount", f.get("amount"),
                 "campaignEventId", campaign == null ? 0 : campaign.getId());
-            if (d != null) {
-                ui.ok("Donation recorded. Now pay it to complete it.");
-                payFor(d);
-            }
-        });
+            return made[0] != null;
+        },
+            field("amount", "Amount (EGP)", Type.NUMBER, true),
+            field("campaign", "For a campaign (optional)", Type.COMBO, false, campaigns()));
+        if (saved) {
+            ui.ok("Donation recorded. Now pay it to complete it.");
+            payFor(made[0]);
+        }
     }
 
     private void payFor(Donation donation) {
         List<PaymentMethod> methods = ui.list("paymentMethods");
-        Optional<Map<String, Object>> form = ui.form(String.format("Pay %s", Ui.money(donation.getAmount())),
-            field("method", "Method (card 2.75% fee, wallet 1.5%, cash free)", Type.COMBO, true,
-                methods.stream().map(PaymentMethod::getName).toList()),
-            field("details", "Card number (16 digits) or wallet phone (01...)", Type.TEXT, false));
-        form.ifPresent(f -> {
-            Payment p = ui.ask("pay", "donationId", donation.getId(), "method", f.get("method"), "details", f.get("details"));
-            if (p != null) {
-                if (p.isPaid()) {
-                    ui.ok(String.format("Paid. Fee %s. Thank you!", Ui.money(p.getFee())));
-                } else {
-                    ui.info("The payment provider declined the payment.");
-                }
+        Payment p = PaymentWindow.open(ui, donation, methods);   // shows each method's fee live (Strategy)
+        if (p != null) {
+            if (p.isPaid()) {
+                ui.ok(String.format("Paid. Fee %s. Thank you!", Ui.money(p.getFee())));
+            } else {
+                ui.info("The payment provider declined the payment.");
             }
-        });
+        }
     }
 
     private void registerEventForm() {
@@ -560,18 +554,15 @@ public class ClientPortalView {
             return;
         }
         Map<String, Event> byLabel = eventChoiceMap(open);
-        Optional<Map<String, Object>> form = ui.form("Register for event",
-            field("event", "Event", Type.COMBO, true, List.copyOf(byLabel.keySet())));
-        form.ifPresent(f -> {
+        ui.form("Register for event", f -> {
             Event selected = byLabel.get(String.valueOf(f.get("event")));
-            if (selected == null) {
-                return;
-            }
-            EventRegistration r = ui.ask("registerForEvent", "eventId", selected.getId());
+            EventRegistration r = selected == null ? null : ui.ask("registerForEvent", "eventId", selected.getId());
             if (r != null) {
                 ui.ok("Registered! Your ticket: " + r.ticketCode());
             }
-        });
+            return r != null;
+        },
+            field("event", "Event", Type.COMBO, true, List.copyOf(byLabel.keySet())));
     }
 
     private void openVolunteering() {
@@ -592,20 +583,18 @@ public class ClientPortalView {
         List<com.resala.gui.components.FormDialog.Field> fields = new java.util.ArrayList<>();
         fields.add(field("name", "Full name", Type.TEXT, true, user.getUsername()));
         fields.add(field("phone", "Phone", Type.TEXT, false));
-        fields.add(field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList()));
-        fields.add(field("preference", "Preferred event type (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList()));
+        fields.add(field("skills", "Skills", Type.CHOICES, true, Ui.names(skills), List.of()));
+        fields.add(field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), List.of()));
         if (!openByLabel.isEmpty()) {
             fields.add(field("event", "Volunteer for an open event now (optional)", Type.COMBO, false, List.copyOf(openByLabel.keySet())));
         }
 
-        ui.form("Become a volunteer", fields.toArray(com.resala.gui.components.FormDialog.Field[]::new)).ifPresent(f -> {
-            Skill skill = Ui.pick(skills, f.get("skill"));
-            EventType pref = Ui.pick(types, f.get("preference"));
+        ui.form("Become a volunteer", f -> {
             Volunteer created = ui.ask("becomeVolunteer",
                 "name", f.get("name"),
                 "phone", f.get("phone"),
-                "skills", skill == null ? List.of() : skill,
-                "preferences", pref == null ? List.of() : pref);
+                "skills", Ui.pickAll(skills, f.get("skills")),
+                "preferences", Ui.pickAll(types, f.get("preferences")));
             if (created != null) {
                 Object chosenEvent = f.get("event");
                 if (chosenEvent != null) {
@@ -617,7 +606,8 @@ public class ClientPortalView {
                 ui.ok("Welcome to the volunteer team! View your volunteer details in Profile.");
                 refresh();
             }
-        });
+            return created != null;
+        }, fields.toArray(com.resala.gui.components.FormDialog.Field[]::new));
     }
 
     private enum HubAction {
@@ -751,13 +741,10 @@ public class ClientPortalView {
             return;
         }
         Map<String, Event> byLabel = eventChoiceMap(open);
-        ui.form("Volunteer for an event",
-            field("event", "Open event", Type.COMBO, true, List.copyOf(byLabel.keySet())),
-            field("task", "How would you like to help? (optional)", Type.TEXT, false)
-        ).ifPresent(f -> {
+        ui.form("Volunteer for an event", f -> {
             Event selected = byLabel.get(String.valueOf(f.get("event")));
             if (selected == null) {
-                return;
+                return false;
             }
             String task = f.get("task") == null || f.get("task").toString().isBlank()
                 ? "General help"
@@ -767,37 +754,35 @@ public class ClientPortalView {
                 ui.ok("Signed up to volunteer for " + selected.getTitle() + "!");
                 refresh();
             }
-        });
+            return va != null;
+        },
+            field("event", "Open event", Type.COMBO, true, List.copyOf(byLabel.keySet())),
+            field("task", "How would you like to help? (optional)", Type.TEXT, false));
     }
 
     private void editVolunteerForm(Volunteer me) {
         List<Skill> skills = ui.list("skills");
         List<EventType> types = ui.list("eventTypes");
 
-        String currentSkill = me.getSkills().isEmpty() ? null : me.getSkills().get(0).toString();
-        String currentPref = me.getPreferredTypes().isEmpty() ? null : me.getPreferredTypes().get(0).toString();
-
-        ui.form("Edit volunteer profile",
-            field("name", "Full name", Type.TEXT, true, me.getName()),
-            field("phone", "Phone", Type.TEXT, false, me.getPhone() == null ? "" : me.getPhone()),
-            field("skill", "Main skill", Type.COMBO, true, skills.stream().map(Skill::toString).toList(), currentSkill),
-            field("preference", "Preferred event type (optional)", Type.COMBO, false, types.stream().map(EventType::toString).toList(), currentPref),
-            field("available", "Availability", Type.CHECKBOX, false, "Available for events", me.isAvailable())
-        ).ifPresent(f -> {
-            Skill skill = Ui.pick(skills, f.get("skill"));
-            EventType pref = Ui.pick(types, f.get("preference"));
+        ui.form("Edit volunteer profile", f -> {
             boolean available = Boolean.TRUE.equals(f.get("available"));
             Volunteer updated = ui.ask("updateMyVolunteer",
                 "name", f.get("name"),
                 "phone", f.get("phone"),
-                "skills", skill == null ? List.of() : skill,
-                "preferences", pref == null ? List.of() : pref,
+                "skills", Ui.pickAll(skills, f.get("skills")),
+                "preferences", Ui.pickAll(types, f.get("preferences")),
                 "available", available);
             if (updated != null) {
                 ui.ok("Volunteer profile updated.");
                 refresh();
             }
-        });
+            return updated != null;
+        },
+            field("name", "Full name", Type.TEXT, true, me.getName()),
+            field("phone", "Phone", Type.TEXT, false, me.getPhone() == null ? "" : me.getPhone()),
+            field("skills", "Skills", Type.CHOICES, true, Ui.names(skills), Ui.names(me.getSkills())),
+            field("preferences", "Preferred kinds of event (none = any)", Type.CHOICES, false, Ui.names(types), Ui.names(me.getPreferredTypes())),
+            field("available", "Availability", Type.CHECKBOX, false, "Available for events", me.isAvailable()));
     }
 
     private void showCertificate(Volunteer me) {
@@ -897,8 +882,11 @@ public class ClientPortalView {
             col("Donation", 420, Donation::describe),
             col("Status", 120, d -> d.getStatus().name()));
 
-        Button payBtn = Toolbar.ghost("Pay selected", e -> paySelectedDonation());
-        Button receiptBtn = Toolbar.ghost("Receipt", e -> receiptSelectedDonation());
+        // Pay only what is still pending; a receipt only for what is paid.
+        Button payBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PENDING,
+            Toolbar.ghost("Pay selected", e -> paySelectedDonation()));
+        Button receiptBtn = Toolbar.onlyWhen(donationTable, d -> d.getStatus() == DonationStatus.PAID,
+            Toolbar.ghost("Receipt", e -> receiptSelectedDonation()));
         Button statementBtn = Toolbar.ghost("Yearly statement", e -> statement());
         Button donateBtn = Toolbar.primary("Donate", e -> donateForm());
 
@@ -911,7 +899,7 @@ public class ClientPortalView {
         TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No event tickets yet",
             col("Event", 420, r -> eventLabelFor(allEvents, r.eventId())),
             col("Ticket", 160, EventRegistration::ticketCode),
-            col("Attended", 100, r -> r.attended() ? "Yes" : "—"));
+            col("Attended", 100, r -> Ui.yesNo(r.attended())));
 
         Button registerBtn = Toolbar.ghost("Register for event", e -> registerEventForm());
         return Ui.sectionWithActions("My Event Tickets", Toolbar.of(registerBtn), ticketTable);
@@ -989,10 +977,7 @@ public class ClientPortalView {
             ui.info("Select a donation first.");
             return;
         }
-        String text = ui.ask("receipt", "donationId", selected.getId(), "tax", true, "thanks", true);
-        if (text != null) {
-            ui.preview("Receipt", text);
-        }
+        ReceiptBuilder.open(ui, selected, true, true);
     }
 
     private void statement() {
@@ -1050,7 +1035,7 @@ public class ClientPortalView {
     }
 
     private static Label timeLabel(String sentAt) {
-        Label lbl = new Label(sentAt == null ? "" : sentAt);
+        Label lbl = new Label(Ui.localTime(sentAt));
         lbl.getStyleClass().add("inbox-time");
         return lbl;
     }

@@ -67,6 +67,7 @@ public class GuiSnapshots {
         steps.add(new Object[]{"11c-admin-donations-selected", (Runnable) () -> window.adminView().selectFirstDonation()});
         steps.add(new Object[]{"11b-admin-payments", (Runnable) () -> window.adminView().managePayments()});
         steps.add(new Object[]{"12-admin-events", (Runnable) () -> window.adminView().manageEvents()});
+        steps.add(new Object[]{"12b-admin-events-selected", (Runnable) () -> selectFirstRow(stage)});
         steps.add(new Object[]{"13-admin-volunteers", (Runnable) () -> window.adminView().manageVolunteers()});
         steps.add(new Object[]{"14-admin-beneficiaries", (Runnable) () -> window.adminView().manageBeneficiaries()});
         steps.add(new Object[]{"15-admin-users", (Runnable) () -> window.adminView().showUsers()});
@@ -171,6 +172,18 @@ public class GuiSnapshots {
             }
         }
         javax.imageio.ImageIO.write(png, "png", new File(dir, name + ".png"));
+    }
+
+    /** Selects the first row of the first table on the screen, like a click. */
+    private static void selectFirstRow(Stage stage) {
+        stage.getScene().getRoot().applyCss();
+        stage.getScene().getRoot().layout();
+        for (javafx.scene.Node node : stage.getScene().getRoot().lookupAll(".table-view")) {
+            if (node instanceof javafx.scene.control.TableView<?> table && !table.getItems().isEmpty()) {
+                table.getSelectionModel().select(0);
+                return;
+            }
+        }
     }
 
     private static void check(boolean ok, String what) {

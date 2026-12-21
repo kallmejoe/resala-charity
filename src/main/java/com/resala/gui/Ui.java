@@ -24,24 +24,38 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Small helper the views share (not a pattern): sends user actions to the Controller, shows errors as
  * toasts, and builds the common widgets (tables, sections, icons, forms).
  */
 public class Ui {
+
+    /** While a saving form is open, errors go into the form instead of a toast. */
+    private boolean showErrorsInForm;
+    private String lastError;
+    private String formError;
+
 
     // Lucide-style 24x24 SVG path data (crisp vector icons, zero emojis)
     public static final String ICON_MOON = "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z";
@@ -85,6 +99,26 @@ public class Ui {
         }
     }
 
+    /**
+     * Like ask, but a failure shows nothing: the screen shows {@link #lastError()} itself
+     * (the login screen puts it in its red banner, so it is not shown twice).
+     */
+    @SuppressWarnings("unchecked")
+    public <T> T askQuietly(String action, Object... keyValues) {
+        lastError = null;
+        try {
+            return (T) controller.handle(action, map(keyValues));
+        } catch (RuntimeException e) {
+            lastError = messageOf(e);
+            return null;
+        }
+    }
+
+    /** The message of the last askQuietly that failed. */
+    public String lastError() {
+        return lastError;
+    }
+
     /** Runs an action; true if it worked. */
     public boolean run(String action, Object... keyValues) {
         try {
@@ -112,6 +146,20 @@ public class Ui {
 
     // ---------------------------------------------------------------- feedback and dialogs
 
+    /** The message to show the user for an error (never a raw database error or Java class name). */
+    private static String messageOf(Throwable e) {
+        Throwable t = e;
+        while (t.getCause() != null && !(t instanceof AuthException) && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
+            t = t.getCause();
+        }
+        String message = t.getMessage();
+        if (message == null || message.startsWith("Database error") || message.startsWith("java.")) {
+            System.err.println("[UI] " + t);   // the details are for us, not for the user
+            message = "Something went wrong. Please check the values and try again.";
+        }
+        return message;
+    }
+
     public void ok(String message) {
         toast.show(stage, message, Toast.Type.SUCCESS);
     }
@@ -121,15 +169,35 @@ public class Ui {
     }
 
     public void error(Throwable e) {
-        Throwable t = e;
-        while (t.getCause() != null && !(t instanceof AuthException) && (t.getMessage() == null || t.getMessage().startsWith("java."))) {
-            t = t.getCause();
+        String message = messageOf(e);
+        if (showErrorsInForm) {
+            formError = message;   // an open form shows it (see form(title, save, fields))
+            return;
         }
-        toast.show(stage, t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage(), Toast.Type.ERROR);
+        toast.show(stage, message, Toast.Type.ERROR);
     }
 
     public Optional<Map<String, Object>> form(String title, FormDialog.Field... fields) {
         return FormDialog.show(stage, title, List.of(fields));
+    }
+
+    /**
+     * A form that stays open until {@code save} works. Inside {@code save}, use ask/run as usual and
+     * return true when it worked: an error does not pop up as a toast, it is shown in the form instead.
+     */
+    public boolean form(String title, Predicate<Map<String, Object>> save, FormDialog.Field... fields) {
+        return FormDialog.showAndSave(stage, title, List.of(fields), values -> {
+            formError = null;
+            showErrorsInForm = true;
+            try {
+                if (save.test(values)) {
+                    return null;
+                }
+                return formError == null ? "This could not be saved." : formError;
+            } finally {
+                showErrorsInForm = false;
+            }
+        });
     }
 
     public boolean confirm(String title, String message) {
@@ -155,6 +223,28 @@ public class Ui {
     }
 
     /** Finds the item whose text matches what the user picked in a combo box. */
+    /** The items whose text is in the ticked list of a CHOICES field. */
+    public static <T> List<T> pickAll(List<T> items, Object ticked) {
+        List<T> picked = new ArrayList<>();
+        if (ticked instanceof List<?> names) {
+            for (T item : items) {
+                if (names.contains(item.toString())) {
+                    picked.add(item);
+                }
+            }
+        }
+        return picked;
+    }
+
+    /** The text of each item, for a CHOICES field. */
+    public static <T> List<String> names(List<T> items) {
+        List<String> names = new ArrayList<>();
+        for (T item : items) {
+            names.add(item.toString());
+        }
+        return names;
+    }
+
     public static <T> T pick(List<T> items, Object chosen) {
         if (chosen == null) {
             return null;
@@ -402,17 +492,38 @@ public class Ui {
         return pill;
     }
 
-    public static HBox stats(String... labelValuePairs) {
-        HBox grid = new HBox(12);
+    /**
+     * A row of stat cards that wraps onto a second line when the window is too narrow,
+     * so a value like "20,500.00 EGP" is never cut to "20,500....".
+     */
+    public static TilePane stats(String... labelValuePairs) {
+        TilePane grid = new TilePane(12, 12);
         grid.getStyleClass().add("stat-grid");
         for (int i = 0; i + 1 < labelValuePairs.length; i += 2) {
             VBox card = StatCard.of(labelValuePairs[i], labelValuePairs[i + 1]);
             card.setMinWidth(130);
             card.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(card, Priority.ALWAYS);
             grid.getChildren().add(card);
         }
+        grid.setPrefColumns(grid.getChildren().size());
+        grid.widthProperty().addListener((obs, oldWidth, width) -> fitStatCards(grid, width.doubleValue()));
         return grid;
+    }
+
+    /** Uses as many columns as fit (each card as wide as its widest value needs) and shares the width out. */
+    private static void fitStatCards(TilePane grid, double width) {
+        int count = grid.getChildren().size();
+        if (count == 0 || width <= 0) {
+            return;
+        }
+        double widest = 130;
+        for (Node card : grid.getChildren()) {
+            widest = Math.max(widest, card.prefWidth(-1));
+        }
+        double gap = grid.getHgap();
+        int columns = (int) Math.floor((width + gap) / (widest + gap));
+        columns = Math.max(1, Math.min(count, columns));
+        grid.setPrefTileWidth(Math.floor((width - gap * (columns - 1)) / columns));
     }
 
     public static Label hint(String text) {
@@ -420,6 +531,24 @@ public class Ui {
         l.getStyleClass().add("section-subtitle");
         l.setWrapText(true);
         return l;
+    }
+
+    /** The database keeps times in UTC ("2026-12-18 13:05:02"); show them in local time ("2026-12-18 15:05"). */
+    public static String localTime(String utc) {
+        if (utc == null || utc.isBlank()) {
+            return "";
+        }
+        try {
+            LocalDateTime time = LocalDateTime.parse(utc.trim(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            return time.atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        } catch (DateTimeParseException e) {
+            return utc; // not in the usual form: show it as it is
+        }
+    }
+
+    public static String yesNo(boolean value) {
+        return value ? "Yes" : "No";
     }
 
     public static String money(double amount) {
