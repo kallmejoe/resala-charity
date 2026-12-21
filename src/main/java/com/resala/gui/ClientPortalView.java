@@ -49,6 +49,7 @@ import javafx.util.Duration;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -558,35 +559,103 @@ public class ClientPortalView {
         }
     }
 
+    /**
+     * The user's Events screen: every open event with its date, place and type. Events you registered for
+     * show your ticket; the others have a Register button. After registering the list opens again,
+     * so you see the tick at once.
+     */
     private void registerEventForm() {
-        List<Event> open = new ArrayList<>();
-        List<EventRegistration> mine = ui.list("myRegistrations");
-        for (Event e : ui.<Event>list("openEvents")) {
-            boolean registered = false;
-            for (EventRegistration r : mine) {
-                if (r.eventId() == e.getId()) {
-                    registered = true;
-                }
+        while (true) {
+            List<Event> open = ui.list("openEvents");
+            if (open.isEmpty()) {
+                ui.info("No events are open for registration right now.");
+                return;
             }
-            if (!registered) {
-                open.add(e);
+            Map<Long, String> myTickets = new HashMap<>();
+            for (EventRegistration r : ui.<EventRegistration>list("myRegistrations")) {
+                myTickets.put(r.eventId(), r.ticketCode());
             }
-        }
-        if (open.isEmpty()) {
-            ui.info(mine.isEmpty() ? "No events are open for registration right now."
-                : "You are registered for every open event. Your tickets are in your profile.");
-            return;
-        }
-        Map<String, Event> byLabel = Ui.choices(open, Ui::eventLabel);
-        ui.form("Register for an event", "Register", f -> {
-            Event selected = byLabel.get(String.valueOf(f.get("event")));
-            EventRegistration r = selected == null ? null : ui.ask("registerForEvent", "eventId", selected.getId());
+            Event picked = showEventsModal(open, myTickets);
+            if (picked == null) {
+                return;   // closed
+            }
+            EventRegistration r = ui.ask("registerForEvent", "eventId", picked.getId());
             if (r != null) {
-                ui.ok("Registered for " + selected.getTitle() + ". Your ticket is " + r.ticketCode() + ".");
+                ui.ok("Registered for " + picked.getTitle() + ". Your ticket is " + r.ticketCode() + ".");
             }
-            return r != null;
-        },
-            field("event", "Event", Type.COMBO, true, List.copyOf(byLabel.keySet())));
+        }
+    }
+
+    /** Shows the open events; returns the one whose Register button was pressed, or null when closed. */
+    private Event showEventsModal(List<Event> open, Map<Long, String> myTickets) {
+        return ui.showModal(new ModalOverlay.ModalCard<Event>() {
+            private Consumer<Event> closeCallback;
+
+            @Override
+            public Node getNode() {
+                VBox card = new VBox();
+                card.getStyleClass().add("modal-card");
+                card.setMinWidth(560);
+                card.setMaxWidth(660);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
+
+                HBox header = buildModalHeader("Open events", () -> close(null));
+
+                VBox listBox = new VBox();
+                listBox.getStyleClass().add("inbox-list");
+                for (int i = 0; i < open.size(); i++) {
+                    Event e = open.get(i);
+                    Label title = new Label(e.getTitle());
+                    title.getStyleClass().add("detail-value");
+                    String place = e.getLocation() == null || e.getLocation().isBlank() ? "" : " · " + e.getLocation();
+                    String type = e.getType() == null ? "" : " · " + e.getType().name();
+                    Label meta = new Label(e.getDate() + place + type + " · up to " + e.getCapacity() + " people");
+                    meta.getStyleClass().add("section-subtitle");
+                    VBox text = new VBox(3, title, meta);
+                    HBox.setHgrow(text, Priority.ALWAYS);
+
+                    Node right;
+                    if (myTickets.containsKey(e.getId())) {
+                        right = Ui.statusPill("Registered · " + myTickets.get(e.getId()), true);
+                    } else {
+                        right = Toolbar.ghost("Register", ev -> close(e));
+                    }
+                    HBox row = new HBox(14, text, right);
+                    row.getStyleClass().add("inbox-row");
+                    if (i == open.size() - 1) {
+                        row.getStyleClass().add("inbox-row-last");
+                    }
+                    row.setAlignment(Pos.CENTER_LEFT);
+                    row.setPadding(new Insets(12, 18, 12, 18));
+                    listBox.getChildren().add(row);
+                }
+
+                ScrollPane bodyScroll = new ScrollPane(listBox);
+                bodyScroll.getStyleClass().add("modal-scroll");
+                bodyScroll.setFitToWidth(true);
+                bodyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                bodyScroll.setMaxHeight(380);
+
+                VBox body = new VBox(10, Ui.hint("Register to get a ticket. Your tickets are also in your profile."), bodyScroll);
+                body.getStyleClass().add("modal-body");
+
+                HBox footer = new HBox(8, Toolbar.ghost("Close", ev -> close(null)));
+                footer.getStyleClass().add("modal-footer");
+                footer.setAlignment(Pos.CENTER_RIGHT);
+
+                card.getChildren().addAll(header, body, footer);
+                return card;
+            }
+
+            private void close(Event e) {
+                if (closeCallback != null) closeCallback.accept(e);
+            }
+
+            @Override
+            public void setCloseHandler(Consumer<Event> closeCallback) {
+                this.closeCallback = closeCallback;
+            }
+        });
     }
 
     private void openVolunteering() {
@@ -932,13 +1001,13 @@ public class ClientPortalView {
     }
 
     private VBox buildEventsSection(List<EventRegistration> myRegs, List<Event> allEvents) {
-        TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No tickets yet. Use \"Register for an event\".",
+        TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No tickets yet. Use \"See open events\" to register.",
             col("Event", 360, r -> eventLabelFor(allEvents, r.eventId())),
             col("State", 100, r -> eventStateFor(allEvents, r.eventId())),
             col("Ticket", 140, EventRegistration::ticketCode),
             col("Attended", 100, r -> Ui.yesNo(r.attended())));
 
-        Button registerBtn = Toolbar.ghost("Register for an event", e -> registerEventForm());
+        Button registerBtn = Toolbar.ghost("See open events", e -> registerEventForm());
         return Ui.sectionWithActions("My Event Tickets", Toolbar.of(registerBtn), ticketTable);
     }
 

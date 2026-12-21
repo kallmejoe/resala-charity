@@ -32,7 +32,7 @@ The schema and seed data are in `src/main/resources/schema.sql`.
 ## Test and check
 
 ```bash
-mvn test                                   # 69 tests: every pattern, the business rules, 3 end-to-end stories + GUI helpers
+mvn test                                   # 70 tests: every pattern, the business rules, 3 end-to-end stories + GUI helpers
 python3 docs/phase2/check_diagram.py       # after mvn compile: does the code match the class diagram?
 ```
 
