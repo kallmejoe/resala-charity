@@ -125,7 +125,19 @@ public class ClientPortalView {
     public void refresh() {
         updateInboxBadge(ui.list("inbox"));
         if (current != null) {
+            // after an action, stay where the user was instead of jumping back to the top
+            double scrollPosition = scroll.getVvalue();
+            Donation picked = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
             current.run();
+            if (picked != null && donationTable != null) {
+                for (Donation d : donationTable.getItems()) {
+                    if (d.getId() == picked.getId()) {
+                        donationTable.getSelectionModel().select(d);
+                        break;
+                    }
+                }
+            }
+            Platform.runLater(() -> scroll.setVvalue(scrollPosition));
         }
     }
 
