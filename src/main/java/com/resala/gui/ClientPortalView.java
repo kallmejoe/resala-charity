@@ -909,8 +909,9 @@ public class ClientPortalView {
 
     private VBox buildEventsSection(List<EventRegistration> myRegs, List<Event> allEvents) {
         TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No event tickets yet",
-            col("Event", 420, r -> eventLabelFor(allEvents, r.eventId())),
-            col("Ticket", 160, EventRegistration::ticketCode),
+            col("Event", 360, r -> eventLabelFor(allEvents, r.eventId())),
+            col("State", 100, r -> eventStateFor(allEvents, r.eventId())),
+            col("Ticket", 140, EventRegistration::ticketCode),
             col("Attended", 100, r -> Ui.yesNo(r.attended())));
 
         Button registerBtn = Toolbar.ghost("Register for event", e -> registerEventForm());
@@ -962,7 +963,8 @@ public class ClientPortalView {
         TableView<VolunteerAssignment> assignments = Ui.readOnlyTable(
             ui.list("assignmentsOf", "volunteerId", me.getId()),
             "No event assignments yet",
-            col("Event", 420, a -> eventLabelFor(allEvents, a.eventId())),
+            col("Event", 340, a -> eventLabelFor(allEvents, a.eventId())),
+            col("State", 100, a -> eventStateFor(allEvents, a.eventId())),
             col("Task", 220, VolunteerAssignment::task),
             col("Hours", 100, a -> String.valueOf(a.hours())));
 
@@ -1021,12 +1023,23 @@ public class ClientPortalView {
         return map;
     }
 
+    /** "Title on 2026-12-31"; the state has its own column, drawn as a pill. */
     private static String eventLabelFor(List<Event> all, long eventId) {
-        return all.stream()
-            .filter(e -> e.getId() == eventId)
-            .map(Event::toString)
-            .findFirst()
-            .orElse("#" + eventId);
+        for (Event e : all) {
+            if (e.getId() == eventId) {
+                return e.getTitle() + " on " + e.getDate();
+            }
+        }
+        return "#" + eventId;
+    }
+
+    private static String eventStateFor(List<Event> all, long eventId) {
+        for (Event e : all) {
+            if (e.getId() == eventId) {
+                return e.getStatus();
+            }
+        }
+        return "";
     }
 
     private static HBox buildModalHeader(String titleText, Runnable onClose) {
