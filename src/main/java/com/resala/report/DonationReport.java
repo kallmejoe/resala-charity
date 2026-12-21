@@ -27,6 +27,6 @@ public class DonationReport extends ReportGenerator {
 
     @Override
     protected String totals() {
-        return String.format("Total raised (paid money donations): %.2f EGP", donations.totalRaised());
+        return String.format("Total raised (paid money donations): %,.2f EGP", donations.totalRaised());
     }
 }

@@ -147,7 +147,7 @@ public class DonationService {
                 total += d.getAmount();
             }
         }
-        return text.append(String.format("Total: %.2f EGP", total)).toString();
+        return text.append(String.format("Total: %,.2f EGP", total)).toString();
     }
 
     /** Sum of all paid money donations (goods are not counted). */

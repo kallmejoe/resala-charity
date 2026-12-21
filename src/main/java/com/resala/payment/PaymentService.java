@@ -49,7 +49,7 @@ public class PaymentService {
             throw new IllegalStateException("This donation is already " + donation.getStatus().name().toLowerCase() + ".");
         }
         if (Math.abs(amount - donation.getAmount()) > 0.001) {
-            throw new IllegalArgumentException(String.format("The amount must be %.2f EGP.", donation.getAmount()));
+            throw new IllegalArgumentException(String.format("The amount must be %,.2f EGP.", donation.getAmount()));
         }
         double fee = method.fee(amount);
         boolean approved = gateway.charge(amount + fee, method.getName());

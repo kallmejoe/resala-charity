@@ -23,7 +23,7 @@ class ReportTemplateTest {
         Connection conn = TestDb.fresh();
         DonationService donations = new DonationService(conn, new Notifier(conn, new EmailStrategy()));
         Donor d = donations.addDonor(new Donor(0, 0, "Kareem", null, null));
-        donations.recordDonation("CHECK", DonationRequest.check(d.getId(), 250, "C9", "QNB"));
+        donations.recordDonation("CHECK", DonationRequest.check(d.getId(), 1250, "C9", "QNB"));
 
         String donationReport = new DonationReport(donations).generate();
         String volunteerReport = new VolunteerReport(new VolunteerService(conn, new EventService(conn))).generate();
@@ -34,7 +34,7 @@ class ReportTemplateTest {
             assertTrue(r.endsWith("-- end of report --"));
         }
         assertTrue(donationReport.indexOf("DONATION REPORT") < donationReport.indexOf("Total raised"));
-        assertTrue(donationReport.contains("Total raised (paid money donations): 250.00 EGP"));
+        assertTrue(donationReport.contains("Total raised (paid money donations): 1,250.00 EGP"));
         assertFalse(volunteerReport.contains("-".repeat(40)), "hook: volunteer report has no totals section");
         assertTrue(impactReport.contains("Beneficiaries helped: 0"));
     }

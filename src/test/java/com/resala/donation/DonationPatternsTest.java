@@ -65,7 +65,7 @@ class DonationPatternsTest {
     @Test
     void donationsOfOneDonorAndYearlyStatementTotalsPaidMoneyOnly() {
         Donor other = donations.addDonor(new Donor(0, 0, "Other", null, null));
-        donations.recordDonation("CHECK", DonationRequest.check(donor.getId(), 300, "A", "NBE"));
+        donations.recordDonation("CHECK", DonationRequest.check(donor.getId(), 1300, "A", "NBE"));
         donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 999));          // pending: not counted
         donations.recordDonation("IN_KIND", DonationRequest.inKind(donor.getId(), 50, "Rice", 5)); // goods: not counted
         donations.recordDonation("CHECK", DonationRequest.check(other.getId(), 700, "B", "CIB"));
@@ -76,8 +76,9 @@ class DonationPatternsTest {
             assertEquals(donor.getId(), d.getDonorId());
         }
         String statement = donations.yearlyStatement(donor.getId(), LocalDate.now().getYear());
-        assertTrue(statement.endsWith("Total: 300.00 EGP"), statement);
-        assertEquals(1000.0, donations.totalRaised(), 0.001);
+        assertTrue(statement.endsWith("Total: 1,300.00 EGP"), statement);
+        assertTrue(statement.contains("Check #A from NBE for 1,300.00 EGP"), statement);
+        assertEquals(2000.0, donations.totalRaised(), 0.001);
     }
 
     @Test

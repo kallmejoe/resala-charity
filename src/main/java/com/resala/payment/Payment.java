@@ -40,6 +40,6 @@ public class Payment {
 
     @Override
     public String toString() {
-        return String.format("Payment #%d: %.2f EGP by %s (fee %.2f) [%s]", id, amount, methodName, fee, status);
+        return String.format("Payment #%d: %,.2f EGP by %s (fee %,.2f) [%s]", id, amount, methodName, fee, status);
     }
 }
