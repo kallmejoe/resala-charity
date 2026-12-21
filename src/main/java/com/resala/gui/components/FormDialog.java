@@ -1,6 +1,5 @@
 package com.resala.gui.components;
 
-import com.resala.gui.AppShell;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -8,7 +7,9 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.time.LocalDate;
@@ -23,26 +24,23 @@ public final class FormDialog {
     public record Field(String key, String label, Type type, boolean required, Object... options) {}
 
     public enum Type {
-        TEXT, NUMBER, COMBO, DATE, TEXTAREA, CHECKBOX
+        TEXT, PASSWORD, NUMBER, COMBO, DATE, TEXTAREA, CHECKBOX
     }
 
     public static Optional<Map<String, Object>> show(Window owner, String title, List<Field> fields) {
-        AppShell appShell = null;
-        if (owner != null && owner.getScene() != null && owner.getScene().getUserData() instanceof AppShell shell) {
-            appShell = shell;
+        Optional<Map<String, Object>> result;
+        if (owner instanceof Stage stage && stage.getScene() != null
+                && stage.getScene().getProperties().get(ModalOverlay.OVERLAY_PROPERTY) instanceof StackPane overlay) {
+            result = showInAppModal(stage, overlay, title, fields);
         } else {
-            appShell = AppShell.getInstance();
+            result = showFallbackDialog(owner, title, fields);
         }
-
-        if (appShell != null && appShell.getModalOverlay() != null) {
-            return showInAppModal(appShell, title, fields);
-        }
-
-        return showFallbackDialog(owner, title, fields);
+        // Esc / backdrop dismiss in ModalOverlay yields null; callers expect a non-null Optional.
+        return result == null ? Optional.empty() : result;
     }
 
-    private static Optional<Map<String, Object>> showInAppModal(AppShell appShell, String title, List<Field> fields) {
-        return ModalOverlay.show(appShell, new ModalOverlay.ModalCard<>() {
+    private static Optional<Map<String, Object>> showInAppModal(Stage stage, StackPane overlay, String title, List<Field> fields) {
+        return ModalOverlay.show(stage, overlay, new ModalOverlay.ModalCard<>() {
             private Consumer<Optional<Map<String, Object>>> closeCallback;
             private Node firstControl;
             private final Map<String, Node> controls = new LinkedHashMap<>();
@@ -51,14 +49,14 @@ public final class FormDialog {
             public Node getNode() {
                 VBox card = new VBox();
                 card.getStyleClass().add("modal-card");
-                card.setMaxWidth(480);
-                card.setMinWidth(420);
+                card.setMaxWidth(520);
+                card.setMinWidth(460);
 
                 double maxH = 580;
-                if (appShell.getStage() != null && appShell.getStage().getHeight() > 200) {
-                    maxH = Math.min(620, appShell.getStage().getHeight() * 0.85);
+                if (stage != null && stage.getHeight() > 200) {
+                    maxH = Math.min(620, stage.getHeight() * 0.85);
                 }
-                card.setMaxHeight(maxH);
+                card.setMaxHeight(Region.USE_PREF_SIZE);
 
                 HBox header = new HBox();
                 header.getStyleClass().add("modal-header");
@@ -130,7 +128,7 @@ public final class FormDialog {
                 scroll.setFitToWidth(true);
                 scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
                 scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-                VBox.setVgrow(scroll, Priority.ALWAYS);
+                scroll.setMaxHeight(Math.max(220, maxH - 120));
 
                 HBox footer = new HBox(8);
                 footer.getStyleClass().add("modal-footer");
@@ -145,12 +143,7 @@ public final class FormDialog {
                     if (closeCallback != null) closeCallback.accept(Optional.empty());
                 });
 
-                String actionName = title.startsWith("Add ") || title.startsWith("Create ") ? title : "Confirm";
-                if (title.contains("Card Details") || title.contains("Wallet Details")) actionName = "Continue";
-                if (title.startsWith("Register")) actionName = "Register";
-                if (title.startsWith("Reschedule")) actionName = "Reschedule";
-
-                Button submitBtn = new Button(actionName);
+                Button submitBtn = new Button(submitButtonLabel(title));
                 submitBtn.getStyleClass().addAll("btn", "btn-primary");
                 submitBtn.setOnAction(e -> submit());
 
@@ -223,6 +216,13 @@ public final class FormDialog {
                 }
                 yield tf;
             }
+            case PASSWORD -> {
+                PasswordField pf = new PasswordField();
+                if (field.options().length > 0 && field.options()[0] instanceof String prompt) {
+                    pf.setPromptText(prompt);
+                }
+                yield pf;
+            }
             case NUMBER -> {
                 TextField tf = new TextField();
                 tf.setPromptText("0");
@@ -233,20 +233,50 @@ public final class FormDialog {
             }
             case COMBO -> {
                 ComboBox<String> cb = new ComboBox<>();
-                for (Object opt : field.options()) {
-                    if (opt instanceof Object[] arr) {
-                        for (Object item : arr) cb.getItems().add(item.toString());
-                    } else if (opt instanceof Collection<?> col) {
-                        for (Object item : col) cb.getItems().add(item.toString());
-                    } else {
-                        cb.getItems().add(opt.toString());
+                com.resala.gui.Ui.attachDarkPopupSync(cb);
+                Object[] opts = field.options();
+                String initialSelection = null;
+
+                if (opts.length > 0 && (opts[0] instanceof Collection<?> || opts[0] instanceof Object[])) {
+                    addComboItems(cb, opts[0]);
+                    if (opts.length >= 2 && opts[1] instanceof String init && !init.isBlank()) {
+                        initialSelection = init;
+                    }
+                } else {
+                    for (Object opt : opts) {
+                        addComboItems(cb, opt);
                     }
                 }
-                if (!cb.getItems().isEmpty()) cb.getSelectionModel().selectFirst();
+
+                if (!field.required()) {
+                    cb.getItems().add(0, "");
+                    cb.setPromptText("None (optional)");
+                    cb.setCellFactory(lv -> new ListCell<>() {
+                        @Override
+                        protected void updateItem(String item, boolean empty) {
+                            super.updateItem(item, empty);
+                            setText(empty ? null : (item == null || item.isEmpty() ? "None (optional)" : item));
+                        }
+                    });
+                    cb.setButtonCell(new ListCell<>() {
+                        @Override
+                        protected void updateItem(String item, boolean empty) {
+                            super.updateItem(item, empty);
+                            setText((empty || item == null || item.isEmpty()) ? "None (optional)" : item);
+                        }
+                    });
+                }
+
+                if (initialSelection != null && cb.getItems().contains(initialSelection)) {
+                    cb.getSelectionModel().select(initialSelection);
+                } else if (field.required() && !cb.getItems().isEmpty()) {
+                    cb.getSelectionModel().selectFirst();
+                }
                 yield cb;
             }
             case DATE -> {
                 DatePicker dp = new DatePicker();
+                com.resala.gui.Ui.attachDarkPopupSync(dp);
                 dp.setPromptText("YYYY-MM-DD");
                 if (field.options().length > 0 && field.options()[0] != null) {
                     if (field.options()[0] instanceof LocalDate ld) {
@@ -272,6 +302,9 @@ public final class FormDialog {
                 CheckBox cb = new CheckBox();
                 if (field.options().length > 0 && field.options()[0] instanceof String label) {
                     cb.setText(label);
+                }
+                if (field.options().length >= 2 && field.options()[1] instanceof Boolean checked) {
+                    cb.setSelected(checked);
                 }
                 yield cb;
             }
@@ -326,11 +359,12 @@ public final class FormDialog {
     private static Object extractValue(Field field, Node control) {
         if (control == null) return null;
         return switch (field.type()) {
-            case TEXT, NUMBER -> ((TextField) control).getText().trim();
+            case TEXT, PASSWORD, NUMBER -> ((TextField) control).getText().trim();
             case COMBO -> {
                 @SuppressWarnings("unchecked")
                 ComboBox<String> cb = (ComboBox<String>) control;
-                yield cb.getValue();
+                String val = cb.getValue();
+                yield (val == null || val.isBlank()) ? null : val;
             }
             case DATE -> {
                 DatePicker dp = (DatePicker) control;
@@ -340,5 +374,53 @@ public final class FormDialog {
             case TEXTAREA -> ((TextArea) control).getText().trim();
             case CHECKBOX -> ((CheckBox) control).isSelected();
         };
+    }
+
+    private static void addComboItems(ComboBox<String> cb, Object opt) {
+        if (opt instanceof Object[] arr) {
+            for (Object item : arr) {
+                if (item != null) cb.getItems().add(item.toString());
+            }
+        } else if (opt instanceof Collection<?> col) {
+            for (Object item : col) {
+                if (item != null) cb.getItems().add(item.toString());
+            }
+        } else if (opt != null) {
+            cb.getItems().add(opt.toString());
+        }
+    }
+
+    private static String submitButtonLabel(String title) {
+        if (title == null || title.isBlank()) {
+            return "Confirm";
+        }
+        if (title.contains("Card Details") || title.contains("Wallet Details")) {
+            return "Continue";
+        }
+        if (title.startsWith("Add ") || title.startsWith("Create ")) {
+            return title;
+        }
+        if (title.startsWith("Edit ") || title.startsWith("Update ")) {
+            return "Save";
+        }
+        if (title.startsWith("Register")) {
+            return "Register";
+        }
+        if (title.startsWith("Reschedule")) {
+            return "Reschedule";
+        }
+        if (title.startsWith("Donate")) {
+            return "Donate";
+        }
+        if (title.startsWith("Pay ")) {
+            return "Pay";
+        }
+        if (title.startsWith("Send ")) {
+            return "Send";
+        }
+        if (title.startsWith("Become ")) {
+            return "Join as Volunteer";
+        }
+        return "Confirm";
     }
 }

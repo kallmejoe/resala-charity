@@ -1,12 +1,15 @@
 package com.resala.notification;
 
+/** Simulated SMS channel: prints instead of calling a real SMS service. */
 public class SmsStrategy implements NotificationStrategy {
 
-  @Override
-  public void send(String recipient, String subject, String body) {
-    // SMS messages do not have a separate subject.
-    String message = subject.isBlank() ? body : subject + ": " + body;
-    System.out.println("[SMS] To: " + recipient);
-    System.out.println("      " + message);
-  }
+    @Override
+    public void send(String to, String message) {
+        System.out.println("[SMS] SMS to " + to + ": " + message);
+    }
+
+    @Override
+    public String getName() {
+        return "SMS";
+    }
 }

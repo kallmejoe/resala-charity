@@ -1,518 +1,238 @@
 package com.resala.donation;
 
-import com.resala.model.DonationType;
-import com.resala.model.Donor;
-import com.resala.notification.DonationObserver;
-import com.resala.notification.DonationSubject;
-import com.resala.payment.PaymentStatus;
+import com.resala.core.Db;
+import com.resala.core.Money;
+import com.resala.notification.Notifier;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.Map;
 
-public class DonationService implements DonationSubject {
+/**
+ * Donations module. It is the client of two patterns:
+ * FACTORY METHOD (DonationCreator) and DECORATOR (Receipt).
+ * Thank-you messages go out through the Notifier.
+ */
+public class DonationService {
 
-  private final List<DonationObserver> observers = new ArrayList<>();
-  private final Connection conn;
-  public DonationService(Connection c1, Connection c2, Connection c3) {
-    this.conn = c1;
-  }
+    private final Connection conn;
+    private final Notifier notifier;
+    private final Map<String, DonationCreator> creators = Map.of(
+        "ONLINE", new OnlineDonationCreator(),
+        "CHECK", new CheckDonationCreator(),
+        "IN_KIND", new InKindDonationCreator());
 
-  public Donor saveDonor(Donor donor) {
-    if (donor.getName() == null || donor.getName().isBlank()) {
-      throw new IllegalArgumentException("Donor name is required");
+    public DonationService(Connection conn, Notifier notifier) {
+        this.conn = conn;
+        this.notifier = notifier;
     }
-    if (donor.getType() == null) {
-      throw new IllegalArgumentException("Donor type is required");
+
+    // ---------------------------------------------------------------- donors
+
+    public Donor addDonor(Donor data) {
+        requireName(data.getName());
+        long id = Db.insert(conn, "INSERT INTO donors (user_id, name, email, phone) VALUES (?, ?, ?, ?)",
+            data.getUserId() > 0 ? data.getUserId() : null, data.getName().trim(), data.getEmail(), data.getPhone());
+        data.setId(id);
+        return data;
     }
-    if (donor.getId() == 0) {
-      donor.setActive(true);
-      PreparedStatement ps = null;
-      ResultSet keys = null;
-      try {
-        ps = conn.prepareStatement(
-                "INSERT INTO donors (name, type, email, phone, active) VALUES (?, ?, ?, ?, ?)",
-                new String[]{"id"});
-        ps.setString(1, donor.getName());
-        ps.setString(2, donor.getType().name());
-        ps.setString(3, donor.getEmail());
-        ps.setString(4, donor.getPhone());
-        ps.setInt(5, donor.isActive() ? 1 : 0);
-        ps.executeUpdate();
-        keys = ps.getGeneratedKeys();
-        if (keys.next()) {
-          donor.setId(keys.getLong(1));
+
+    public void updateDonor(long id, Donor data) {
+        requireName(data.getName());
+        if (Db.update(conn, "UPDATE donors SET name = ?, email = ?, phone = ? WHERE id = ?",
+                data.getName().trim(), data.getEmail(), data.getPhone(), id) == 0) {
+            throw new IllegalArgumentException("Donor #" + id + " not found.");
         }
-        return donor;
-      } catch (SQLException e) {
-        throw new RuntimeException("Database error: " + e.getMessage(), e);
-      } finally {
-        try {
-          if (keys != null) keys.close();
-        } catch (SQLException e) {
+    }
+
+    public void deleteDonor(long id) {
+        if (Db.count(conn, "SELECT COUNT(*) FROM donations WHERE donor_id = ?", id) > 0) {
+            throw new IllegalStateException("This donor has donations and cannot be deleted.");
         }
-        try {
-          if (ps != null) ps.close();
-        } catch (SQLException e) {
+        if (Db.update(conn, "DELETE FROM donors WHERE id = ?", id) == 0) {
+            throw new IllegalArgumentException("Donor #" + id + " not found.");
         }
-      }
-    } else {
-      PreparedStatement ps = null;
-      try {
-        ps = conn.prepareStatement(
-                "UPDATE donors SET name=?, type=?, email=?, phone=?, active=? WHERE id=?");
-        ps.setString(1, donor.getName());
-        ps.setString(2, donor.getType().name());
-        ps.setString(3, donor.getEmail());
-        ps.setString(4, donor.getPhone());
-        ps.setInt(5, donor.isActive() ? 1 : 0);
-        ps.setLong(6, donor.getId());
-        int updated = ps.executeUpdate();
-        if (updated == 0) {
-          throw new IllegalArgumentException("Donor not found");
+    }
+
+    public Donor getDonor(long id) {
+        return Db.one(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE id = ?", DonationService::donor, id)
+            .orElseThrow(() -> new IllegalArgumentException("Donor #" + id + " not found."));
+    }
+
+    public List<Donor> listDonors() {
+        return Db.list(conn, "SELECT id, user_id, name, email, phone FROM donors ORDER BY name", DonationService::donor);
+    }
+
+    /** The donor profile of a logged-in user; created the first time they donate. */
+    public Donor donorForUser(long userId, String name, String email) {
+        return Db.one(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE user_id = ?", DonationService::donor, userId)
+            .orElseGet(() -> addDonor(new Donor(0, userId, name, email, null)));
+    }
+
+    // ---------------------------------------------------------------- donations
+
+    /** type is ONLINE, CHECK or IN_KIND; the matching creator builds the right Donation. */
+    public Donation recordDonation(String type, DonationRequest data) {
+        DonationCreator creator = creators.get(type == null ? "" : type.toUpperCase());
+        if (creator == null) {
+            throw new IllegalArgumentException("Unknown donation type: " + type);
         }
-        return donor;
-      } catch (SQLException e) {
-        throw new RuntimeException("Database error: " + e.getMessage(), e);
-      } finally {
-        try {
-          if (ps != null) ps.close();
-        } catch (SQLException e) {
+        getDonor(data.donorId());
+        if (data.campaignEventId() > 0
+                && Db.count(conn, "SELECT COUNT(*) FROM events WHERE id = ?", data.campaignEventId()) == 0) {
+            throw new IllegalArgumentException("Campaign event #" + data.campaignEventId() + " not found.");
         }
-      }
-    }
-  }
-
-
-    private Donor mapDonor(ResultSet rs) throws SQLException {
-      return new Donor(
-              rs.getLong("id"),
-              rs.getString("name"),
-              Donor.Type.valueOf(rs.getString("type")),
-              rs.getString("email"),
-              rs.getString("phone"),
-              rs.getInt("active") == 1
-      );
+        Donation donation = creator.record(data);
+        // Online donations wait for their payment; checks and goods are received in hand.
+        if (!(donation instanceof OnlineDonation)) {
+            donation.setStatus(DonationStatus.PAID);
+        }
+        save(donation);
+        if (donation.getStatus() == DonationStatus.PAID) {
+            thank(donation);
+        }
+        return donation;
     }
 
-  public Donation record(DonationRequest request) {
-    Donor donor = findDonorById(request.donorId());
-    if (donor == null) {
-      throw new IllegalArgumentException("Donor not found");
+    public void markPaid(long donationId) {
+        Donation donation = getDonation(donationId);
+        if (donation.getStatus() == DonationStatus.CANCELLED) {
+            throw new IllegalStateException("A cancelled donation cannot be paid.");
+        }
+        donation.setStatus(DonationStatus.PAID);
+        Db.update(conn, "UPDATE donations SET status = 'PAID' WHERE id = ?", donationId);
+        thank(donation);
     }
-    if (!donor.isActive()) {
-      throw new IllegalArgumentException("Archived donors cannot make new donations");
-    }
-    if (request.type() == DonationType.ONLINE) {
-      requireCompletedPayment(request);
-    }
-    checkDuplicateReference(request);
-    Donation donation = new DonationFactory().create(request);
-    saveDonation(donation);
-    notifyObservers(donation, donor);
-    return donation;
-  }
 
-  private Donor findDonorById(long id) {
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM donors WHERE id=?");
-      ps.setLong(1, id);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        return mapDonor(rs);
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    public void cancel(long donationId) {
+        Donation donation = getDonation(donationId);
+        if (donation.getStatus() != DonationStatus.PENDING) {
+            throw new IllegalStateException("Only pending donations can be cancelled.");
+        }
+        donation.setStatus(DonationStatus.CANCELLED);
+        Db.update(conn, "UPDATE donations SET status = 'CANCELLED' WHERE id = ?", donationId);
     }
-    return null;
-  }
 
-  private void checkDuplicateReference(DonationRequest request) {
-    String reference = request.referenceNumber();
-    if (reference == null || reference.isBlank()) {
-      return;
+    /** Builds the receipt, adding the tax and/or thank-you parts as decorators. */
+    public Receipt getReceipt(long id, boolean tax, boolean thanks) {
+        Donation donation = getDonation(id);
+        if (donation.getStatus() != DonationStatus.PAID) {
+            throw new IllegalStateException("A receipt is given once the donation is paid.");
+        }
+        Receipt receipt = new BasicReceipt(donation, getDonor(donation.getDonorId()).getName());
+        if (tax) {
+            receipt = new TaxReceiptDecorator(receipt);
+        }
+        if (thanks) {
+            receipt = new ThankYouReceiptDecorator(receipt);
+        }
+        return receipt;
     }
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM donations WHERE reference_number=?");
-      ps.setString(1, reference);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        throw new IllegalArgumentException(
-                "Reference number " + reference + " is already used by donation #" + rs.getLong("id"));
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-  }
 
-  private void saveDonation(Donation donation) {
-    PreparedStatement ps = null;
-    ResultSet keys = null;
-    try {
-      ps = conn.prepareStatement(
-              "INSERT INTO donations (donor_id, donation_type, amount_minor, item_description, quantity, estimated_value_minor, reference_number, donation_date, notes, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-              new String[]{"id"});
-      ps.setLong(1, donation.getDonorId());
-      ps.setString(2, donation.getType().name());
-      ps.setLong(3, donation.getAmountMinor());
-      ps.setString(4, donation.getItemDescription());
-      if (donation.getQuantity() == null) {
-        ps.setNull(5, java.sql.Types.INTEGER);
-      } else {
-        ps.setInt(5, donation.getQuantity());
-      }
-      if (donation.getEstimatedValueMinor() == null) {
-        ps.setNull(6, java.sql.Types.BIGINT);
-      } else {
-        ps.setLong(6, donation.getEstimatedValueMinor());
-      }
-      ps.setString(7, donation.getReferenceNumber());
-      ps.setString(8, donation.getDonationDate().toString());
-      ps.setString(9, donation.getNotes());
-      ps.setString(10, donation.getStatus().name());
-      ps.executeUpdate();
-      keys = ps.getGeneratedKeys();
-      if (keys.next()) {
-        donation.setId(keys.getLong(1));
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (keys != null) keys.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    /** CR1: a donor's paid money donations for one year. */
+    public String yearlyStatement(long donorId, int year) {
+        Donor donor = getDonor(donorId);
+        StringBuilder text = new StringBuilder("YEARLY STATEMENT " + year + "\nDonor: " + donor.getName() + "\n");
+        double total = 0;
+        for (Donation d : donationsOf(donorId)) {
+            if (d.getDate().getYear() == year && d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
+                text.append(d.getDate()).append("  ").append(d.describe()).append('\n');
+                total += d.getAmount();
+            }
+        }
+        return text.append(String.format("Total: %.2f EGP", total)).toString();
     }
-  }
 
-  public Donation recordConfirmed(DonationRequest request) {
-    Donor donor = findDonorById(request.donorId());
-    if (donor == null) {
-      throw new IllegalArgumentException("Donor not found");
+    /** Sum of all paid money donations (goods are not counted). */
+    public double totalRaised() {
+        double total = 0;
+        for (Donation d : allDonations()) {
+            if (d.getStatus() == DonationStatus.PAID && !(d instanceof InKindDonation)) {
+                total += d.getAmount();
+            }
+        }
+        return total;
     }
-    if (!donor.isActive()) {
-      throw new IllegalArgumentException("Archived donors cannot make new donations");
-    }
-    if (request.type() != DonationType.ONLINE) {
-      throw new IllegalArgumentException("recordConfirmed is only for paid online donations");
-    }
-    requireCompletedPayment(request);
-    checkDuplicateReference(request);
-    Donation donation = new DonationFactory().create(request);
-    saveDonation(donation);
-    return donation;
-  }
-  private void requireCompletedPayment(DonationRequest request) {
-    String reference = request.referenceNumber();
-    if (reference == null || reference.isBlank()) {
-      throw new IllegalArgumentException("Online donations must be paid through the payment module");
-    }
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM payments WHERE idempotency_key=?");
-      ps.setString(1, reference);
-      rs = ps.executeQuery();
-      if (!rs.next()) {
-        throw new IllegalArgumentException("No payment found for reference " + reference);
-      }
-      PaymentStatus status = PaymentStatus.valueOf(rs.getString("status"));
-      if (status != PaymentStatus.PAID) {
-        throw new IllegalArgumentException("Payment " + reference + " has not completed");
-      }
-      long payerId = rs.getLong("payer_id");
-      if (payerId != request.donorId()) {
-        throw new IllegalArgumentException("Payment " + reference + " was not made by this donor");
-      }
-      long amount = rs.getLong("amount_minor");
-      if (request.amountMinor() == null || amount != request.amountMinor()) {
-        throw new IllegalArgumentException("Payment " + reference + " does not match the donation amount");
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-  }
 
-  public List<Donor> findActiveDonors(String query) {
-    List<Donor> list = new ArrayList<>();
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      String sql = "SELECT * FROM donors WHERE active=1";
-      if (query != null && !query.isBlank()) {
-        sql += " AND (LOWER(name) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ? OR phone LIKE ?)";
-      }
-      sql += " ORDER BY name";
-      ps = conn.prepareStatement(sql);
-      if (query != null && !query.isBlank()) {
-        String like = "%" + query.trim().toLowerCase() + "%";
-        ps.setString(1, like);
-        ps.setString(2, like);
-        ps.setString(3, like);
-      }
-      rs = ps.executeQuery();
-      while (rs.next()) {
-        list.add(mapDonor(rs));
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    public Donation getDonation(long id) {
+        return Db.one(conn, SELECT_DONATION + " WHERE id = ?", DonationService::donation, id)
+            .orElseThrow(() -> new IllegalArgumentException("Donation #" + id + " not found."));
     }
-    return list;
-  }
 
+    public List<Donation> donationsOf(long donorId) {
+        return Db.list(conn, SELECT_DONATION + " WHERE donor_id = ? ORDER BY donation_date, id", DonationService::donation, donorId);
+    }
 
-  public void addObserver(DonationObserver observer) {
-    observers.add(observer);
-  }
+    public List<Donation> allDonations() {
+        return Db.list(conn, SELECT_DONATION + " ORDER BY donation_date, id", DonationService::donation);
+    }
 
-  public void removeObserver(DonationObserver observer) {
-    observers.remove(observer);
-  }
+    /** Used by RecordDonationCommand.undo(): removes a donation that has no payment yet. */
+    public void deleteDonation(long id) {
+        if (Db.count(conn, "SELECT COUNT(*) FROM payments WHERE donation_id = ? AND status = 'PAID'", id) > 0) {
+            throw new IllegalStateException("A paid donation cannot be removed.");
+        }
+        Db.update(conn, "DELETE FROM payments WHERE donation_id = ?", id);
+        Db.update(conn, "DELETE FROM donations WHERE id = ?", id);
+    }
 
-  public void notifyRecorded(Donation donation, Donor donor) {
-    notifyObservers(donation, donor);
-  }
+    // ---------------------------------------------------------------- helpers
 
-  public List<Donation> findDonations(DonationFilter filter) {
-    List<Donation> list = new ArrayList<>();
-    StringBuilder where = new StringBuilder(" WHERE 1=1");
-    List<Object> values = new ArrayList<>();
-    if (filter.donorId() != null) {
-      where.append(" AND donor_id=?");
-      values.add(filter.donorId());
+    private void thank(Donation donation) {
+        Donor donor = getDonor(donation.getDonorId());
+        String text = "Thank you, " + donor.getName() + "! We received your " + donation.describe() + ".";
+        if (donor.getUserId() > 0) {
+            notifier.send(donor.getUserId(), text);
+        } else if (donor.getEmail() != null && !donor.getEmail().isBlank()) {
+            notifier.sendToAddress(donor.getEmail(), text);
+        }
     }
-    if (filter.type() != null) {
-      where.append(" AND donation_type=?");
-      values.add(filter.type().name());
-    }
-    if (filter.from() != null) {
-      where.append(" AND donation_date>=?");
-      values.add(java.sql.Date.valueOf(filter.from()));
-    }
-    if (filter.to() != null) {
-      where.append(" AND donation_date<=?");
-      values.add(java.sql.Date.valueOf(filter.to()));
-    }
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM donations" + where + " ORDER BY donation_date DESC, id DESC");
-      for (int i = 0; i < values.size(); i++) {
-        ps.setObject(i + 1, values.get(i));
-      }
-      rs = ps.executeQuery();
-      while (rs.next()) {
-        list.add(mapDonation(rs));
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    return list;
-  }
 
-  public Donation getDonation(long id) {
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM donations WHERE id=?");
-      ps.setLong(1, id);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        return mapDonation(rs);
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    private void save(Donation d) {
+        String transactionRef = d instanceof OnlineDonation o ? o.getTransactionRef() : null;
+        String checkNumber = d instanceof CheckDonation c ? c.getCheckNumber() : null;
+        String bankName = d instanceof CheckDonation c ? c.getBankName() : null;
+        String item = d instanceof InKindDonation k ? k.getItemDescription() : null;
+        Integer quantity = d instanceof InKindDonation k ? k.getQuantity() : null;
+        long id = Db.insert(conn, """
+                INSERT INTO donations (donor_id, donation_type, amount_minor, donation_date, status, campaign_event_id,
+                                       transaction_ref, check_number, bank_name, item_description, quantity)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            d.getDonorId(), d.getType(), Money.toMinor(d.getAmount()), d.getDate(), d.getStatus().name(),
+            d.getCampaignEventId() > 0 ? d.getCampaignEventId() : null, transactionRef, checkNumber, bankName, item, quantity);
+        d.setId(id);
     }
-    throw new IllegalArgumentException("Donation not found");
-  }
 
-  public Donor getDonor(long id) {
-    Donor donor = findDonorById(id);
-    if (donor == null) {
-      throw new IllegalArgumentException("Donor not found");
-    }
-    return donor;
-  }
+    private static final String SELECT_DONATION =
+        "SELECT id, donor_id, donation_type, amount_minor, donation_date, status, campaign_event_id, "
+        + "transaction_ref, check_number, bank_name, item_description, quantity FROM donations";
 
-  public void archiveDonor(long id) {
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement("UPDATE donors SET active=0 WHERE id=?");
-      ps.setLong(1, id);
-      int updated = ps.executeUpdate();
-      if (updated == 0) {
-        throw new IllegalArgumentException("Donor not found");
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    private static Donation donation(ResultSet rs) throws SQLException {
+        long donorId = rs.getLong("donor_id");
+        double amount = Money.fromMinor(rs.getLong("amount_minor"));
+        LocalDate date = LocalDate.parse(rs.getString("donation_date"));
+        long campaign = rs.getLong("campaign_event_id");
+        Donation d = switch (rs.getString("donation_type")) {
+            case "CHECK" -> new CheckDonation(donorId, amount, date, campaign, rs.getString("check_number"), rs.getString("bank_name"));
+            case "IN_KIND" -> new InKindDonation(donorId, amount, date, campaign, rs.getString("item_description"), rs.getInt("quantity"));
+            default -> new OnlineDonation(donorId, amount, date, campaign, rs.getString("transaction_ref"));
+        };
+        d.setId(rs.getLong("id"));
+        d.setStatus(DonationStatus.valueOf(rs.getString("status")));
+        return d;
     }
-  }
 
-  public Donation updateDonation(DonationRequest request, long donationId) {
-    Donation existing = getDonation(donationId);
-    if (existing.getStatus() != DonationStatus.PENDING
-            && existing.getStatus() != DonationStatus.COMPLETED) {
-      throw new IllegalStateException(
-              "Cannot edit donation #" + donationId + " in status " + existing.getStatus());
+    private static Donor donor(ResultSet rs) throws SQLException {
+        return new Donor(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5));
     }
-    boolean amountChanged =
-            request.type() == DonationType.ONLINE
-                    && !Objects.equals(request.amountMinor(), existing.getAmountMinor());
-    if (amountChanged) {
-      requireCompletedPayment(request);
-    }
-    PreparedStatement ps = null;
-    try {
-      ps = conn.prepareStatement(
-              "UPDATE donations SET amount_minor=?, reference_number=?, donation_date=?, notes=? WHERE id=?");
-      ps.setLong(1, request.amountMinor());
-      ps.setString(2, request.referenceNumber());
-      ps.setString(3, request.donationDate().toString());
-      ps.setString(4, request.notes());
-      ps.setLong(5, donationId);
-      int updated = ps.executeUpdate();
-      if (updated == 0) {
-        throw new IllegalArgumentException("Donation not found");
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    return getDonation(donationId);
-  }
 
-  public void deleteDonation(long id) {
-    Donation donation = getDonation(id);
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement("SELECT * FROM payments WHERE reference_type='DONATION' AND reference_id=?");
-      ps.setLong(1, id);
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        throw new IllegalStateException(
-                "Cannot delete donation #" + id + ": payment #" + rs.getLong("id") + " references it");
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
+    private static void requireName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name is required.");
+        }
     }
-    ps = null;
-    try {
-      ps = conn.prepareStatement("DELETE FROM donations WHERE id=?");
-      ps.setLong(1, id);
-      int deleted = ps.executeUpdate();
-      if (deleted == 0) {
-        throw new IllegalArgumentException("Donation not found");
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-  }
-
-  public String yearlyStatement(long donorId, int year) {
-    Donor donor = getDonor(donorId);
-    if (year < 2000 || year > java.time.Year.now().getValue()) {
-      throw new IllegalArgumentException("Enter a valid year");
-    }
-    long total = monetaryTotalForDonorYear(donorId, year);
-    return (
-            "RESALA CHARITY\nYearly statement\nDonor: " +
-                    donor.getName() +
-                    "\nYear: " +
-                    year +
-                    "\nMonetary donations: " +
-                    BasicReceipt.money(total)
-    );
-  }
-
-  private long monetaryTotalForDonorYear(long donorId, int year) {
-    PreparedStatement ps = null;
-    ResultSet rs = null;
-    try {
-      ps = conn.prepareStatement(
-              "SELECT COALESCE(SUM(amount_minor), 0) FROM donations WHERE donor_id=? AND donation_type IN ('ONLINE', 'CHECK') AND strftime('%Y', donation_date)=?");
-      ps.setLong(1, donorId);
-      ps.setString(2, String.valueOf(year));
-      rs = ps.executeQuery();
-      if (rs.next()) {
-        return rs.getLong(1);
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException("Database error: " + e.getMessage(), e);
-    } finally {
-      try { if (rs != null) rs.close(); } catch (SQLException e) {}
-      try { if (ps != null) ps.close(); } catch (SQLException e) {}
-    }
-    return 0;
-  }
-
-  public String receipt(long donationId) {
-    Donation donation = getDonation(donationId);
-    Donor donor = getDonor(donation.getDonorId());
-    Receipt receipt = new ThankYouReceiptDecorator(new BasicReceipt(donation, donor));
-    if (donation.getType() != DonationType.IN_KIND) {
-      receipt = new TaxReceiptDecorator(receipt);
-    }
-    return receipt.render();
-  }
-
-  private Donation mapDonation(ResultSet rs) throws SQLException {
-    DonationType type = DonationType.valueOf(rs.getString("donation_type"));
-    Integer quantity = rs.wasNull() ? null : rs.getInt("quantity");
-    Long estimated = rs.wasNull() ? null : rs.getLong("estimated_value_minor");
-    DonationRequest request = new DonationRequest(
-            rs.getLong("donor_id"),
-            type,
-            rs.getLong("amount_minor"),
-            rs.getString("item_description"),
-            quantity,
-            estimated,
-            rs.getString("reference_number"),
-            LocalDate.parse(rs.getString("donation_date")),
-            rs.getString("notes")
-    );
-    Donation donation = new DonationFactory().create(request);
-    donation.setId(rs.getLong("id"));
-    donation.setStatus(DonationStatus.valueOf(rs.getString("status")));
-    return donation;
-  }
-
-  private void notifyObservers(Donation donation, Donor donor) {
-    for (DonationObserver observer : observers) observer.onDonationRecorded(donation, donor);
-  }
 }

@@ -1,37 +1,23 @@
 package com.resala.donation;
 
-import com.resala.model.Donor;
+/** DECORATOR concrete component: the plain receipt that decorators wrap. */
+public class BasicReceipt extends Receipt {
 
-public class BasicReceipt implements Receipt {
+    private final Donation donation;
+    private final String donorName;
 
-  private final Donation donation;
-  private final Donor donor;
-
-  public BasicReceipt(Donation donation, Donor donor) {
-    this.donation = donation;
-    this.donor = donor;
-  }
-
-  public String render() {
-    String details = donation.getType().name();
-    if (donation.getType().name().equals("IN_KIND")) {
-      details += ": " + donation.getQuantity() + " x " + donation.getItemDescription();
-    } else {
-      details += ": " + money(donation.getAmountMinor());
+    public BasicReceipt(Donation donation, String donorName) {
+        this.donation = donation;
+        this.donorName = donorName;
     }
-    return (
-      "RESALA CHARITY\nReceipt #" +
-      donation.getId() +
-      "\nDate: " +
-      donation.getDonationDate() +
-      "\nDonor: " +
-      donor.getName() +
-      "\nDonation: " +
-      details
-    );
-  }
 
-  public static String money(long minor) {
-    return String.format("%.2f EGP", minor / 100.0);
-  }
+    @Override
+    public String getText() {
+        return "RESALA CHARITY - RECEIPT\n"
+            + "Receipt no: R-" + donation.getId() + "\n"
+            + "Donor: " + donorName + "\n"
+            + "Date: " + donation.getDate() + "\n"
+            + "Donation: " + donation.describe() + "\n"
+            + "Status: " + donation.getStatus();
+    }
 }

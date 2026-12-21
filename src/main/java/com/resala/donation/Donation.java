@@ -1,77 +1,44 @@
 package com.resala.donation;
 
-import com.resala.model.DonationType;
 import java.time.LocalDate;
 
+/** FACTORY METHOD product: every kind of donation is a Donation. */
 public abstract class Donation {
 
-  private long id;
-  private final long donorId;
-  private final DonationType type;
-  private final LocalDate donationDate;
-  private final String notes;
-  private String referenceNumber;
-  private DonationStatus status;
+    private long id;
+    private long donorId;
+    private double amount;
+    private LocalDate date;
+    private DonationStatus status;
+    private long campaignEventId;
 
-  protected Donation(long donorId, DonationType type, LocalDate donationDate, String referenceNumber, String notes) {
-    this(donorId, type, donationDate, referenceNumber, notes, DonationStatus.COMPLETED);
-  }
+    protected Donation(long donorId, double amount, LocalDate date, long campaignEventId) {
+        this.donorId = donorId;
+        this.amount = amount;
+        this.date = date;
+        this.status = DonationStatus.PENDING;
+        this.campaignEventId = campaignEventId;
+    }
 
-  protected Donation(long donorId, DonationType type, LocalDate donationDate, String referenceNumber, String notes,
-                     DonationStatus status) {
-    this.donorId = donorId;
-    this.type = type;
-    this.donationDate = donationDate;
-    this.referenceNumber = referenceNumber;
-    this.notes = notes;
-    this.status = status;
-  }
+    /** One line that says what was given, e.g. "Online donation of 500.00 EGP". */
+    public abstract String describe();
 
-  public long getId() {
-    return id;
-  }
+    /** The type name stored in the database: ONLINE, CHECK or IN_KIND. */
+    public abstract String getType();
 
-  public void setId(long id) {
-    this.id = id;
-  }
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public long getDonorId() { return donorId; }
+    public double getAmount() { return amount; }
+    public void setAmount(double amount) { this.amount = amount; }
+    public LocalDate getDate() { return date; }
+    public void setDate(LocalDate date) { this.date = date; }
+    public DonationStatus getStatus() { return status; }
+    public void setStatus(DonationStatus status) { this.status = status; }
+    public long getCampaignEventId() { return campaignEventId; }
 
-  public long getDonorId() {
-    return donorId;
-  }
-
-  public DonationType getType() {
-    return type;
-  }
-
-  public LocalDate getDonationDate() {
-    return donationDate;
-  }
-
-  public String getReferenceNumber() {
-    return referenceNumber;
-  }
-
-  public void setReferenceNumber(String referenceNumber) {
-    this.referenceNumber = referenceNumber;
-  }
-
-  public DonationStatus getStatus() {
-    return status;
-  }
-
-  public void setStatus(DonationStatus status) {
-    this.status = status;
-  }
-
-  public String getNotes() {
-    return notes;
-  }
-
-  public abstract long getAmountMinor();
-
-  public abstract String getItemDescription();
-
-  public abstract Integer getQuantity();
-
-  public abstract Long getEstimatedValueMinor();
+    @Override
+    public String toString() {
+        return "#" + id + " " + describe() + " [" + status + "]";
+    }
 }

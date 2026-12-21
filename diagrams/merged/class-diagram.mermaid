@@ -242,3 +242,83 @@ DashboardView ..|> DonationObserver
 DashboardView ..|> EventObserver
 
 DatabaseManager --> ConfigManager
+
+namespace Auth {
+  class Role {
+    <<enum>>
+    ADMIN
+    USER
+  }
+  class User {
+    long id
+    String username
+    String email
+    String passwordHash
+    Role role
+    boolean active
+    String createdAt
+  }
+  class PasswordHasher {
+    <<interface>>
+    hash(String) String
+    verify(String, String) boolean
+  }
+  class SimplePasswordHasher {
+    hash(String) String
+    verify(String, String) boolean
+  }
+  class AuthService {
+    Connection conn
+    PasswordHasher hasher
+    login(String, String) User
+    register(String, String, String, Role) User
+    changePassword(long, String, String) void
+    logout() void
+  }
+  class SecurityContext {
+    <<singleton>>
+    User currentUser
+    static getInstance() SecurityContext
+    getCurrentUser() User
+    setCurrentUser(User) void
+    clear() void
+    hasRole(Role) boolean
+    isAdmin() boolean
+    isAuthenticated() boolean
+  }
+  class AuthException {
+    AuthError error
+    AuthError error()
+  }
+  class AuthError {
+    <<enum>>
+    INVALID_CREDENTIALS
+    USERNAME_TAKEN
+    EMAIL_TAKEN
+    ACCOUNT_INACTIVE
+    USER_NOT_FOUND
+    ACCESS_DENIED
+  }
+}
+
+PasswordHasher <|.. SimplePasswordHasher : implements
+AuthService --> PasswordHasher : uses
+AuthService --> SecurityContext : sets current user
+SecurityContext --> User : holds
+AuthException --> AuthError : carries error code
+
+AppShell o-- UserManagementView
+UserManagementView --> AuthService
+AdminLoginView --> AuthService
+AdminDashboardView o-- AppShell
+UserLoginView --> AuthService
+UserDashboardView --> AuthService
+UserDashboardView --> DonationController
+UserDashboardView --> PaymentController
+UserDashboardView --> VolunteerController
+
+DonationController --> SecurityContext : checks role
+EventController --> SecurityContext : checks role
+BeneficiaryController --> SecurityContext : checks role
+VolunteerController --> SecurityContext : checks role
+PaymentController --> SecurityContext : checks role

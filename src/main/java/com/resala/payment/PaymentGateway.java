@@ -1,9 +1,7 @@
 package com.resala.payment;
 
-import java.util.List;
-
+/** ADAPTER target: the interface our code wants for charging money. */
 public interface PaymentGateway {
-  List<PaymentMethod> getAvailableMethods();
-  GatewayResult charge(PaymentCommand command);
-}
 
+    boolean charge(double amount, String methodName);
+}
