@@ -25,6 +25,7 @@ class AdminViewTextTest {
     @Test
     void auditLinesNameLookupTablesInWords() {
         assertEquals("Added 'Blood drive' to event types", AdminView.readableAudit("Added 'Blood drive' to event_types"));
+        assertEquals("Deleted 'Food' from need types", AdminView.readableAudit("Deleted 'Food' from need_types"));
         assertEquals("Deleted need types #3", AdminView.readableAudit("Deleted need_types #3"));
     }
 }
