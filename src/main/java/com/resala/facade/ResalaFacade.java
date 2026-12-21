@@ -196,7 +196,7 @@ public class ResalaFacade {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Write a message first.");
         }
-        if (!auth.findById(userId).isPresent()) {
+        if (auth.findById(userId).isEmpty()) {
             throw new IllegalArgumentException("User #" + userId + " not found.");
         }
         notifier.send(userId, text.trim());
