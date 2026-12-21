@@ -485,6 +485,10 @@ public class AdminView {
 
     private void assignForm(Volunteer v, List<Event> events) {
         List<Event> active = events.stream().filter(e -> !e.getStatus().equals("COMPLETED")).toList();
+        if (active.isEmpty()) {
+            ui.info("There is no event to assign to. Create an event first.");
+            return;
+        }
         ui.form("Assign " + v.getName() + " (can be undone)", f -> {
             Event e = Ui.pick(active, f.get("event"));
             boolean ok = ui.ask("assignVolunteer", "volunteerId", v.getId(), "eventId", e.getId(), "task", f.get("task")) != null;
