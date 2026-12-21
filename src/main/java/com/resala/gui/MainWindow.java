@@ -41,10 +41,9 @@ public class MainWindow implements ModelObserver {
     private AdminView adminView;
     private boolean refreshing;
     private boolean darkTheme = false;
-    /** Only the real app remembers the theme (see rememberTheme); tests and snapshots leave the user's settings alone. */
+    /** Only the real app remembers the theme (see rememberTheme); tests leave the user's settings alone. */
     private Preferences savedSettings;
     private Runnable themeSync;
-    private Runnable switchToSignUp;
 
     public MainWindow(Stage stage, Controller controller) {
         this.stage = stage;
@@ -115,7 +114,6 @@ public class MainWindow implements ModelObserver {
         currentUser = null;
         portal = null;
         adminView = null;
-        switchToSignUp = null;
         screen.getChildren().setAll(loginScreen());
         stage.setTitle("Resala Charity System");
     }
@@ -161,22 +159,7 @@ public class MainWindow implements ModelObserver {
         return stage;
     }
 
-    // package-private: used by the GUI snapshot tool in src/test
-    AdminView adminView() {
-        return adminView;
-    }
-
-    ClientPortalView portal() {
-        return portal;
-    }
-
-    void showSignUpTab() {
-        if (switchToSignUp != null) {
-            switchToSignUp.run();
-        }
-    }
-
-    /** Logs in through the controller (used by the login button and by the GUI smoke test). */
+    /** Logs in through the controller (used by the login button). */
     public boolean login(String username, String password) {
         User user = ui.askQuietly("login", "username", username, "password", password);
         if (user == null) {
@@ -354,7 +337,7 @@ public class MainWindow implements ModelObserver {
             signInUser.requestFocus();
         });
 
-        switchToSignUp = () -> {
+        signUpTab.setOnAction(e -> {
             if (!signUpTab.getStyleClass().contains("active")) {
                 signUpTab.getStyleClass().add("active");
             }
@@ -366,8 +349,7 @@ public class MainWindow implements ModelObserver {
             signInPane.setVisible(false);
             signInPane.setManaged(false);
             signUpUser.requestFocus();
-        };
-        signUpTab.setOnAction(e -> switchToSignUp.run());
+        });
 
         VBox card = new VBox(16, brandBlock, tabs, errorBanner, signInPane, signUpPane);
         card.getStyleClass().add("auth-card");
