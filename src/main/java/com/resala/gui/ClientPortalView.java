@@ -400,7 +400,8 @@ public class ClientPortalView {
         String text = (channel == null || channel.isBlank()) ? "INFO" : channel.toUpperCase();
         Label pill = new Label(text);
         pill.getStyleClass().add("inbox-channel-pill");
-        pill.setMinWidth(Region.USE_PREF_SIZE);
+        pill.setMinWidth(62);   // the same width for EMAIL, SMS and SOCIAL, so the message texts line up
+        pill.setAlignment(Pos.CENTER);
         return pill;
     }
 
@@ -891,7 +892,7 @@ public class ClientPortalView {
     private void showCertificate(Volunteer me) {
         Certificate c = ui.ask("certificate", "volunteerId", me.getId());
         if (c != null) {
-            ui.preview("Certificate · " + me.getName(), c.text());
+            ui.preview("Certificate · " + me.getName(), Ui.certificateText(c, me.getName()));
         }
     }
 
@@ -981,7 +982,7 @@ public class ClientPortalView {
 
     private VBox buildDonationsSection(List<Donation> myDonations) {
         List<Event> events = ui.list("listEvents");
-        donationTable = Ui.table(myDonations, "No donations yet. Use \"Donate\" to give online.",
+        donationTable = Ui.table(AdminView.newestFirst(myDonations), "No donations yet. Use \"Donate\" to give online.",
             col("Date", 110, d -> d.getDate().toString()),
             col("Donation", 330, Ui::describe),
             col("Campaign", 170, d -> campaignTitle(events, d.getCampaignEventId())),

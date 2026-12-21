@@ -5,6 +5,7 @@ import com.resala.donation.CheckDonation;
 import com.resala.donation.Donation;
 import com.resala.donation.InKindDonation;
 import com.resala.event.Event;
+import com.resala.volunteer.Certificate;
 import com.resala.gui.components.ConfirmDialog;
 import com.resala.gui.components.DataTable;
 import com.resala.gui.components.FormDialog;
@@ -606,6 +607,14 @@ public class Ui {
 
     public static String money(double amount) {
         return String.format("%,.2f EGP", amount);
+    }
+
+    /** The certificate text, with the volunteer's name (the model's Certificate only knows the volunteer id). */
+    public static String certificateText(Certificate c, String name) {
+        return "CERTIFICATE OF APPRECIATION\n\n"
+            + "Resala Charity thanks " + name + "\n"
+            + "for " + c.hours() + " hours of volunteering.\n\n"
+            + "Issued " + c.issueDate() + ".";
     }
 
     /**

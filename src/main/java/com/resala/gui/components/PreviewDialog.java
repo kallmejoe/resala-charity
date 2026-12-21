@@ -37,9 +37,9 @@ public final class PreviewDialog {
                 public Node getNode() {
                     VBox card = new VBox();
                     card.getStyleClass().add("modal-card");
-                    card.setMaxWidth(560);
-                    card.setMinWidth(480);
-                    card.setMaxHeight(560);
+                    card.setMaxWidth(700);
+                    card.setMinWidth(560);
+                    card.setMaxHeight(Region.USE_PREF_SIZE);   // as tall as the text needs, no empty space below
 
                     HBox header = new HBox();
                     header.getStyleClass().add("modal-header");
@@ -65,6 +65,8 @@ public final class PreviewDialog {
                     area.setEditable(false);
                     area.setWrapText(true);
                     area.getStyleClass().add("preview-area");
+                    // a certificate needs a few lines, a report many: the box fits the text and long ones scroll
+                    area.setPrefRowCount(Math.min(20, Math.max(4, text.split("\n").length + 1)));
                     VBox.setVgrow(area, Priority.ALWAYS);
 
                     body.getChildren().add(area);

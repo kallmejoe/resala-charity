@@ -183,14 +183,15 @@ public class AdminView {
 
     public void manageDonations() {
         current = this::manageDonations;
-        List<Donor> donors = ui.list("listDonors");
+        List<Donor> donors = new ArrayList<>(ui.<Donor>list("listDonors"));
+        donors.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));   // A to Z, "ahmed" next to "Ahmed"
         List<Event> events = ui.list("listEvents");
         Map<Long, String> names = donors.stream().collect(Collectors.toMap(Donor::getId, Donor::getName));
         TableView<Donor> donorTable = Ui.table(donors, "No donors yet. Use \"Add donor\" to create one.",
             col("Name", 200, Donor::getName),
             col("Email", 220, d -> nz(d.getEmail())),
             col("Phone", 140, d -> nz(d.getPhone())));
-        donationTable = Ui.table(ui.list("allDonations"), "No donations yet. Use \"Record check\" or \"Record goods\".",
+        donationTable = Ui.table(newestFirst(ui.list("allDonations")), "No donations yet. Use \"Record check\" or \"Record goods\".",
             col("Date", 100, d -> d.getDate().toString()),
             col("Donor", 130, d -> names.getOrDefault(d.getDonorId(), "")),
             col("Donation", 240, Ui::describe),
@@ -232,6 +233,15 @@ public class AdminView {
         setPageHeaderActions(null,
             Toolbar.ghost("Record goods", e -> recordGoods(donors, events)),
             Toolbar.primary("Record check", e -> recordCheck(donors, events)));
+    }
+
+    /** Donations with the newest at the top (the list from the model is oldest first). */
+    static List<Donation> newestFirst(List<Donation> donations) {
+        List<Donation> sorted = new ArrayList<>(donations);
+        sorted.sort((a, b) -> a.getDate().equals(b.getDate())
+            ? Long.compare(b.getId(), a.getId())
+            : b.getDate().compareTo(a.getDate()));
+        return sorted;
     }
 
     /** The campaign a donation was given for, or "" when none. */
@@ -360,11 +370,11 @@ public class AdminView {
         current = this::manageEvents;
         List<Event> events = ui.list("listEvents");
         TableView<Event> eventTable = Ui.table(events, "No events yet. Use \"New event\" to plan one.",
-            col("Event", 220, Event::getTitle),
-            col("Date", 120, e -> e.getDate().toString()),
-            col("Where", 140, e -> nz(e.getLocation())),
-            col("Type", 115, e -> e.getType() == null ? "" : e.getType().name()),
-            col("Capacity", 90, e -> String.valueOf(e.getCapacity())),
+            col("Event", 200, Event::getTitle),
+            col("Date", 100, e -> e.getDate().toString()),
+            col("Where", 130, e -> nz(e.getLocation())),
+            col("Type", 110, e -> e.getType() == null ? "" : e.getType().name()),
+            col("Capacity", 75, e -> String.valueOf(e.getCapacity())),
             col("State", 115, Event::getStatus));
         Map<Long, String> names = usernames();
         TableView<EventRegistration> regTable = Ui.table(List.of(), "Select an event above to see who registered",
@@ -516,7 +526,7 @@ public class AdminView {
                 Toolbar.ghost("Certificate", e -> selected(volTable).ifPresentOrElse(v -> {
                     Certificate c = ui.ask("certificate", "volunteerId", v.getId());
                     if (c != null) {
-                        ui.preview("Certificate · " + v.getName(), c.text());
+                        ui.preview("Certificate · " + v.getName(), Ui.certificateText(c, v.getName()));
                     }
                 }, this::selectFirst))),
             Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(volTable).ifPresentOrElse(v -> {
@@ -905,8 +915,13 @@ public class AdminView {
         TableView<AuditLog> auditTable = Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
             col("When", 145, a -> Ui.localTime(a.time())),
             col("Who", 90, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "")),
-            col("What happened", 440, AuditLog::action));
+            col("What happened", 440, a -> readableAudit(a.action())));
         shell.show("Audit log", "Audit log", "Everything that happened, newest first", auditTable);
+    }
+
+    /** The audit log names lookup tables as in the database ("event_types"); show them in words. */
+    static String readableAudit(String action) {
+        return action.replace("event_types", "event types").replace("need_types", "need types");
     }
 
     // ---------------------------------------------------------------- helpers

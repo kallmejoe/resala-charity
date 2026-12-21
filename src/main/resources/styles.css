@@ -748,10 +748,12 @@
     -fx-background-color: #FFFFFF;
 }
 
-/* Monospace Preview Area */
+/* Monospace Preview Area: reports line up in columns. JavaFX uses only the first font name, so this is
+   its built-in "Monospaced" font, which every computer has (a list like "JetBrains Mono", ... fell back
+   to the normal font when the first one was not installed). */
 .preview-area {
-    -fx-font-family: "JetBrains Mono", "SF Mono", "Fira Code", "Courier New", monospace;
-    -fx-font-size: 12px;
+    -fx-font-family: "Monospaced";
+    -fx-font-size: 12.5px;
     -fx-background-color: #F8F8F7;
     -fx-text-fill: #37352F;
     -fx-background-radius: 8;
@@ -1119,7 +1121,7 @@
 .lifecycle-arrow { -fx-text-fill: #B5B4AF; -fx-font-size: 14px; }
 
 /* Receipt builder: the decorator layers line */
-.receipt-layers { -fx-font-family: "JetBrains Mono", "Fira Code", monospace; -fx-font-size: 12px; -fx-text-fill: #4338CA; }
+.receipt-layers { -fx-font-family: "Monospaced"; -fx-font-size: 12px; -fx-text-fill: #4338CA; }
 
 /* Pay window (PaymentWindow) */
 .payment-total { -fx-font-size: 13px; -fx-text-fill: #2C2C29; -fx-background-color: #F6F6F4; -fx-background-radius: 10; -fx-padding: 10 12; }
