@@ -49,7 +49,7 @@ class PaymentModuleTest {
 
     @Test
     void successfulPaymentMarksTheDonationPaid() {
-        Donation d = donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 500).build());
+        Donation d = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         payments.setMethod(new CardPaymentMethod());
         Payment p = payments.pay(d.getId(), 500);
         assertTrue(p.isPaid());
@@ -61,7 +61,7 @@ class PaymentModuleTest {
 
     @Test
     void declinedPaymentIsSavedAndDonationStaysPending() {
-        Donation d = donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 150_000).build());
+        Donation d = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 150_000, 0, null, null, null, 0));
         payments.setMethod(new WalletPaymentMethod());
         Payment p = payments.pay(d.getId(), 150_000);
         assertEquals(PaymentStatus.FAILED, p.getStatus());
@@ -70,7 +70,7 @@ class PaymentModuleTest {
 
     @Test
     void needsAMethodAndTheRightAmount() {
-        Donation d = donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 500).build());
+        Donation d = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         assertThrows(IllegalStateException.class, () -> payments.pay(d.getId(), 500));
         payments.setMethod(new CashPaymentMethod());
         assertThrows(IllegalArgumentException.class, () -> payments.pay(d.getId(), 499));

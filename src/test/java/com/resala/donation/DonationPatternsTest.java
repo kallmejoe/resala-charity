@@ -39,17 +39,17 @@ class DonationPatternsTest {
 
     @Test
     void factoryMethodCreatesTheRightKindOfDonation() {
-        assertInstanceOf(OnlineDonation.class, donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 500).build()));
-        assertInstanceOf(CheckDonation.class, donations.recordDonation("CHECK", DonationRequest.builder(donor.getId(), 300).check("CHK-1", "NBE").build()));
-        assertInstanceOf(InKindDonation.class, donations.recordDonation("IN_KIND", DonationRequest.builder(donor.getId(), 200).goods("Blankets", 10).build()));
-        assertThrows(IllegalArgumentException.class, () -> new CheckDonationCreator().record(DonationRequest.builder(donor.getId(), 300).check("", "NBE").build()));
-        assertThrows(IllegalArgumentException.class, () -> new OnlineDonationCreator().record(DonationRequest.builder(donor.getId(), 0).build()));
+        assertInstanceOf(OnlineDonation.class, donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0)));
+        assertInstanceOf(CheckDonation.class, donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0)));
+        assertInstanceOf(InKindDonation.class, donations.recordDonation("IN_KIND", new DonationRequest(donor.getId(), 200, 0, null, null, "Blankets", 10)));
+        assertThrows(IllegalArgumentException.class, () -> new CheckDonationCreator().record(new DonationRequest(donor.getId(), 300, 0, "", "NBE", null, 0)));
+        assertThrows(IllegalArgumentException.class, () -> new OnlineDonationCreator().record(new DonationRequest(donor.getId(), 0, 0, null, null, null, 0)));
     }
 
     @Test
     void onlineWaitsForPaymentOtherKindsArePaidAndThanked() {
-        Donation online = donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 500).build());
-        Donation check = donations.recordDonation("CHECK", DonationRequest.builder(donor.getId(), 300).check("CHK-1", "NBE").build());
+        Donation online = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
+        Donation check = donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0));
         assertEquals(DonationStatus.PENDING, online.getStatus());
         assertEquals(DonationStatus.PAID, check.getStatus());
         assertEquals(1, notifier.inbox(userId).size());
@@ -60,26 +60,8 @@ class DonationPatternsTest {
     }
 
     @Test
-    void theBuilderFillsOnlyWhatWasGiven() {
-        DonationRequest check = DonationRequest.builder(7, 300).check("CHK-9", "NBE").campaign(4).build();
-        assertEquals(7, check.donorId());
-        assertEquals(300, check.amount(), 0.001);
-        assertEquals(4, check.campaignEventId());
-        assertEquals("CHK-9", check.checkNumber());
-        assertEquals("NBE", check.bankName());
-        assertNull(check.itemDescription());
-        assertEquals(0, check.quantity());
-
-        DonationRequest goods = DonationRequest.builder(7, 50).goods("Rice", 5).build();
-        assertEquals("Rice", goods.itemDescription());
-        assertEquals(5, goods.quantity());
-        assertNull(goods.checkNumber());
-        assertEquals(0, goods.campaignEventId());
-    }
-
-    @Test
     void theFacadePaysAndThanksInOneCall() {
-        Donation online = facade.donate("ONLINE", DonationRequest.builder(donor.getId(), 500).build());
+        Donation online = facade.donate("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         assertThrows(IllegalArgumentException.class, () -> facade.pay(online.getId(), "CARD", "1234"));
         Payment payment = facade.pay(online.getId(), "CARD", "4111 1111 1111 1111");
         assertEquals(PaymentStatus.PAID, payment.getStatus());
@@ -90,7 +72,7 @@ class DonationPatternsTest {
 
     @Test
     void decoratorsAddTheirSectionsInAnyCombination() {
-        Donation d = donations.recordDonation("CHECK", DonationRequest.builder(donor.getId(), 300).check("CHK-1", "NBE").build());
+        Donation d = donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0));
         String plain = facade.receipt(d.getId(), false, false).getText();
         String both = facade.receipt(d.getId(), true, true).getText();
         assertTrue(plain.contains("RECEIPT") && !plain.contains("Tax section"));
@@ -102,10 +84,10 @@ class DonationPatternsTest {
     @Test
     void donationsOfOneDonorAndYearlyStatementTotalsPaidMoneyOnly() {
         Donor other = donations.addDonor(new Donor(0, 0, "Other", null, null));
-        donations.recordDonation("CHECK", DonationRequest.builder(donor.getId(), 1300).check("A", "NBE").build());
-        donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 999).build());
-        donations.recordDonation("IN_KIND", DonationRequest.builder(donor.getId(), 50).goods("Rice", 5).build());
-        donations.recordDonation("CHECK", DonationRequest.builder(other.getId(), 700).check("B", "CIB").build());
+        donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 1300, 0, "A", "NBE", null, 0));
+        donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 999, 0, null, null, null, 0));
+        donations.recordDonation("IN_KIND", new DonationRequest(donor.getId(), 50, 0, null, null, "Rice", 5));
+        donations.recordDonation("CHECK", new DonationRequest(other.getId(), 700, 0, "B", "CIB", null, 0));
 
         List<Donation> mine = donations.donationsOf(donor.getId());
         assertEquals(3, mine.size());
@@ -120,14 +102,14 @@ class DonationPatternsTest {
 
     @Test
     void receiptOnlyWhenPaidAndCampaignMustExist() {
-        Donation pending = donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 500).build());
+        Donation pending = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         assertThrows(IllegalStateException.class, () -> facade.receipt(pending.getId(), true, true));
         assertThrows(IllegalArgumentException.class,
-            () -> donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 50).campaign(999).build()));
+            () -> donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 50, 999, null, null, null, 0)));
     }
     @Test
     void markingAnAlreadyPaidDonationAgainIsRefusedAndThanksOnlyOnce() {
-        Donation online = donations.recordDonation("ONLINE", DonationRequest.builder(donor.getId(), 500).build());
+        Donation online = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         donations.markPaid(online.getId());
         assertEquals(1, notifier.inbox(userId).size());
 
