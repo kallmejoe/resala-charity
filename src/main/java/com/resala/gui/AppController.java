@@ -65,6 +65,7 @@ public class AppController implements Controller {
             case "sendReminder": facade.sendReminder(lng(in, "id")); return null;
             case "registerForEvent": return facade.registerForEvent(lng(in, "eventId"));
             case "myRegistrations": return facade.myRegistrations();
+            case "cancelRegistration": facade.cancelRegistration(lng(in, "registrationId")); return null;
             case "registrationsFor": return facade.registrationsFor(lng(in, "eventId"));
             case "markAttended": facade.markAttended(lng(in, "registrationId")); return null;
             case "eventTypes": return facade.eventTypes();

@@ -126,6 +126,19 @@ public class ResalaFacade {
         return registration;
     }
 
+    // a user can cancel their own ticket, an admin can cancel any
+    public void cancelRegistration(long registrationId) {
+        User me = requireUser();
+        EventRegistration reg = events.getRegistration(registrationId);
+        if (!isAdmin() && reg.userId() != me.getId()) {
+            throw new IllegalStateException("You can only cancel your own registration.");
+        }
+        Event event = events.getEvent(reg.eventId());
+        events.cancelRegistration(registrationId);
+        notifier.send(reg.userId(), "[" + event.getTitle() + "] Your registration was cancelled.");
+        notifyObservers();
+    }
+
     public VolunteerAssignment assignVolunteer(long volId, long eventId) {
         return assignVolunteer(volId, eventId, "General help");
     }

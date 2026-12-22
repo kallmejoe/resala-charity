@@ -119,6 +119,16 @@ public class EventService implements EventSubject {
         return new EventRegistration(id, eventId, userId, ticket, false);
     }
 
+    // frees the seat; not allowed after the event started
+    public void cancelRegistration(long registrationId) {
+        EventRegistration reg = getRegistration(registrationId);
+        String status = getEvent(reg.eventId()).getStatus();
+        if (Event.ONGOING.equals(status) || Event.COMPLETED.equals(status)) {
+            throw new IllegalStateException("A registration cannot be cancelled after the event started.");
+        }
+        Db.update(conn, "DELETE FROM event_registrations WHERE id = ?", registrationId);
+    }
+
     public void markAttended(long registrationId) {
         EventRegistration reg = getRegistration(registrationId);
         String status = getEvent(reg.eventId()).getStatus();

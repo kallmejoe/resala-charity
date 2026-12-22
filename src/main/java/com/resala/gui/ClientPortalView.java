@@ -961,14 +961,26 @@ public class ClientPortalView {
     }
 
     private VBox buildEventsSection(List<EventRegistration> myRegs, List<Event> allEvents) {
-        TableView<EventRegistration> ticketTable = Ui.readOnlyTable(myRegs, "No tickets yet. Use \"See open events\" to register.",
+        TableView<EventRegistration> ticketTable = Ui.table(myRegs, "No tickets yet. Use \"See open events\" to register.",
             col("Event", 360, r -> eventLabelFor(allEvents, r.eventId())),
             col("State", 100, r -> eventStateFor(allEvents, r.eventId())),
             col("Ticket", 140, EventRegistration::ticketCode),
             col("Attended", 100, r -> Ui.yesNo(r.attended())));
 
+        // only before the event starts
+        Button cancelBtn = Toolbar.onlyWhen(ticketTable, r -> eventStateFor(allEvents, r.eventId()).equals("OPEN")
+                || eventStateFor(allEvents, r.eventId()).equals("PLANNED"),
+            Toolbar.ghost("Cancel registration", e -> {
+                EventRegistration r = ticketTable.getSelectionModel().getSelectedItem();
+                if (r != null && ui.confirmDanger("Cancel registration",
+                        "Cancel your ticket for " + eventLabelFor(allEvents, r.eventId()) + "? Your seat will go to someone else.", "Cancel ticket")
+                    && ui.run("cancelRegistration", "registrationId", r.id())) {
+                    ui.ok("Your registration was cancelled.");
+                }
+            }));
         Button registerBtn = Toolbar.ghost("See open events", e -> registerEventForm());
-        return Ui.sectionWithActions("My Event Tickets", Toolbar.of(registerBtn), ticketTable);
+        return Ui.sectionWithActions("My Event Tickets",
+            Toolbar.of(Toolbar.whenSelected(ticketTable, cancelBtn), registerBtn), ticketTable);
     }
 
     private VBox buildVolunteeringSection(Volunteer me, List<Event> allEvents) {

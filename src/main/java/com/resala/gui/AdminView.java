@@ -385,6 +385,14 @@ public class AdminView {
                     if (ui.run("markAttended", "registrationId", r.id())) {
                         ui.ok("Marked " + names.getOrDefault(r.userId(), "the attendee") + " as attended.");
                     }
+                }, this::selectFirst))),
+            Toolbar.onlyWhen(regTable, r -> !eventHasStarted(eventTable),
+                Toolbar.iconDanger(Ui.ICON_TRASH, "Remove registration", e -> selected(regTable).ifPresentOrElse(r -> {
+                    String who = names.getOrDefault(r.userId(), "this person");
+                    if (ui.confirmDanger("Remove registration", "Remove " + who + " from this event? They will be told.", "Remove")
+                        && ui.run("cancelRegistration", "registrationId", r.id())) {
+                        ui.ok("Removed " + who + " from the event.");
+                    }
                 }, this::selectFirst))));
 
         LifecycleStepper lifecycle = new LifecycleStepper();
