@@ -114,6 +114,8 @@ public class Shell {
         content.setPadding(new Insets(20, 24, 24, 24));
         scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        // the page is at least as tall as the window, so the main table can use the free space
+        scroll.viewportBoundsProperty().addListener((o, before, now) -> content.setMinHeight(now.getHeight()));
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("content-area");
         VBox.setVgrow(scroll, Priority.ALWAYS);
