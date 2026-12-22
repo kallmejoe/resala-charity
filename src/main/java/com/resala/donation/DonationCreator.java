@@ -1,7 +1,5 @@
 package com.resala.donation;
 
-import java.time.LocalDate;
-
 // factory method pattern: each subclass creates its own type of donation
 public abstract class DonationCreator {
 
@@ -15,11 +13,7 @@ public abstract class DonationCreator {
         if (data.amount() <= 0) {
             throw new IllegalArgumentException("Amount must be more than zero.");
         }
-        Donation donation = createDonation(data);
-        if (donation.getDate() == null) {
-            donation.setDate(LocalDate.now());
-        }
-        return donation;
+        return createDonation(data);
     }
 
     protected abstract Donation createDonation(DonationRequest data);

@@ -106,7 +106,7 @@ public class EventService implements EventSubject {
     // the state says if we can register, then we check the capacity
     public EventRegistration register(long eventId, long userId) {
         Event event = getEvent(eventId);
-        event.register(userId);
+        event.register();
         if (Db.count(conn, "SELECT COUNT(*) FROM event_registrations WHERE event_id = ? AND user_id = ?", eventId, userId) > 0) {
             throw new IllegalStateException("You are already registered for this event.");
         }

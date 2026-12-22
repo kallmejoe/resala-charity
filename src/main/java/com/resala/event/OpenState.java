@@ -24,7 +24,7 @@ public class OpenState implements EventState {
     }
 
     @Override
-    public void register(long userId) {
+    public void register() {
     }
 
     @Override

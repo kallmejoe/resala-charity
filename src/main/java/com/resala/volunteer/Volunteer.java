@@ -46,9 +46,7 @@ public class Volunteer {
     public void setId(long id) { this.id = id; }
     public long getUserId() { return userId; }
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
     public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
     public List<Skill> getSkills() { return skills; }
     public void setSkills(List<Skill> skills) { this.skills = new ArrayList<>(skills); }
     public List<EventType> getPreferredTypes() { return preferredTypes; }

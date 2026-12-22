@@ -29,7 +29,6 @@ public abstract class Donation {
     public long getDonorId() { return donorId; }
     public double getAmount() { return amount; }
     public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
     public DonationStatus getStatus() { return status; }
     public void setStatus(DonationStatus status) { this.status = status; }
     public long getCampaignEventId() { return campaignEventId; }

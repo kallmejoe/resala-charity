@@ -9,7 +9,7 @@ public interface EventState {
 
     void complete();
 
-    void register(long userId);
+    void register();
 
     String getName();
 }

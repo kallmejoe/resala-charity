@@ -47,3 +47,4 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 | Command | `command.CommandManager` (undo on the Volunteers and Beneficiaries pages) |
 | Template Method | `report.ReportGenerator` |
 | Proxy | `controller.ControllerProxy` (checks login and admin before each controller) |
+| Builder | `donation.DonationRequest.Builder` (fills only the parts a donation type needs) |

@@ -7,7 +7,6 @@ import com.resala.donation.DonationRequest;
 import com.resala.donation.Donor;
 import com.resala.payment.Payment;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -100,9 +99,12 @@ public class DonationController implements Controller {
     }
 
     private static DonationRequest donationRequest(Map<String, Object> in) {
-        return new DonationRequest(Input.lng(in, "donorId"), Input.dbl(in, "amount"), LocalDate.now(),
-            Input.lng(in, "campaignEventId"), null, Input.str(in, "checkNumber"), Input.str(in, "bankName"),
-            Input.str(in, "item"), Input.integer(in, "quantity"));
+        // the creator for the chosen type reads only the parts it needs
+        return DonationRequest.builder(Input.lng(in, "donorId"), Input.dbl(in, "amount"))
+            .campaign(Input.lng(in, "campaignEventId"))
+            .check(Input.str(in, "checkNumber"), Input.str(in, "bankName"))
+            .goods(Input.str(in, "item"), Input.integer(in, "quantity"))
+            .build();
     }
 
     private static Donor donor(Map<String, Object> in, long id) {

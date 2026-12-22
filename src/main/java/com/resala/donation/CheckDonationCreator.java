@@ -1,5 +1,7 @@
 package com.resala.donation;
 
+import java.time.LocalDate;
+
 public class CheckDonationCreator extends DonationCreator {
 
     @Override
@@ -8,7 +10,7 @@ public class CheckDonationCreator extends DonationCreator {
             throw new IllegalArgumentException("Check number is required.");
         }
         String bank = data.bankName() == null || data.bankName().isBlank() ? "Unknown bank" : data.bankName();
-        return new CheckDonation(data.donorId(), data.amount(), data.date(), data.campaignEventId(),
+        return new CheckDonation(data.donorId(), data.amount(), LocalDate.now(), data.campaignEventId(),
             data.checkNumber().trim(), bank.trim());
     }
 }
