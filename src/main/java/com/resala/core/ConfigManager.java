@@ -6,7 +6,7 @@ import java.io.UncheckedIOException;
 import java.util.Properties;
 
 public class ConfigManager {
-    private static ConfigManager instance;
+    private static final ConfigManager INSTANCE = new ConfigManager();
     private final Properties props;
 
     private ConfigManager() {
@@ -25,11 +25,8 @@ public class ConfigManager {
             try { if (in != null) in.close(); } catch (IOException ignored) {}
         }
     }
-    public static synchronized ConfigManager getInstance(){
-        if (instance == null){
-            instance = new ConfigManager();
-        }
-        return  instance;
+    public static ConfigManager getInstance(){
+        return INSTANCE;
     }
     public String get(String key){
         return  props.getProperty(key);

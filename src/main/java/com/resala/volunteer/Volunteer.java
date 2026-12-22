@@ -34,7 +34,12 @@ public class Volunteer {
         if (preferredTypes.isEmpty() || e.getType() == null) {
             return true;
         }
-        return preferredTypes.stream().anyMatch(t -> t.id() == e.getType().id());
+        for (EventType t : preferredTypes) {
+            if (t.id() == e.getType().id()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public long getId() { return id; }

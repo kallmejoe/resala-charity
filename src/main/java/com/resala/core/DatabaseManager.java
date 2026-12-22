@@ -15,7 +15,7 @@ public class DatabaseManager {
 
     private static final String SQLITE_PREFIX = "jdbc:sqlite:";
 
-    private static DatabaseManager uniqueInstance;
+    private static final DatabaseManager INSTANCE = new DatabaseManager();
 
     private final Connection connection;
 
@@ -33,11 +33,8 @@ public class DatabaseManager {
         createSchema(connection);
     }
 
-    public static synchronized DatabaseManager getInstance() {
-        if (uniqueInstance == null) {
-            uniqueInstance = new DatabaseManager();
-        }
-        return uniqueInstance;
+    public static DatabaseManager getInstance() {
+        return INSTANCE;
     }
 
     public Connection getConnection() {

@@ -6,6 +6,8 @@ import com.resala.auth.User;
 import com.resala.core.Db;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
@@ -50,11 +52,19 @@ public class RealAdminService implements AdminService {
     @Override
     public List<?> listLookups(String table) {
         String t = table(table);
-        return Db.list(conn, "SELECT id, name FROM " + t + " ORDER BY name", rs -> switch (t) {
-            case "skills" -> new Skill(rs.getLong(1), rs.getString(2));
-            case "need_types" -> new NeedType(rs.getLong(1), rs.getString(2));
-            default -> new EventType(rs.getLong(1), rs.getString(2));
-        });
+        return Db.list(conn, "SELECT id, name FROM " + t + " ORDER BY name", rs -> lookupRow(t, rs));
+    }
+
+    private static Object lookupRow(String table, ResultSet rs) throws SQLException {
+        long id = rs.getLong(1);
+        String name = rs.getString(2);
+        if (table.equals("skills")) {
+            return new Skill(id, name);
+        } else if (table.equals("need_types")) {
+            return new NeedType(id, name);
+        } else {
+            return new EventType(id, name);
+        }
     }
 
     @Override

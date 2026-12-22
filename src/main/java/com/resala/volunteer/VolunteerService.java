@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -110,8 +111,11 @@ public class VolunteerService {
     }
 
     public List<Volunteer> listVolunteers() {
-        return Db.list(conn, "SELECT id FROM volunteers ORDER BY name", rs -> rs.getLong(1)).stream()
-            .map(this::getVolunteer).toList();
+        List<Volunteer> result = new ArrayList<>();
+        for (long id : Db.list(conn, "SELECT id FROM volunteers ORDER BY name", rs -> rs.getLong(1))) {
+            result.add(getVolunteer(id));
+        }
+        return result;
     }
 
     public Optional<Volunteer> volunteerForUser(long userId) {
