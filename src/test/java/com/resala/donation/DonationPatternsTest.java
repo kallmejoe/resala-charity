@@ -3,6 +3,11 @@ package com.resala.donation;
 import com.resala.TestDb;
 import com.resala.notification.EmailStrategy;
 import com.resala.notification.Notifier;
+import com.resala.payment.FakePaymentGatewayAdapter;
+import com.resala.payment.FakePaymentProvider;
+import com.resala.payment.Payment;
+import com.resala.payment.PaymentService;
+import com.resala.payment.PaymentStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +22,7 @@ class DonationPatternsTest {
     private Connection conn;
     private Notifier notifier;
     private DonationService donations;
+    private DonationFacade facade;
     private long userId;
     private Donor donor;
 
@@ -25,6 +31,8 @@ class DonationPatternsTest {
         conn = TestDb.fresh();
         notifier = new Notifier(conn, new EmailStrategy());
         donations = new DonationService(conn, notifier);
+        PaymentService payments = new PaymentService(conn, new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
+        facade = new DonationFacade(donations, payments);
         userId = TestDb.user(conn, "ahmed");
         donor = donations.donorForUser(userId, "Ahmed", "ahmed@test.local");
     }
@@ -52,14 +60,25 @@ class DonationPatternsTest {
     }
 
     @Test
+    void theFacadePaysAndThanksInOneCall() {
+        Donation online = facade.donate("ONLINE", DonationRequest.online(donor.getId(), 500));
+        assertThrows(IllegalArgumentException.class, () -> facade.pay(online.getId(), "CARD", "1234"));
+        Payment payment = facade.pay(online.getId(), "CARD", "4111 1111 1111 1111");
+        assertEquals(PaymentStatus.PAID, payment.getStatus());
+        assertEquals(DonationStatus.PAID, facade.getDonation(online.getId()).getStatus());
+        assertEquals(1, notifier.inbox(userId).size());
+        assertTrue(facade.receipt(online.getId(), false, true).getText().contains("Thank you"));
+    }
+
+    @Test
     void decoratorsAddTheirSectionsInAnyCombination() {
         Donation d = donations.recordDonation("CHECK", DonationRequest.check(donor.getId(), 300, "CHK-1", "NBE"));
-        String plain = donations.getReceipt(d.getId(), false, false).getText();
-        String both = donations.getReceipt(d.getId(), true, true).getText();
+        String plain = facade.receipt(d.getId(), false, false).getText();
+        String both = facade.receipt(d.getId(), true, true).getText();
         assertTrue(plain.contains("RECEIPT") && !plain.contains("Tax section"));
         assertTrue(both.startsWith(plain));
         assertTrue(both.contains("Tax section") && both.contains("Thank you"));
-        assertInstanceOf(ThankYouReceiptDecorator.class, donations.getReceipt(d.getId(), true, true));
+        assertInstanceOf(ThankYouReceiptDecorator.class, facade.receipt(d.getId(), true, true));
     }
 
     @Test
@@ -84,7 +103,7 @@ class DonationPatternsTest {
     @Test
     void receiptOnlyWhenPaidAndCampaignMustExist() {
         Donation pending = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 500));
-        assertThrows(IllegalStateException.class, () -> donations.getReceipt(pending.getId(), true, true));
+        assertThrows(IllegalStateException.class, () -> facade.receipt(pending.getId(), true, true));
         assertThrows(IllegalArgumentException.class,
             () -> donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 50).forCampaign(999)));
     }

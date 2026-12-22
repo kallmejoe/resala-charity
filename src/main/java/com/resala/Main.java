@@ -1,8 +1,7 @@
 package com.resala;
 
+import com.resala.controller.AppController;
 import com.resala.core.DatabaseManager;
-import com.resala.facade.ResalaFacade;
-import com.resala.gui.AppController;
 import com.resala.gui.MainWindow;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -12,9 +11,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
-        ResalaFacade facade = new ResalaFacade(DatabaseManager.getInstance().getConnection());
-        MainWindow window = new MainWindow(stage, new AppController(facade));
-        facade.registerObserver(window);
+        AppController app = new AppController(DatabaseManager.getInstance().getConnection());
+        MainWindow window = new MainWindow(stage, app);
+        app.registerObserver(window);
         window.rememberTheme();
         window.showLogin();
         stage.show();

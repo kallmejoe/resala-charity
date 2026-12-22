@@ -35,8 +35,8 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 
 | Pattern | Where (`com.resala...`) |
 |---|---|
-| MVC | `gui` (view and controller), `facade` + services (model) |
-| Facade | `facade.ResalaFacade` |
+| MVC | `gui` (views), `controller` (`AppController` sends each action to a feature controller), services (model) |
+| Facade | `donation.DonationFacade` (donations, payments and receipts) |
 | Singleton | `core.DatabaseManager` |
 | Strategy | `notification`, `payment.PaymentMethod`, `beneficiary.DistributionPolicy` |
 | Observer | `event.EventSubject`, `event.EventObserver` |
@@ -44,6 +44,6 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 | Factory Method | `donation.DonationCreator` |
 | Decorator | `donation.ReceiptDecorator` |
 | Adapter | `payment.FakePaymentGatewayAdapter` |
-| Command | `command.CommandManager` |
+| Command | `command.CommandManager` (undo on the Volunteers and Beneficiaries pages) |
 | Template Method | `report.ReportGenerator` |
-| Proxy | `admin.AdminServiceProxy` |
+| Proxy | `controller.ControllerProxy` (checks login and admin before each controller) |

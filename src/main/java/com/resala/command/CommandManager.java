@@ -33,8 +33,4 @@ public class CommandManager {
     public String peek() {
         return history.isEmpty() ? null : history.peek().describe();
     }
-
-    public String nextUndoScope() {
-        return history.isEmpty() ? null : history.peek().scope();
-    }
 }

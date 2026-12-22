@@ -1,5 +1,6 @@
 package com.resala.volunteer;
 
+import com.resala.TestApp;
 import com.resala.TestDb;
 import com.resala.admin.EventType;
 import com.resala.admin.Skill;
@@ -7,8 +8,7 @@ import com.resala.auth.User;
 import com.resala.event.Event;
 import com.resala.event.EventRequest;
 import com.resala.event.EventService;
-import com.resala.facade.ResalaFacade;
-import com.resala.gui.AppController;
+import com.resala.controller.AppController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -73,8 +73,7 @@ class VolunteerServiceTest {
 
     @Test
     void registerAccountWithRealEmailAndFallbackToLocal() {
-        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
-        AppController controller = new AppController(facade);
+        AppController controller = new AppController(TestDb.fresh());
 
         User withEmail = (User) controller.handle("register", Map.of(
             "username", "salma",
@@ -84,37 +83,39 @@ class VolunteerServiceTest {
         assertEquals("salma", withEmail.getUsername());
         assertEquals("salma@example.com", withEmail.getEmail());
 
-        User withoutEmail = facade.registerAccount("tarek", "   ", "secret123");
+        User withoutEmail = TestApp.call(controller, "register", "username", "tarek", "email", "   ", "password", "secret123");
         assertEquals("tarek@resala.local", withoutEmail.getEmail());
     }
 
     @Test
     void volunteerSelfServiceProfileUpdateAndEventSelfAssignment() {
-        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
-        AppController controller = new AppController(facade);
+        AppController controller = new AppController(TestDb.fresh());
 
-        facade.login("admin", "admin");
-        EventType outreachType = facade.eventTypes().stream().filter(t -> t.name().equals("Outreach")).findFirst().orElseThrow();
-        EventType workshopType = facade.eventTypes().stream().filter(t -> t.name().equals("Workshop")).findFirst().orElseThrow();
-        Skill packingSkill = facade.skills().stream().filter(s -> s.name().equals("Packing")).findFirst().orElseThrow();
-        Skill teachingSkill = facade.skills().stream().filter(s -> s.name().equals("Teaching")).findFirst().orElseThrow();
+        TestApp.login(controller, "admin", "admin");
+        EventType outreachType = TestApp.<List<EventType>>call(controller, "eventTypes").stream().filter(t -> t.name().equals("Outreach")).findFirst().orElseThrow();
+        EventType workshopType = TestApp.<List<EventType>>call(controller, "eventTypes").stream().filter(t -> t.name().equals("Workshop")).findFirst().orElseThrow();
+        Skill packingSkill = TestApp.<List<Skill>>call(controller, "skills").stream().filter(s -> s.name().equals("Packing")).findFirst().orElseThrow();
+        Skill teachingSkill = TestApp.<List<Skill>>call(controller, "skills").stream().filter(s -> s.name().equals("Teaching")).findFirst().orElseThrow();
 
-        Event openEvt = facade.createEvent(new EventRequest("Food Drive", LocalDate.now().plusDays(3), "Cairo", 20, outreachType.id()));
-        facade.openEvent(openEvt.getId());
-        Event plannedEvt = facade.createEvent(new EventRequest("Future Drive", LocalDate.now().plusDays(10), "Giza", 20, outreachType.id()));
-        facade.logout();
+        Event openEvt = TestApp.call(controller, "createEvent", "title", "Food Drive", "date", LocalDate.now().plusDays(3),
+            "location", "Cairo", "capacity", 20, "typeId", outreachType.id());
+        TestApp.call(controller, "openEvent", "id", openEvt.getId());
+        Event plannedEvt = TestApp.call(controller, "createEvent", "title", "Future Drive", "date", LocalDate.now().plusDays(10),
+            "location", "Giza", "capacity", 20, "typeId", outreachType.id());
+        TestApp.logout(controller);
 
-        facade.registerAccount("nadia", "nadia@example.com", "pw123");
-        facade.login("nadia", "pw123");
+        TestApp.call(controller, "register", "username", "nadia", "email", "nadia@example.com", "password", "pw123");
+        TestApp.login(controller, "nadia", "pw123");
 
+        assertThrows(IllegalStateException.class, () -> TestApp.call(controller, "updateMyVolunteer", "name", "Nadia",
+            "phone", "01012345678", "skills", List.of(packingSkill), "preferences", List.of(outreachType)));
         assertThrows(IllegalStateException.class,
-            () -> facade.updateMyVolunteer("Nadia", "01012345678", List.of(packingSkill), List.of(outreachType), true));
-        assertThrows(IllegalStateException.class,
-            () -> facade.volunteerForEvent(openEvt.getId(), "Helping"));
+            () -> TestApp.call(controller, "volunteerForEvent", "eventId", openEvt.getId(), "task", "Helping"));
 
-        Volunteer created = facade.becomeVolunteer("Nadia Ali", "01000000001", List.of(packingSkill), List.of(workshopType));
+        Volunteer created = TestApp.call(controller, "becomeVolunteer", "name", "Nadia Ali", "phone", "01000000001",
+            "skills", List.of(packingSkill), "preferences", List.of(workshopType));
         assertTrue(created.isAvailable());
-        long userId = facade.currentUser().getId();
+        long userId = TestApp.<User>call(controller, "currentUser").getId();
         assertEquals(userId, created.getUserId());
 
         Volunteer updated = (Volunteer) controller.handle("updateMyVolunteer", Map.of(
@@ -144,7 +145,8 @@ class VolunteerServiceTest {
         assertEquals(openEvt.getId(), assignment.eventId());
         assertEquals("Sorting boxes", assignment.task());
 
-        Volunteer unavailable = facade.updateMyVolunteer("Nadia M. Ali", "01099999999", List.of(packingSkill), List.of(), false);
+        Volunteer unavailable = TestApp.call(controller, "updateMyVolunteer", "name", "Nadia M. Ali", "phone", "01099999999",
+            "skills", List.of(packingSkill), "available", false);
         assertFalse(unavailable.isAvailable());
         assertEquals(userId, unavailable.getUserId());
     }

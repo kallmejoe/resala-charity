@@ -1,5 +1,6 @@
 package com.resala.gui;
 
+import com.resala.controller.Controller;
 import com.resala.donation.CheckDonation;
 import com.resala.donation.Donation;
 import com.resala.donation.InKindDonation;

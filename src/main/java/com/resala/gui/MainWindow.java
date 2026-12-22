@@ -1,5 +1,6 @@
 package com.resala.gui;
 
+import com.resala.controller.Controller;
 import com.resala.auth.Role;
 import com.resala.auth.User;
 import com.resala.gui.components.ModalOverlay;
