@@ -145,8 +145,8 @@ public class BeneficiaryService {
     }
 
     public Beneficiary getBeneficiary(long id) {
-        return Db.one(conn, SELECT_BENEFICIARY + " WHERE b.id = ?", BeneficiaryService::beneficiary, id)
-            .orElseThrow(() -> new IllegalArgumentException("Beneficiary #" + id + " not found."));
+        return Db.oneOrThrow(conn, SELECT_BENEFICIARY + " WHERE b.id = ?", BeneficiaryService::beneficiary,
+            "Beneficiary #" + id + " not found.", id);
     }
 
     public List<Beneficiary> listBeneficiaries() {

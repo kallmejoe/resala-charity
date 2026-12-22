@@ -104,7 +104,7 @@ public class VolunteerController implements Controller {
     }
 
     private Volunteer myVolunteer() {
-        return volunteers.volunteerForUser(session.getCurrentUser().getId()).orElse(null);
+        return volunteers.volunteerForUser(session.getCurrentUser().getId());
     }
 
     private Volunteer requireMyVolunteer() {

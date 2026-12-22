@@ -12,7 +12,6 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class VolunteerService {
 
@@ -35,7 +34,7 @@ public class VolunteerService {
 
     // a member signs up as a volunteer once
     public Volunteer becomeVolunteer(long userId, String name, String phone, List<Skill> skills, List<EventType> preferences) {
-        if (volunteerForUser(userId).isPresent()) {
+        if (volunteerForUser(userId) != null) {
             throw new IllegalStateException("You are already a volunteer.");
         }
         Volunteer v = new Volunteer(0, userId, name, phone, true);
@@ -71,7 +70,7 @@ public class VolunteerService {
         if (!volunteer.isQualifiedFor(event)) {
             throw new IllegalStateException(volunteer.getName() + " is not available or not qualified for " + event.getTitle() + ".");
         }
-        if (findAssignment(volId, eventId).isPresent()) {
+        if (findAssignment(volId, eventId) != null) {
             throw new IllegalStateException(volunteer.getName() + " is already assigned to this event.");
         }
         String cleanTask = task == null || task.isBlank() ? "General help" : task.trim();
@@ -118,9 +117,8 @@ public class VolunteerService {
     }
 
     public Volunteer getVolunteer(long id) {
-        Volunteer v = Db.one(conn, "SELECT id, user_id, name, phone, available FROM volunteers WHERE id = ?",
-                VolunteerService::volunteer, id)
-            .orElseThrow(() -> new IllegalArgumentException("Volunteer #" + id + " not found."));
+        Volunteer v = Db.oneOrThrow(conn, "SELECT id, user_id, name, phone, available FROM volunteers WHERE id = ?",
+                VolunteerService::volunteer, "Volunteer #" + id + " not found.", id);
         v.setSkills(Db.list(conn, "SELECT s.id, s.name FROM skills s JOIN volunteer_skills vs ON vs.skill_id = s.id WHERE vs.volunteer_id = ?",
             rs -> new Skill(rs.getLong(1), rs.getString(2)), id));
         v.setPreferredTypes(Db.list(conn, "SELECT t.id, t.name FROM event_types t JOIN volunteer_preferences p ON p.event_type_id = t.id WHERE p.volunteer_id = ?",
@@ -137,8 +135,10 @@ public class VolunteerService {
         return result;
     }
 
-    public Optional<Volunteer> volunteerForUser(long userId) {
-        return Db.one(conn, "SELECT id FROM volunteers WHERE user_id = ?", rs -> rs.getLong(1), userId).map(this::getVolunteer);
+    // returns null when the user is not a volunteer
+    public Volunteer volunteerForUser(long userId) {
+        Long id = Db.first(conn, "SELECT id FROM volunteers WHERE user_id = ?", rs -> rs.getLong(1), userId);
+        return id == null ? null : getVolunteer(id);
     }
 
     public List<VolunteerAssignment> assignmentsOf(long volId) {
@@ -149,13 +149,14 @@ public class VolunteerService {
         return Db.list(conn, SELECT_ASSIGNMENT + " WHERE event_id = ? ORDER BY id", VolunteerService::assignment, eventId);
     }
 
-    public Optional<VolunteerAssignment> findAssignment(long volId, long eventId) {
-        return Db.one(conn, SELECT_ASSIGNMENT + " WHERE volunteer_id = ? AND event_id = ?", VolunteerService::assignment, volId, eventId);
+    // returns null when there is no such assignment
+    public VolunteerAssignment findAssignment(long volId, long eventId) {
+        return Db.first(conn, SELECT_ASSIGNMENT + " WHERE volunteer_id = ? AND event_id = ?", VolunteerService::assignment, volId, eventId);
     }
 
     public VolunteerAssignment getAssignment(long id) {
-        return Db.one(conn, SELECT_ASSIGNMENT + " WHERE id = ?", VolunteerService::assignment, id)
-            .orElseThrow(() -> new IllegalArgumentException("Assignment #" + id + " not found."));
+        return Db.oneOrThrow(conn, SELECT_ASSIGNMENT + " WHERE id = ?", VolunteerService::assignment,
+            "Assignment #" + id + " not found.", id);
     }
 
     public List<Skill> listSkills() {

@@ -28,6 +28,7 @@ public final class TestDb {
     }
 
     public static long lookup(Connection conn, String table, String name) {
-        return Db.one(conn, "SELECT id FROM " + table + " WHERE name = ?", rs -> rs.getLong(1), name).orElseThrow();
+        return Db.oneOrThrow(conn, "SELECT id FROM " + table + " WHERE name = ?", rs -> rs.getLong(1),
+            "No row named '" + name + "' in " + table + ".", name);
     }
 }

@@ -79,8 +79,8 @@ public class AdminService {
     public void deleteLookup(String table, long id) {
         String t = table(table);
         // get the name before deleting so we can log it
-        String name = Db.one(conn, "SELECT name FROM " + t + " WHERE id = ?", rs -> rs.getString(1), id)
-            .orElseThrow(() -> new IllegalArgumentException("Row #" + id + " not found in " + t + "."));
+        String name = Db.oneOrThrow(conn, "SELECT name FROM " + t + " WHERE id = ?", rs -> rs.getString(1),
+            "Row #" + id + " not found in " + t + ".", id);
         Db.update(conn, "DELETE FROM " + t + " WHERE id = ?", id);
         log("Deleted '" + name + "' from " + t);
     }

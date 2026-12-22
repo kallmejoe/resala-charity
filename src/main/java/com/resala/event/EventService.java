@@ -145,8 +145,7 @@ public class EventService implements EventSubject {
     }
 
     public Event getEvent(long id) {
-        return Db.one(conn, SELECT_EVENT + " WHERE e.id = ?", this::event, id)
-            .orElseThrow(() -> new IllegalArgumentException("Event #" + id + " not found."));
+        return Db.oneOrThrow(conn, SELECT_EVENT + " WHERE e.id = ?", this::event, "Event #" + id + " not found.", id);
     }
 
     public List<Event> listEvents() {
@@ -166,8 +165,8 @@ public class EventService implements EventSubject {
     }
 
     public EventRegistration getRegistration(long id) {
-        return Db.one(conn, SELECT_REG + " WHERE id = ?", EventService::registration, id)
-            .orElseThrow(() -> new IllegalArgumentException("Registration #" + id + " not found."));
+        return Db.oneOrThrow(conn, SELECT_REG + " WHERE id = ?", EventService::registration,
+            "Registration #" + id + " not found.", id);
     }
 
     public List<EventType> listEventTypes() {

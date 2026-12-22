@@ -52,8 +52,8 @@ public class DonationService {
     }
 
     public Donor getDonor(long id) {
-        return Db.one(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE id = ?", DonationService::donor, id)
-            .orElseThrow(() -> new IllegalArgumentException("Donor #" + id + " not found."));
+        return Db.oneOrThrow(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE id = ?",
+            DonationService::donor, "Donor #" + id + " not found.", id);
     }
 
     public List<Donor> listDonors() {
@@ -62,8 +62,9 @@ public class DonationService {
 
     // makes a donor profile the first time a user donates
     public Donor donorForUser(long userId, String name, String email) {
-        return Db.one(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE user_id = ?", DonationService::donor, userId)
-            .orElseGet(() -> addDonor(new Donor(0, userId, name, email, null)));
+        Donor existing = Db.first(conn, "SELECT id, user_id, name, email, phone FROM donors WHERE user_id = ?",
+            DonationService::donor, userId);
+        return existing != null ? existing : addDonor(new Donor(0, userId, name, email, null));
     }
 
     // type is ONLINE, CHECK or IN_KIND
@@ -137,8 +138,8 @@ public class DonationService {
     }
 
     public Donation getDonation(long id) {
-        return Db.one(conn, SELECT_DONATION + " WHERE id = ?", DonationService::donation, id)
-            .orElseThrow(() -> new IllegalArgumentException("Donation #" + id + " not found."));
+        return Db.oneOrThrow(conn, SELECT_DONATION + " WHERE id = ?", DonationService::donation,
+            "Donation #" + id + " not found.", id);
     }
 
     public List<Donation> donationsOf(long donorId) {

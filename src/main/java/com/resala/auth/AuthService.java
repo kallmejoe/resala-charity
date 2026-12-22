@@ -5,7 +5,6 @@ import com.resala.core.Db;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Optional;
 
 public class AuthService {
 
@@ -26,7 +25,7 @@ public class AuthService {
         if (username == null || username.isBlank() || password == null || password.isEmpty()) {
             throw new IllegalStateException("Username and password are required.");
         }
-        User user = findByUsername(username.trim()).orElse(null);
+        User user = findByUsername(username.trim());
         if (user == null) {
             throw new IllegalStateException("Invalid username or password.");
         }
@@ -49,7 +48,7 @@ public class AuthService {
         String cleanUsername = required(username, "Username");
         String cleanEmail = required(email, "Email");
         required(password, "Password");
-        if (findByUsername(cleanUsername).isPresent()) {
+        if (findByUsername(cleanUsername) != null) {
             throw new IllegalStateException("Username '" + cleanUsername + "' is already taken.");
         }
         if (Db.count(conn, "SELECT COUNT(*) FROM users WHERE LOWER(email) = LOWER(?)", cleanEmail) > 0) {
@@ -57,20 +56,21 @@ public class AuthService {
         }
         long id = Db.insert(conn, "INSERT INTO users (username, email, password_hash, role, active) VALUES (?, ?, ?, ?, 1)",
             cleanUsername, cleanEmail, hasher.hash(password), role.name());
-        return findById(id).orElseThrow();
+        return findById(id);
     }
 
     public void logout() {
         session.end();
     }
 
-    // upper and lower case are the same username
-    public Optional<User> findByUsername(String username) {
-        return Db.one(conn, SELECT_USER + " WHERE LOWER(username) = LOWER(?)", this::user, username);
+    // upper and lower case are the same username; returns null when there is no such user
+    public User findByUsername(String username) {
+        return Db.first(conn, SELECT_USER + " WHERE LOWER(username) = LOWER(?)", this::user, username);
     }
 
-    public Optional<User> findById(long id) {
-        return Db.one(conn, SELECT_USER + " WHERE id = ?", this::user, id);
+    // returns null when there is no such user
+    public User findById(long id) {
+        return Db.first(conn, SELECT_USER + " WHERE id = ?", this::user, id);
     }
 
     private static final String SELECT_USER =

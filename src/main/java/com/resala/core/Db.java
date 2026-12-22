@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 // small helper to run sql
 public final class Db {
@@ -60,13 +59,24 @@ public final class Db {
         }
     }
 
-    public static <T> Optional<T> one(Connection conn, String sql, Row<T> row, Object... params) {
+    // returns the first row, or null if there is none
+    public static <T> T first(Connection conn, String sql, Row<T> row, Object... params) {
         List<T> rows = list(conn, sql, row, params);
-        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    // returns the first row, or throws if there is none
+    public static <T> T oneOrThrow(Connection conn, String sql, Row<T> row, String notFound, Object... params) {
+        T first = first(conn, sql, row, params);
+        if (first == null) {
+            throw new IllegalArgumentException(notFound);
+        }
+        return first;
     }
 
     public static long count(Connection conn, String sql, Object... params) {
-        return one(conn, sql, rs -> rs.getLong(1), params).orElse(0L);
+        Long n = first(conn, sql, rs -> rs.getLong(1), params);
+        return n == null ? 0L : n;
     }
 
     private static void bind(PreparedStatement ps, Object... params) throws SQLException {

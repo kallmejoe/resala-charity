@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
-import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,9 +81,9 @@ class AuthServiceTest {
         assertTrue(created.isActive());
         assertNotNull(created.getCreatedAt());
 
-        Optional<User> found = authService.findByUsername("bob");
-        assertTrue(found.isPresent());
-        assertEquals(created.getId(), found.get().getId());
+        User found = authService.findByUsername("bob");
+        assertNotNull(found);
+        assertEquals(created.getId(), found.getId());
 
         assertThrows(IllegalStateException.class,
             () -> authService.register("bob", "other@resala.local", "pass123", Role.USER));

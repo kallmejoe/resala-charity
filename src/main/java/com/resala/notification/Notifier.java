@@ -33,13 +33,12 @@ public class Notifier {
     private String addressFor(long userId) {
         String address;
         if (strategy.getName().equals("EMAIL")) {
-            address = Db.one(conn, "SELECT email FROM users WHERE id = ?", rs -> rs.getString(1), userId).orElse(null);
+            address = Db.first(conn, "SELECT email FROM users WHERE id = ?", rs -> rs.getString(1), userId);
         } else if (strategy.getName().equals("SMS")) {
-            address = Db.one(conn, "SELECT phone FROM volunteers WHERE user_id = ? AND phone <> '' "
-                + "UNION ALL SELECT phone FROM donors WHERE user_id = ? AND phone <> ''", rs -> rs.getString(1), userId, userId)
-                .orElse(null);
+            address = Db.first(conn, "SELECT phone FROM volunteers WHERE user_id = ? AND phone <> '' "
+                + "UNION ALL SELECT phone FROM donors WHERE user_id = ? AND phone <> ''", rs -> rs.getString(1), userId, userId);
         } else {
-            address = Db.one(conn, "SELECT username FROM users WHERE id = ?", rs -> rs.getString(1), userId).orElse(null);
+            address = Db.first(conn, "SELECT username FROM users WHERE id = ?", rs -> rs.getString(1), userId);
         }
         if (address == null) {
             return "user #" + userId;

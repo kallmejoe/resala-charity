@@ -83,7 +83,7 @@ public class AdminController implements Controller {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Write a message first.");
         }
-        if (auth.findById(userId).isEmpty()) {
+        if (auth.findById(userId) == null) {
             throw new IllegalArgumentException("User #" + userId + " not found.");
         }
         notifier.send(userId, text.trim());

@@ -25,6 +25,18 @@ If you have an old one, delete it: passwords are hashed now, so old accounts can
 mvn test
 ```
 
+## Data access
+
+`core.Db` has no `Optional`-returning helpers:
+
+- `Db.first(...)` returns the first row, or `null` when there is none.
+- `Db.oneOrThrow(..., notFoundMessage, ...)` returns the first row, or throws
+  `IllegalArgumentException(notFoundMessage)` when there is none.
+
+Service lookups that may miss (e.g. `AuthService.findByUsername`,
+`VolunteerService.volunteerForUser`) return the object or `null`; the getters
+that must find a row (`getEvent`, `getDonation`, ...) throw instead.
+
 ## Class diagram
 
 ![Class diagram](docs/phase2/class-diagram-v2.png)
