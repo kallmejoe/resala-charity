@@ -85,8 +85,13 @@ public class AdminView {
         }
     }
 
-    private void undo(String undoAction) {
-        String undone = ui.ask(undoAction);
+    private void undo(String undoPage) {
+        String undone;
+        if ("VOLUNTEERS".equals(undoPage)) {
+            undone = ui.ask("undoVolunteers");
+        } else {
+            undone = ui.ask("undoAid");
+        }
         if (undone != null) {
             ui.ok("Undone: " + undone + ".");
         }
@@ -96,21 +101,17 @@ public class AdminView {
     private void setPageHeaderActions(String undoPage, Node... actions) {
         List<Node> list = new ArrayList<>();
         String next = null;
-        String undoAction = null;
         if ("VOLUNTEERS".equals(undoPage)) {
             next = ui.ask("nextVolunteerUndo");
-            undoAction = "undoVolunteers";
         } else if ("BENEFICIARIES".equals(undoPage)) {
             next = ui.ask("nextAidUndo");
-            undoAction = "undoAid";
         }
         if (next != null) {
-            String action = undoAction;
             Button undoBtn = new Button();
             undoBtn.getStyleClass().add("btn-icon-quiet");
             undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
             undoBtn.setTooltip(new Tooltip("Undo: " + next));
-            undoBtn.setOnAction(e -> undo(action));
+            undoBtn.setOnAction(e -> undo(undoPage));
             list.add(undoBtn);
         }
         if (actions != null) {
