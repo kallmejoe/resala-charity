@@ -22,7 +22,7 @@ public class ControllerProxy implements Controller {
 
     @Override
     public Object handle(String action, Map<String, Object> input) {
-        if (!noLoginNeeded.contains(action) && session.getCurrentUser() == null) {
+        if (!noLoginNeeded.contains(action) && !session.isAuthenticated()) {
             throw new IllegalStateException("Please log in first.");
         }
         if (adminOnly.contains(action) && !session.isAdmin()) {

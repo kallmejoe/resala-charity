@@ -21,10 +21,6 @@ public class SessionManager {
         return hasRole(Role.ADMIN);
     }
 
-    public boolean isUser() {
-        return hasRole(Role.USER);
-    }
-
     public boolean hasRole(Role role) {
         return currentUser != null && currentUser.getRole() == role;
     }

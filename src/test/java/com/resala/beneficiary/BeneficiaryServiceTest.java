@@ -85,7 +85,7 @@ class BeneficiaryServiceTest {
         assertTrue(commands.peek().startsWith("give 1 Food"));
 
         commands.undo();
-        assertFalse(commands.canUndo());
+        assertNull(commands.peek());
         commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
         assertEquals(1, service.history(a.getId()).size());
     }

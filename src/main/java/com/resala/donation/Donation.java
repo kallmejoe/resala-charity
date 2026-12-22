@@ -2,7 +2,7 @@ package com.resala.donation;
 
 import java.time.LocalDate;
 
-// factory pattern: parent of all donation types
+// factory method pattern: parent of all donation types
 public abstract class Donation {
 
     private long id;
@@ -28,7 +28,6 @@ public abstract class Donation {
     public void setId(long id) { this.id = id; }
     public long getDonorId() { return donorId; }
     public double getAmount() { return amount; }
-    public void setAmount(double amount) { this.amount = amount; }
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
     public DonationStatus getStatus() { return status; }

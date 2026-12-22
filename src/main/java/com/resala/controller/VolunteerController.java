@@ -14,7 +14,7 @@ import java.util.Map;
 public class VolunteerController implements Controller {
 
     public static final List<String> ACTIONS = List.of("listVolunteers", "addVolunteer", "updateVolunteer",
-        "deleteVolunteer", "assignVolunteer", "assignmentsOf", "assignmentsFor", "logHours", "certificate", "myHours",
+        "deleteVolunteer", "assignVolunteer", "assignmentsOf", "assignmentsFor", "logHours", "certificate",
         "myVolunteer", "becomeVolunteer", "updateMyVolunteer", "volunteerForEvent", "skills", "undoVolunteers",
         "nextVolunteerUndo");
     public static final List<String> ADMIN_ONLY = List.of("listVolunteers", "addVolunteer", "updateVolunteer",
@@ -69,9 +69,6 @@ public class VolunteerController implements Controller {
                 long certificateFor = Input.lng(in, "volunteerId");
                 requireOwnVolunteer(certificateFor);
                 return volunteers.getCertificate(certificateFor);
-            case "myHours":
-                Volunteer me = myVolunteer();
-                return me == null ? 0 : me.getTotalHours();
             case "myVolunteer":
                 return myVolunteer();
             case "becomeVolunteer":

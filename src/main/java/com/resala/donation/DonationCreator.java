@@ -2,7 +2,7 @@ package com.resala.donation;
 
 import java.time.LocalDate;
 
-// factory pattern: each subclass creates its own type of donation
+// factory method pattern: each subclass creates its own type of donation
 public abstract class DonationCreator {
 
     public Donation record(DonationRequest data) {

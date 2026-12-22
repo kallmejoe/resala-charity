@@ -47,7 +47,7 @@ class CommandUndoTest {
         assertEquals(0, beneficiaries.history(b.getId()).size());
         assertTrue(commands.undo().startsWith("assign volunteer"));
         assertEquals(0, volunteers.assignmentsOf(v.getId()).size());
-        assertFalse(commands.canUndo());
+        assertNull(commands.peek());
         assertThrows(IllegalStateException.class, commands::undo);
     }
 

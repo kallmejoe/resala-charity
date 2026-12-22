@@ -147,10 +147,6 @@ public class MainWindow implements ModelObserver {
         }
     }
 
-    public Stage getStage() {
-        return stage;
-    }
-
     public boolean login(String username, String password) {
         User user = ui.askQuietly("login", "username", username, "password", password);
         if (user == null) {

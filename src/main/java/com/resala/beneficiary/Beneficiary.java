@@ -28,11 +28,8 @@ public class Beneficiary {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public int getFamilySize() { return familySize; }
-    public void setFamilySize(int familySize) { this.familySize = familySize; }
     public NeedType getNeedType() { return needType; }
-    public void setNeedType(NeedType needType) { this.needType = needType; }
     public int getNeedLevel() { return needLevel; }
-    public void setNeedLevel(int needLevel) { this.needLevel = needLevel; }
     public LocalDate getRegisteredOn() { return registeredOn; }
 
     @Override

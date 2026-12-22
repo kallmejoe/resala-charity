@@ -26,10 +26,6 @@ public class CommandManager {
         history.clear();
     }
 
-    public boolean canUndo() {
-        return !history.isEmpty();
-    }
-
     public String peek() {
         return history.isEmpty() ? null : history.peek().describe();
     }

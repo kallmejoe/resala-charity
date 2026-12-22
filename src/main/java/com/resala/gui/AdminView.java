@@ -126,12 +126,6 @@ public class AdminView {
 
     private static final String UNDO_HINT = " The arrow at the top undoes it.";
 
-    void selectFirstDonation() {
-        if (donationTable != null && !donationTable.getItems().isEmpty()) {
-            donationTable.getSelectionModel().select(0);
-        }
-    }
-
     public void showDashboard() {
         current = this::showDashboard;
         Double raised = ui.ask("totalRaised");

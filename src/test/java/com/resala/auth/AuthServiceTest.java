@@ -42,12 +42,12 @@ class AuthServiceTest {
         assertEquals("admin", admin.getUsername());
         assertEquals(Role.ADMIN, admin.getRole());
         assertTrue(admin.isActive());
-        assertTrue(authService.isAuthenticated());
+        assertTrue(authService.getSession().isAuthenticated());
         assertTrue(session.isAdmin());
 
         authService.logout();
 
-        assertFalse(authService.isAuthenticated());
+        assertFalse(authService.getSession().isAuthenticated());
         assertNull(session.getCurrentUser());
     }
 
@@ -58,7 +58,7 @@ class AuthServiceTest {
 
         assertThrows(IllegalStateException.class,
             () -> authService.login("nobody", "pass"));
-        assertFalse(authService.isAuthenticated());
+        assertFalse(authService.getSession().isAuthenticated());
     }
 
     @Test
@@ -68,7 +68,7 @@ class AuthServiceTest {
 
         assertThrows(IllegalStateException.class,
             () -> authService.login("alice", "secret123"));
-        assertFalse(authService.isAuthenticated());
+        assertFalse(authService.getSession().isAuthenticated());
     }
 
     @Test

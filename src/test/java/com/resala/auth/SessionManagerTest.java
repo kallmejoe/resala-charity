@@ -22,7 +22,7 @@ class SessionManagerTest {
         assertNull(ctx.getCurrentUser());
         assertFalse(ctx.isAuthenticated());
         assertFalse(ctx.isAdmin());
-        assertFalse(ctx.isUser());
+        assertFalse(ctx.hasRole(Role.USER));
         assertFalse(ctx.hasRole(Role.ADMIN));
     }
 
@@ -36,7 +36,7 @@ class SessionManagerTest {
         assertSame(admin, ctx.getCurrentUser());
         assertTrue(ctx.isAuthenticated());
         assertTrue(ctx.isAdmin());
-        assertFalse(ctx.isUser());
+        assertFalse(ctx.hasRole(Role.USER));
         assertTrue(ctx.hasRole(Role.ADMIN));
 
         ctx.end();
@@ -54,7 +54,7 @@ class SessionManagerTest {
         ctx.start(user);
 
         assertTrue(ctx.isAuthenticated());
-        assertTrue(ctx.isUser());
+        assertTrue(ctx.hasRole(Role.USER));
         assertFalse(ctx.isAdmin());
         assertTrue(ctx.hasRole(Role.USER));
     }

@@ -105,7 +105,7 @@ class VolunteerServiceTest {
         TestApp.logout(controller);
 
         TestApp.call(controller, "register", "username", "nadia", "email", "nadia@example.com", "password", "pw123");
-        TestApp.login(controller, "nadia", "pw123");
+        User nadia = TestApp.call(controller, "login", "username", "nadia", "password", "pw123");
 
         assertThrows(IllegalStateException.class, () -> TestApp.call(controller, "updateMyVolunteer", "name", "Nadia",
             "phone", "01012345678", "skills", List.of(packingSkill), "preferences", List.of(outreachType)));
@@ -115,7 +115,7 @@ class VolunteerServiceTest {
         Volunteer created = TestApp.call(controller, "becomeVolunteer", "name", "Nadia Ali", "phone", "01000000001",
             "skills", List.of(packingSkill), "preferences", List.of(workshopType));
         assertTrue(created.isAvailable());
-        long userId = TestApp.<User>call(controller, "currentUser").getId();
+        long userId = nadia.getId();
         assertEquals(userId, created.getUserId());
 
         Volunteer updated = (Volunteer) controller.handle("updateMyVolunteer", Map.of(

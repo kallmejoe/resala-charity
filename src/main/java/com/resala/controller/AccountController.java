@@ -11,8 +11,8 @@ import java.util.Map;
 // mvc controller: log in, log out, sign up and the inbox
 public class AccountController implements Controller {
 
-    public static final List<String> ACTIONS = List.of("login", "logout", "register", "currentUser", "inbox");
-    public static final List<String> NO_LOGIN_NEEDED = List.of("login", "logout", "register", "currentUser");
+    public static final List<String> ACTIONS = List.of("login", "logout", "register", "inbox");
+    public static final List<String> NO_LOGIN_NEEDED = List.of("login", "logout", "register");
 
     private final AuthService auth;
     private final Notifier notifier;
@@ -36,8 +36,6 @@ public class AccountController implements Controller {
                 return null;
             case "register":
                 return register(Input.str(in, "username"), Input.str(in, "email"), Input.str(in, "password"));
-            case "currentUser":
-                return auth.getSession().getCurrentUser();
             case "inbox":
                 return notifier.inbox(auth.getSession().getCurrentUser().getId());
             default:

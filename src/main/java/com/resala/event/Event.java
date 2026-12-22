@@ -91,11 +91,8 @@ public class Event {
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
     public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
     public int getCapacity() { return capacity; }
-    public void setCapacity(int capacity) { this.capacity = capacity; }
     public EventType getType() { return type; }
-    public void setType(EventType type) { this.type = type; }
 
     @Override
     public String toString() {

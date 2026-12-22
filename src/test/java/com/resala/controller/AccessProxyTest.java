@@ -27,7 +27,6 @@ class AccessProxyTest {
         AppController app = TestApp.fresh();
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> call(app, "listEvents"));
         assertEquals("Please log in first.", e.getMessage());
-        assertNull(call(app, "currentUser"));
         IllegalArgumentException unknown = assertThrows(IllegalArgumentException.class, () -> call(app, "fly"));
         assertEquals("Unknown action: fly", unknown.getMessage());
     }

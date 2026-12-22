@@ -18,10 +18,10 @@ public class BeneficiaryController implements Controller {
 
     public static final List<String> ACTIONS = List.of("listBeneficiaries", "addBeneficiary", "updateBeneficiary",
         "deleteBeneficiary", "giveAid", "distribute", "setPolicy", "policyName", "policies", "aidHistory",
-        "addImpactNote", "impactSummary", "needTypes", "undoAid", "nextAidUndo");
+        "addImpactNote", "needTypes", "undoAid", "nextAidUndo");
     public static final List<String> ADMIN_ONLY = List.of("listBeneficiaries", "addBeneficiary", "updateBeneficiary",
-        "deleteBeneficiary", "giveAid", "distribute", "setPolicy", "aidHistory", "addImpactNote", "impactSummary",
-        "undoAid", "nextAidUndo");
+        "deleteBeneficiary", "giveAid", "distribute", "setPolicy", "aidHistory", "addImpactNote", "undoAid",
+        "nextAidUndo");
 
     private final BeneficiaryService beneficiaries;
     private final ModelSubject model;
@@ -75,8 +75,6 @@ public class BeneficiaryController implements Controller {
                     Input.integer(in, "rating"));
                 model.notifyObservers();
                 return note;
-            case "impactSummary":
-                return beneficiaries.impactSummary();
             case "needTypes":
                 return beneficiaries.listNeedTypes();
             case "undoAid":

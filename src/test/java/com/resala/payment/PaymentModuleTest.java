@@ -1,8 +1,8 @@
 package com.resala.payment;
 
+import com.resala.TestDonations;
 import com.resala.TestDb;
 import com.resala.donation.Donation;
-import com.resala.donation.DonationRequest;
 import com.resala.donation.DonationService;
 import com.resala.donation.DonationStatus;
 import com.resala.donation.Donor;
@@ -49,7 +49,7 @@ class PaymentModuleTest {
 
     @Test
     void successfulPaymentMarksTheDonationPaid() {
-        Donation d = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 500));
+        Donation d = donations.recordDonation("ONLINE", TestDonations.online(donor.getId(), 500));
         payments.setMethod(new CardPaymentMethod());
         Payment p = payments.pay(d.getId(), 500);
         assertTrue(p.isPaid());
@@ -61,7 +61,7 @@ class PaymentModuleTest {
 
     @Test
     void declinedPaymentIsSavedAndDonationStaysPending() {
-        Donation d = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 150_000));
+        Donation d = donations.recordDonation("ONLINE", TestDonations.online(donor.getId(), 150_000));
         payments.setMethod(new WalletPaymentMethod());
         Payment p = payments.pay(d.getId(), 150_000);
         assertEquals(PaymentStatus.FAILED, p.getStatus());
@@ -70,7 +70,7 @@ class PaymentModuleTest {
 
     @Test
     void needsAMethodAndTheRightAmount() {
-        Donation d = donations.recordDonation("ONLINE", DonationRequest.online(donor.getId(), 500));
+        Donation d = donations.recordDonation("ONLINE", TestDonations.online(donor.getId(), 500));
         assertThrows(IllegalStateException.class, () -> payments.pay(d.getId(), 500));
         payments.setMethod(new CashPaymentMethod());
         assertThrows(IllegalArgumentException.class, () -> payments.pay(d.getId(), 499));
