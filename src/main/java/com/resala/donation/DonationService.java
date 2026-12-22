@@ -209,11 +209,15 @@ public class DonationService {
         double amount = Money.fromMinor(rs.getLong("amount_minor"));
         LocalDate date = LocalDate.parse(rs.getString("donation_date"));
         long campaign = rs.getLong("campaign_event_id");
-        Donation d = switch (rs.getString("donation_type")) {
-            case "CHECK" -> new CheckDonation(donorId, amount, date, campaign, rs.getString("check_number"), rs.getString("bank_name"));
-            case "IN_KIND" -> new InKindDonation(donorId, amount, date, campaign, rs.getString("item_description"), rs.getInt("quantity"));
-            default -> new OnlineDonation(donorId, amount, date, campaign, rs.getString("transaction_ref"));
-        };
+        String type = rs.getString("donation_type");
+        Donation d;
+        if (type.equals("CHECK")) {
+            d = new CheckDonation(donorId, amount, date, campaign, rs.getString("check_number"), rs.getString("bank_name"));
+        } else if (type.equals("IN_KIND")) {
+            d = new InKindDonation(donorId, amount, date, campaign, rs.getString("item_description"), rs.getInt("quantity"));
+        } else {
+            d = new OnlineDonation(donorId, amount, date, campaign, rs.getString("transaction_ref"));
+        }
         d.setId(rs.getLong("id"));
         d.setStatus(DonationStatus.valueOf(rs.getString("status")));
         return d;
