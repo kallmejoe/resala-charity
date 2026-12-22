@@ -33,6 +33,12 @@ public class RecordDonationCommand implements Command {
         return "record donation #" + (donation == null ? "?" : donation.getId());
     }
 
+    // donations have no undo button
+    @Override
+    public String scope() {
+        return null;
+    }
+
     public Donation getDonation() {
         return donation;
     }

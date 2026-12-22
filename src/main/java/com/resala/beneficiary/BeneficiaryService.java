@@ -66,10 +66,12 @@ public class BeneficiaryService {
             throw new IllegalArgumentException("Quantity must be more than zero.");
         }
         String item = itemTyped == null ? "" : itemTyped.trim();
-        List<Beneficiary> eligible = listBeneficiaries().stream()
-            .filter(b -> b.getNeedType() != null && b.getNeedType().name().equalsIgnoreCase(item))
-            .filter(b -> canReceive(b.getId(), item))
-            .toList();
+        List<Beneficiary> eligible = new ArrayList<>();
+        for (Beneficiary b : listBeneficiaries()) {
+            if (b.getNeedType() != null && b.getNeedType().name().equalsIgnoreCase(item) && canReceive(b.getId(), item)) {
+                eligible.add(b);
+            }
+        }
         if (eligible.isEmpty()) {
             throw new IllegalStateException("Nobody needing " + item + " can receive it right now.");
         }
