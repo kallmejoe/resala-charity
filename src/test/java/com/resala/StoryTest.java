@@ -8,9 +8,9 @@ import com.resala.donation.DonationStatus;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
-import com.resala.facade.ResalaFacade;
-import com.resala.gui.AppController;
-import com.resala.gui.Controller;
+import com.resala.admin.Skill;
+import com.resala.auth.User;
+import com.resala.controller.AppController;
 import com.resala.gui.ModelObserver;
 import com.resala.notification.Message;
 import com.resala.payment.Payment;
@@ -27,16 +27,14 @@ import static org.junit.jupiter.api.Assertions.*;
 // tests full stories, the same way the gui does it
 class StoryTest {
 
-    private ResalaFacade facade;
-    private Controller controller;
+    private AppController controller;
     private final AtomicInteger viewRefreshes = new AtomicInteger();
 
     @BeforeEach
     void setUp() {
-        facade = new ResalaFacade(TestDb.fresh());
-        controller = new AppController(facade);
+        controller = new AppController(TestDb.fresh());
         ModelObserver view = viewRefreshes::incrementAndGet;
-        facade.registerObserver(view);
+        controller.registerObserver(view);
     }
 
     @SuppressWarnings("unchecked")
@@ -60,7 +58,7 @@ class StoryTest {
         Payment p = call("pay", "donationId", donation.getId(), "method", "CARD", "details", "4111111111111111");
         assertTrue(p.isPaid());
         assertEquals(13.75, p.getFee(), 1e-9);
-        assertEquals(DonationStatus.PAID, facade.myDonations().get(0).getStatus());
+        assertEquals(DonationStatus.PAID, this.<List<Donation>>call("myDonations").get(0).getStatus());
 
         String receipt = call("receipt", "donationId", donation.getId(), "tax", true, "thanks", true);
         assertTrue(receipt.contains("Tax section") && receipt.contains("Thank you"));
@@ -109,22 +107,22 @@ class StoryTest {
 
         call("login", "username", "admin", "password", "admin");
         call("addLookup", "table", "skills", "name", "Driving");
-        assertTrue(facade.skills().stream().anyMatch(s -> s.name().equals("Driving")));
+        assertTrue(this.<List<Skill>>call("skills").stream().anyMatch(s -> s.name().equals("Driving")));
 
-        NeedType food = facade.needTypes().stream().filter(n -> n.name().equals("Food")).findFirst().orElseThrow();
+        NeedType food = this.<List<NeedType>>call("needTypes").stream().filter(n -> n.name().equals("Food")).findFirst().orElseThrow();
         Beneficiary family = call("addBeneficiary", "name", "Hassan family", "familySize", "5", "needType", food, "needLevel", "4");
         call("giveAid", "beneficiaryId", family.getId(), "item", "Food", "quantity", "2");
-        assertEquals(1, facade.aidHistory(family.getId()).size());
-        assertEquals("give 2 Food to beneficiary #" + family.getId(), call("nextUndo"));
-        call("undo");
-        assertEquals(0, facade.aidHistory(family.getId()).size());
+        assertEquals(1, this.<List<?>>call("aidHistory", "beneficiaryId", family.getId()).size());
+        assertEquals("give 2 Food to beneficiary #" + family.getId(), call("nextAidUndo"));
+        call("undoAid");
+        assertEquals(0, this.<List<?>>call("aidHistory", "beneficiaryId", family.getId()).size());
 
         for (String type : List.of("DONATIONS", "VOLUNTEERS", "IMPACT")) {
             String report = call("report", "type", type);
             assertTrue(report.startsWith("RESALA CHARITY") && report.endsWith("-- end of report --"));
         }
         call("setChannel", "channel", "SMS");
-        long userId = facade.users().stream().filter(u -> u.getUsername().equals("user")).findFirst().orElseThrow().getId();
+        long userId = this.<List<User>>call("users").stream().filter(u -> u.getUsername().equals("user")).findFirst().orElseThrow().getId();
         call("sendMessage", "userId", userId, "text", "Your food box is ready");
         call("logout");
         call("login", "username", "user", "password", "user");

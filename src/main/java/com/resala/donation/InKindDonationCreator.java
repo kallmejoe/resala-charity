@@ -1,5 +1,7 @@
 package com.resala.donation;
 
+import java.time.LocalDate;
+
 public class InKindDonationCreator extends DonationCreator {
 
     @Override
@@ -10,7 +12,7 @@ public class InKindDonationCreator extends DonationCreator {
         if (data.quantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be at least 1.");
         }
-        return new InKindDonation(data.donorId(), data.amount(), data.date(), data.campaignEventId(),
+        return new InKindDonation(data.donorId(), data.amount(), LocalDate.now(), data.campaignEventId(),
             data.itemDescription().trim(), data.quantity());
     }
 }

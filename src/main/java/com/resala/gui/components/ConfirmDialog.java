@@ -105,6 +105,7 @@ public class ConfirmDialog {
         alert.initOwner(owner);
         alert.setTitle(title);
         alert.setHeaderText(null);
+        alert.setContentText(message);
         alert.setGraphic(null);
         alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
         return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;

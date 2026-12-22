@@ -8,11 +8,10 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-// saves donations and makes receipts
+// saves donations and donors, and thanks the donor when a donation is paid
 public class DonationService {
 
     private final Connection conn;
@@ -112,22 +111,6 @@ public class DonationService {
         Db.update(conn, "UPDATE donations SET status = 'CANCELLED' WHERE id = ?", donationId);
     }
 
-    // adds the tax and thank you parts if asked
-    public Receipt getReceipt(long id, boolean tax, boolean thanks) {
-        Donation donation = getDonation(id);
-        if (donation.getStatus() != DonationStatus.PAID) {
-            throw new IllegalStateException("A receipt is given once the donation is paid.");
-        }
-        Receipt receipt = new BasicReceipt(donation, getDonor(donation.getDonorId()).getName());
-        if (tax) {
-            receipt = new TaxReceiptDecorator(receipt);
-        }
-        if (thanks) {
-            receipt = new ThankYouReceiptDecorator(receipt);
-        }
-        return receipt;
-    }
-
     public String yearlyStatement(long donorId, int year) {
         Donor donor = getDonor(donorId);
         StringBuilder text = new StringBuilder("YEARLY STATEMENT " + year + "\nDonor: " + donor.getName() + "\n");
@@ -164,15 +147,6 @@ public class DonationService {
 
     public List<Donation> allDonations() {
         return Db.list(conn, SELECT_DONATION + " ORDER BY donation_date, id", DonationService::donation);
-    }
-
-    // used by undo, paid donations can't be deleted
-    public void deleteDonation(long id) {
-        if (getDonation(id).getStatus() == DonationStatus.PAID) {
-            throw new IllegalStateException("A paid donation cannot be removed.");
-        }
-        Db.update(conn, "DELETE FROM payments WHERE donation_id = ?", id);
-        Db.update(conn, "DELETE FROM donations WHERE id = ?", id);
     }
 
     private void thank(Donation donation) {

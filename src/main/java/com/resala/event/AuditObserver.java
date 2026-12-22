@@ -9,6 +9,7 @@ import java.sql.Connection;
 // observer pattern: writes event changes in the audit log
 public class AuditObserver implements EventObserver {
 
+    // kept so the observer can unregister later
     private final EventSubject subject;
     private final Connection conn;
     private final SessionManager session;
@@ -25,9 +26,5 @@ public class AuditObserver implements EventObserver {
         User me = session.getCurrentUser();
         Db.insert(conn, "INSERT INTO audit_log (user_id, action) VALUES (?, ?)", me == null ? null : me.getId(),
             "Event #" + event.getId() + " '" + event.getTitle() + "': " + msg);
-    }
-
-    public EventSubject getSubject() {
-        return subject;
     }
 }

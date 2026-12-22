@@ -20,5 +20,4 @@ public class OnlineDonation extends Donation {
     public String getType() { return "ONLINE"; }
 
     public String getTransactionRef() { return transactionRef; }
-    public void setTransactionRef(String transactionRef) { this.transactionRef = transactionRef; }
 }

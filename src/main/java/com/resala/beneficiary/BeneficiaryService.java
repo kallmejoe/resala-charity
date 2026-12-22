@@ -77,12 +77,13 @@ public class BeneficiaryService {
         }
         List<Distribution> given = new ArrayList<>();
         for (Map.Entry<Beneficiary, Integer> share : policy.allocate(eligible, quantity).entrySet()) {
-            given.add(recordDistribution(share.getKey().getId(), null, item, share.getValue()));
+            given.add(recordDistribution(share.getKey().getId(), item, share.getValue()));
         }
         return given;
     }
 
-    public Distribution recordDistribution(long beneficiaryId, Long donationId, String item, int quantity) {
+    // saves one handout of aid to one family, refused if they got the same item in the last 30 days
+    public Distribution recordDistribution(long beneficiaryId, String item, int quantity) {
         if (item == null || item.isBlank() || quantity <= 0) {
             throw new IllegalArgumentException("Item and a positive quantity are required.");
         }
@@ -91,9 +92,9 @@ public class BeneficiaryService {
             throw new IllegalStateException("This beneficiary already received " + item.trim() + " in the last 30 days.");
         }
         LocalDate today = LocalDate.now();
-        long id = Db.insert(conn, "INSERT INTO distributions (beneficiary_id, donation_id, item, quantity, date) VALUES (?, ?, ?, ?, ?)",
-            beneficiaryId, donationId, item.trim(), quantity, today);
-        return new Distribution(id, beneficiaryId, donationId, item.trim(), quantity, today);
+        long id = Db.insert(conn, "INSERT INTO distributions (beneficiary_id, item, quantity, date) VALUES (?, ?, ?, ?)",
+            beneficiaryId, item.trim(), quantity, today);
+        return new Distribution(id, beneficiaryId, item.trim(), quantity, today);
     }
 
     public void deleteDistribution(long id) {
@@ -101,7 +102,7 @@ public class BeneficiaryService {
     }
 
     public List<Distribution> history(long beneficiaryId) {
-        return Db.list(conn, "SELECT id, beneficiary_id, donation_id, item, quantity, date FROM distributions WHERE beneficiary_id = ? ORDER BY date DESC, id DESC",
+        return Db.list(conn, "SELECT id, beneficiary_id, item, quantity, date FROM distributions WHERE beneficiary_id = ? ORDER BY date DESC, id DESC",
             BeneficiaryService::distribution, beneficiaryId);
     }
 
@@ -177,9 +178,7 @@ public class BeneficiaryService {
     }
 
     private static Distribution distribution(ResultSet rs) throws SQLException {
-        long donation = rs.getLong(3);
-        Long donationId = rs.wasNull() ? null : donation;
-        return new Distribution(rs.getLong(1), rs.getLong(2), donationId, rs.getString(4), rs.getInt(5), LocalDate.parse(rs.getString(6)));
+        return new Distribution(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getInt(4), LocalDate.parse(rs.getString(5)));
     }
 
     private static void validate(Beneficiary b) {

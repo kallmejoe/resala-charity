@@ -1,5 +1,6 @@
 package com.resala.gui;
 
+import com.resala.controller.Controller;
 import com.resala.auth.Role;
 import com.resala.auth.User;
 import com.resala.gui.components.ModalOverlay;
@@ -144,10 +145,6 @@ public class MainWindow implements ModelObserver {
         } finally {
             refreshing = false;
         }
-    }
-
-    public Stage getStage() {
-        return stage;
     }
 
     public boolean login(String username, String password) {

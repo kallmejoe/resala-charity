@@ -51,8 +51,8 @@ public class Event {
         state.complete();
     }
 
-    public void register(long userId) {
-        state.register(userId);
+    public void register() {
+        state.register();
     }
 
     public void setState(EventState s) {
@@ -85,17 +85,11 @@ public class Event {
     }
 
     public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
     public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
     public LocalDate getDate() { return date; }
-    public void setDate(LocalDate date) { this.date = date; }
     public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
     public int getCapacity() { return capacity; }
-    public void setCapacity(int capacity) { this.capacity = capacity; }
     public EventType getType() { return type; }
-    public void setType(EventType type) { this.type = type; }
 
     @Override
     public String toString() {

@@ -24,7 +24,7 @@ public class PlannedState implements EventState {
     }
 
     @Override
-    public void register(long userId) {
+    public void register() {
         throw new IllegalStateException("Registration has not opened yet.");
     }
 

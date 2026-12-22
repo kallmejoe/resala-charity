@@ -33,6 +33,17 @@ public class VolunteerService {
         return getVolunteer(id);
     }
 
+    // a member signs up as a volunteer once
+    public Volunteer becomeVolunteer(long userId, String name, String phone, List<Skill> skills, List<EventType> preferences) {
+        if (volunteerForUser(userId).isPresent()) {
+            throw new IllegalStateException("You are already a volunteer.");
+        }
+        Volunteer v = new Volunteer(0, userId, name, phone, true);
+        v.setSkills(skills);
+        v.setPreferredTypes(preferences);
+        return addVolunteer(v);
+    }
+
     public void updateVolunteer(long id, Volunteer data) {
         requireName(data.getName());
         getVolunteer(id);
@@ -67,6 +78,14 @@ public class VolunteerService {
         long id = Db.insert(conn, "INSERT INTO volunteer_assignments (volunteer_id, event_id, task) VALUES (?, ?, ?)",
             volId, eventId, cleanTask);
         return new VolunteerAssignment(id, volId, eventId, cleanTask, 0);
+    }
+
+    // a member can only join events that are open
+    public VolunteerAssignment volunteerForEvent(long volId, long eventId, String task) {
+        if (!Event.OPEN.equals(events.getEvent(eventId).getStatus())) {
+            throw new IllegalStateException("You can only volunteer for open events.");
+        }
+        return assign(volId, eventId, task);
     }
 
     public void unassign(long assignmentId) {

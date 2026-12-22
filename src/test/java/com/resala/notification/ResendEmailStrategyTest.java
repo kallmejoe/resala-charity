@@ -1,9 +1,10 @@
 package com.resala.notification;
 
+import com.resala.TestApp;
 import com.resala.TestDb;
+import com.resala.auth.User;
+import com.resala.controller.AppController;
 import com.resala.core.Db;
-import com.resala.facade.ResalaFacade;
-import com.resala.gui.AppController;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,6 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -130,20 +130,23 @@ class ResendEmailStrategyTest {
     }
 
     @Test
-    void facadeAndControllerExposeEmailConfigurationAndLastStatus() {
-        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
-        AppController controller = new AppController(facade);
+    void theControllerShowsTheEmailSetupAndTheLastStatus() {
+        AppController app = TestApp.fresh();
+        TestApp.login(app, "admin", "admin");
+        boolean configured = TestApp.call(app, "emailConfigured");
+        assertNull(TestApp.call(app, "lastEmailStatus"));
 
-        assertEquals(facade.isEmailConfigured(), controller.handle("emailConfigured", Map.of()));
-        assertNull(controller.handle("lastEmailStatus", Map.of()));
+        long userId = 0;
+        for (User u : TestApp.<List<User>>call(app, "users")) {
+            if (u.getUsername().equals("user")) {
+                userId = u.getId();
+            }
+        }
+        TestApp.call(app, "sendMessage", "userId", userId, "text", "Hello");
 
-        facade.login("admin", "admin");
-        long userId = facade.users().stream().filter(u -> u.getUsername().equals("user")).findFirst().orElseThrow().getId();
-        facade.sendMessage(userId, "Hello");
-
-        Object status = controller.handle("lastEmailStatus", Map.of());
+        Object status = TestApp.call(app, "lastEmailStatus");
         assertNotNull(status);
-        if (!facade.isEmailConfigured()) {
+        if (!configured) {
             assertEquals(EmailStrategy.STATUS_SKIPPED_NO_API_KEY, status);
         }
     }

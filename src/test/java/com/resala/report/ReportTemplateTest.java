@@ -23,7 +23,7 @@ class ReportTemplateTest {
         Connection conn = TestDb.fresh();
         DonationService donations = new DonationService(conn, new Notifier(conn, new EmailStrategy()));
         Donor d = donations.addDonor(new Donor(0, 0, "Kareem", null, null));
-        donations.recordDonation("CHECK", DonationRequest.check(d.getId(), 1250, "C9", "QNB"));
+        donations.recordDonation("CHECK", new DonationRequest(d.getId(), 1250, 0, "C9", "QNB", null, 0));
 
         String donationReport = new DonationReport(donations).generate();
         String volunteerReport = new VolunteerReport(new VolunteerService(conn, new EventService(conn))).generate();

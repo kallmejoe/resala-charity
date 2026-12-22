@@ -9,6 +9,7 @@ import java.util.List;
 // observer pattern: messages everyone registered for the event
 public class AttendeeNotificationObserver implements EventObserver {
 
+    // kept so the observer can unregister later
     private final EventSubject subject;
     private final Notifier notifier;
     private final Connection conn;
@@ -27,9 +28,5 @@ public class AttendeeNotificationObserver implements EventObserver {
         for (long userId : attendees) {
             notifier.send(userId, "[" + event.getTitle() + "] " + msg);
         }
-    }
-
-    public EventSubject getSubject() {
-        return subject;
     }
 }

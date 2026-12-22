@@ -24,13 +24,11 @@ public class Payment {
     }
 
     public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
     public long getDonationId() { return donationId; }
     public double getAmount() { return amount; }
     public double getFee() { return fee; }
     public String getMethodName() { return methodName; }
     public PaymentStatus getStatus() { return status; }
-    public void setStatus(PaymentStatus status) { this.status = status; }
     public LocalDate getDate() { return date; }
 
     public boolean isPaid() {

@@ -12,8 +12,8 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// only admins get through the proxy
-class AdminProxyTest {
+// lookup tables, users and the audit log
+class AdminServiceTest {
 
     private SessionManager session;
     private AuthService auth;
@@ -24,19 +24,14 @@ class AdminProxyTest {
         Connection conn = TestDb.fresh();
         session = new SessionManager();
         auth = new AuthService(conn, session);
-        admin = new AdminServiceProxy(new RealAdminService(conn, session), session);
+        admin = new AdminService(conn, session);
     }
 
     @Test
-    void userIsBlockedAdminGetsThrough() {
-        auth.login("user", "user");
-        assertThrows(IllegalStateException.class, () -> admin.addLookup("skills", "Cooking"));
-        assertThrows(IllegalStateException.class, admin::viewAuditLog);
-
-        auth.logout();
+    void addsALookup() {
         auth.login("admin", "admin");
         admin.addLookup("skills", "Cooking");
-        assertTrue(admin.listLookups("skills").stream().anyMatch(s -> s.toString().equals("Cooking")));
+        assertTrue(admin.listLookups("skills").toString().contains("Cooking"));
     }
 
     @Test

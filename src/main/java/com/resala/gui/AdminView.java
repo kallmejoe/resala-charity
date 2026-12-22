@@ -85,25 +85,34 @@ public class AdminView {
         }
     }
 
-    public void undoLastAction() {
-        String undone = ui.ask("undo");
+    private void undo(String undoPage) {
+        String undone;
+        if ("VOLUNTEERS".equals(undoPage)) {
+            undone = ui.ask("undoVolunteers");
+        } else {
+            undone = ui.ask("undoAid");
+        }
         if (undone != null) {
             ui.ok("Undone: " + undone + ".");
         }
     }
 
-    private void setPageHeaderActions(String undoScope, Node... actions) {
+    // the volunteers and beneficiaries pages each have their own undo list
+    private void setPageHeaderActions(String undoPage, Node... actions) {
         List<Node> list = new ArrayList<>();
-        if (undoScope != null) {
-            String next = ui.ask("nextUndo");
-            if (next != null && undoScope.equals(ui.ask("nextUndoScope"))) {
-                Button undoBtn = new Button();
-                undoBtn.getStyleClass().add("btn-icon-quiet");
-                undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
-                undoBtn.setTooltip(new Tooltip("Undo: " + next));
-                undoBtn.setOnAction(e -> undoLastAction());
-                list.add(undoBtn);
-            }
+        String next = null;
+        if ("VOLUNTEERS".equals(undoPage)) {
+            next = ui.ask("nextVolunteerUndo");
+        } else if ("BENEFICIARIES".equals(undoPage)) {
+            next = ui.ask("nextAidUndo");
+        }
+        if (next != null) {
+            Button undoBtn = new Button();
+            undoBtn.getStyleClass().add("btn-icon-quiet");
+            undoBtn.setGraphic(Ui.icon(Ui.ICON_UNDO, 16));
+            undoBtn.setTooltip(new Tooltip("Undo: " + next));
+            undoBtn.setOnAction(e -> undo(undoPage));
+            list.add(undoBtn);
         }
         if (actions != null) {
             for (Node a : actions) {
@@ -116,12 +125,6 @@ public class AdminView {
     }
 
     private static final String UNDO_HINT = " The arrow at the top undoes it.";
-
-    void selectFirstDonation() {
-        if (donationTable != null && !donationTable.getItems().isEmpty()) {
-            donationTable.getSelectionModel().select(0);
-        }
-    }
 
     public void showDashboard() {
         current = this::showDashboard;

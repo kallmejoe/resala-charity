@@ -64,10 +64,6 @@ public class AuthService {
         session.end();
     }
 
-    public boolean isAuthenticated() {
-        return session.isAuthenticated();
-    }
-
     // upper and lower case are the same username
     public Optional<User> findByUsername(String username) {
         return Db.one(conn, SELECT_USER + " WHERE LOWER(username) = LOWER(?)", this::user, username);

@@ -76,17 +76,17 @@ class BeneficiaryServiceTest {
     void recordDistributionRefusesTheSameItemWithin30Days() {
         Beneficiary a = add("A", 2, 1, 10);
         CommandManager commands = new CommandManager();
-        commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
+        commands.run(new RecordDistributionCommand(service, a.getId(), "Food", 1));
 
         IllegalStateException e = assertThrows(IllegalStateException.class,
-            () -> commands.run(new RecordDistributionCommand(service, a.getId(), null, "food", 1)));
+            () -> commands.run(new RecordDistributionCommand(service, a.getId(), "food", 1)));
         assertEquals("This beneficiary already received food in the last 30 days.", e.getMessage());
         assertEquals(1, service.history(a.getId()).size());
         assertTrue(commands.peek().startsWith("give 1 Food"));
 
         commands.undo();
-        assertFalse(commands.canUndo());
-        commands.run(new RecordDistributionCommand(service, a.getId(), null, "Food", 1));
+        assertNull(commands.peek());
+        commands.run(new RecordDistributionCommand(service, a.getId(), "Food", 1));
         assertEquals(1, service.history(a.getId()).size());
     }
 
@@ -101,7 +101,7 @@ class BeneficiaryServiceTest {
     void cannotDeleteABeneficiaryWithAidHistory() {
         Beneficiary a = add("A", 1, 1, 60);
         Beneficiary b = add("B", 1, 1, 60);
-        service.recordDistribution(a.getId(), null, "Food", 1);
+        service.recordDistribution(a.getId(), "Food", 1);
 
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> service.deleteBeneficiary(a.getId()));
         assertEquals("This beneficiary has an aid history and cannot be deleted.", e.getMessage());

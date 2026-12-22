@@ -24,7 +24,7 @@ public class OngoingState implements EventState {
     }
 
     @Override
-    public void register(long userId) {
+    public void register() {
         throw new IllegalStateException("Registration closed: the event has started.");
     }
 

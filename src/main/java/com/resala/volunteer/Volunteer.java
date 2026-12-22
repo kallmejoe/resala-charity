@@ -46,15 +46,12 @@ public class Volunteer {
     public void setId(long id) { this.id = id; }
     public long getUserId() { return userId; }
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
     public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
     public List<Skill> getSkills() { return skills; }
     public void setSkills(List<Skill> skills) { this.skills = new ArrayList<>(skills); }
     public List<EventType> getPreferredTypes() { return preferredTypes; }
     public void setPreferredTypes(List<EventType> types) { this.preferredTypes = new ArrayList<>(types); }
     public boolean isAvailable() { return available; }
-    public void setAvailable(boolean available) { this.available = available; }
     public int getTotalHours() { return totalHours; }
     public void setTotalHours(int totalHours) { this.totalHours = totalHours; }
 

@@ -29,10 +29,6 @@ public class PaymentService {
         this.method = m;
     }
 
-    public PaymentMethod getMethod() {
-        return method;
-    }
-
     public Payment pay(long donationId, double amount) {
         if (method == null) {
             throw new IllegalStateException("Choose a payment method first.");

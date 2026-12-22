@@ -2,7 +2,7 @@ package com.resala.report;
 
 import java.time.LocalDate;
 
-// template pattern: all reports have the same steps
+// template method pattern: all reports have the same steps
 public abstract class ReportGenerator {
 
     public final String generate() {
