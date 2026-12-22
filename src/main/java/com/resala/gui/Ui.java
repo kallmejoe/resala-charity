@@ -366,6 +366,12 @@ public class Ui {
         return itemCount == 0 ? 136 : Math.min(420, 38 + 34 * itemCount + 6);
     }
 
+    // this part of the page takes the free height of the window
+    public static <T extends Node> T fill(T node) {
+        VBox.setVgrow(node, Priority.ALWAYS);
+        return node;
+    }
+
     public static VBox section(String title, Node... children) {
         return sectionWithActions(title, null, children);
     }

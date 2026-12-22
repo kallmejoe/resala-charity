@@ -202,8 +202,8 @@ public class AdminView {
                 }, this::selectFirst))));
 
         shell.show("Donations", "Donations", "Donors, donations received at the branch, and receipts",
-            Ui.sectionWithActions("Donors", donorHeaderActions, donorTable),
-            Ui.sectionWithActions("Donations", donationHeaderActions, donationTable));
+            Ui.fill(Ui.sectionWithActions("Donors", donorHeaderActions, donorTable)),
+            Ui.fill(Ui.sectionWithActions("Donations", donationHeaderActions, donationTable)));
         setPageHeaderActions(null,
             Toolbar.ghost("Record goods", e -> recordGoods(donors, events)),
             Toolbar.primary("Record check", e -> recordCheck(donors, events)));
@@ -255,7 +255,7 @@ public class AdminView {
             Ui.stats("Paid online", Ui.money(totalPaid),
                 "Gateway fees", Ui.money(totalFees),
                 "Payments", String.valueOf(payments.size())),
-            paymentTable);
+            Ui.fill(paymentTable));
     }
 
     private void donorForm(Donor existing) {
@@ -412,7 +412,7 @@ public class AdminView {
         });
 
         shell.show("Events", "Events", "Plan events, move them through their life, and see who comes",
-            Ui.sectionWithActions("Schedule", eventActions, eventTable),
+            Ui.fill(Ui.sectionWithActions("Schedule", eventActions, eventTable)),
             lifecycle,
             regSection,
             crewSection);
@@ -515,7 +515,7 @@ public class AdminView {
 
         shell.show("Volunteers", "Volunteers",
             "Assign volunteers to events, add their hours, and issue certificates at " + Certificate.REQUIRED_HOURS + " hours",
-            Ui.sectionWithActions("All volunteers", volActions, volTable),
+            Ui.fill(Ui.sectionWithActions("All volunteers", volActions, volTable)),
             assignSection);
         setPageHeaderActions("VOLUNTEERS", Toolbar.primary("Add volunteer", e -> volunteerForm(null)));
     }
@@ -608,7 +608,7 @@ public class AdminView {
         });
 
         shell.show("Beneficiaries", "Beneficiaries", "Families we help and the aid they received",
-            Ui.sectionWithActions("All beneficiaries", registryActions, table),
+            Ui.fill(Ui.sectionWithActions("All beneficiaries", registryActions, table)),
             historySection);
         setPageHeaderActions("BENEFICIARIES",
             Toolbar.ghost("Impact report", e -> report("IMPACT")),
@@ -757,7 +757,7 @@ public class AdminView {
         channelControls.setAlignment(Pos.CENTER_RIGHT);
 
         shell.show("Users & messages", "Users & messages", "Accounts, roles, and how messages are sent",
-            Ui.sectionWithActions("Accounts", userActions, table),
+            Ui.fill(Ui.sectionWithActions("Accounts", userActions, table)),
             Ui.inlinePanel("Messaging channel",
                 "How notifications and messages are sent",
                 channelControls));
@@ -859,7 +859,7 @@ public class AdminView {
         filterBar.setMinHeight(34);
 
         shell.show("Lookup tables", "Lookup tables", "Event types, volunteer skills, and beneficiary needs",
-            new VBox(10, filterBar, table));
+            Ui.fill(new VBox(10, filterBar, table)));
         setPageHeaderActions(null, Toolbar.primary("Add " + one, e -> ui.form("Add " + one, "Add", f -> {
             boolean ok = ui.run("addLookup", "table", lookupTable, "name", f.get("name"));
             if (ok) {
@@ -883,7 +883,7 @@ public class AdminView {
             col("When", 145, a -> Ui.localTime(a.time())),
             col("Who", 90, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "")),
             col("What happened", 440, a -> readableAudit(a.action())));
-        shell.show("Audit log", "Audit log", "Everything that happened, newest first", auditTable);
+        shell.show("Audit log", "Audit log", "Everything that happened, newest first", Ui.fill(auditTable));
     }
 
     // shows "event types" instead of "event_types"

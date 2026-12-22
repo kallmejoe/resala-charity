@@ -62,6 +62,8 @@ import static com.resala.gui.Ui.field;
 public class ClientPortalView {
 
     private static final double CONTENT_MAX_WIDTH = 1040;
+    // the profile tables can use more of a wide screen
+    private static final double PROFILE_MAX_WIDTH = 1400;
 
     private final Ui ui;
     private final User user;
@@ -883,7 +885,7 @@ public class ClientPortalView {
 
         VBox container = new VBox(28, identityCard, donationsSection, eventsSection, volunteerSection);
         container.getStyleClass().add("portal-profile-container");
-        container.setMaxWidth(CONTENT_MAX_WIDTH);
+        container.setMaxWidth(PROFILE_MAX_WIDTH);
         container.setPadding(new Insets(28, 36, 48, 36));
         container.setFillWidth(true);
 
