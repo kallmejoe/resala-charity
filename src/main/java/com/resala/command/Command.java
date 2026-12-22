@@ -7,12 +7,9 @@ public interface Command {
 
     void undo();
 
-    default String describe() {
-        return getClass().getSimpleName().replace("Command", "");
-    }
+    // the text on the undo button
+    String describe();
 
-    // the admin page that shows the undo button for this command
-    default String scope() {
-        return null;
-    }
+    // the admin page that shows the undo button for this command, or null
+    String scope();
 }
