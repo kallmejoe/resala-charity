@@ -6,6 +6,9 @@ import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationRequest;
 import com.resala.donation.Donor;
+import com.resala.event.Event;
+import com.resala.event.EventRegistration;
+import com.resala.event.EventRequest;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -73,5 +76,42 @@ class FacadeAccessTest {
         assertThrows(IllegalArgumentException.class, () -> facade.report("anything-unknown"));
         assertThrows(IllegalArgumentException.class, () -> facade.report(null));
         assertNotNull(facade.report("volunteers"));
+    }
+
+    @Test
+    void aUserCanCancelOnlyTheirOwnTicketBeforeTheEventStarts() {
+        ResalaFacade facade = new ResalaFacade(TestDb.fresh());
+        facade.login("admin", "admin");
+        Event event = facade.createEvent(new EventRequest("Food boxes", LocalDate.now().plusDays(7), "Giza", 1, 0));
+        facade.openEvent(event.getId());
+        facade.registerAccount("mona", "mona@test.local", "secret123");
+        facade.logout();
+
+        facade.login("mona", "secret123");
+        EventRegistration monas = facade.registerForEvent(event.getId());
+        facade.logout();
+
+        // someone else's ticket is refused
+        facade.login("user", "user");
+        assertThrows(IllegalStateException.class, () -> facade.cancelRegistration(monas.id()));
+        assertThrows(IllegalStateException.class, () -> facade.registerForEvent(event.getId()), "the event is full");
+        facade.logout();
+
+        // her own ticket works, she gets a message, and the seat is free again
+        facade.login("mona", "secret123");
+        facade.cancelRegistration(monas.id());
+        assertTrue(facade.myRegistrations().isEmpty());
+        assertTrue(facade.getInbox().toString().contains("Your registration was cancelled"));
+        facade.logout();
+
+        facade.login("user", "user");
+        EventRegistration mine = facade.registerForEvent(event.getId());
+        facade.logout();
+
+        // not even an admin can cancel once the event started
+        facade.login("admin", "admin");
+        facade.startEvent(event.getId());
+        assertThrows(IllegalStateException.class, () -> facade.cancelRegistration(mine.id()));
+        assertEquals(1, facade.registrationsFor(event.getId()).size());
     }
 }
