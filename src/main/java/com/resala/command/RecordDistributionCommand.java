@@ -8,22 +8,20 @@ public class RecordDistributionCommand implements Command {
 
     private final BeneficiaryService receiver;
     private final long beneficiaryId;
-    private final Long donationId;
     private final String item;
     private final int quantity;
     private Distribution distribution;
 
-    public RecordDistributionCommand(BeneficiaryService receiver, long beneficiaryId, Long donationId, String item, int quantity) {
+    public RecordDistributionCommand(BeneficiaryService receiver, long beneficiaryId, String item, int quantity) {
         this.receiver = receiver;
         this.beneficiaryId = beneficiaryId;
-        this.donationId = donationId;
         this.item = item;
         this.quantity = quantity;
     }
 
     @Override
     public void execute() {
-        distribution = receiver.recordDistribution(beneficiaryId, donationId, item, quantity);
+        distribution = receiver.recordDistribution(beneficiaryId, item, quantity);
     }
 
     @Override

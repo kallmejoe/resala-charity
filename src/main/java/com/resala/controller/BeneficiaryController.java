@@ -52,7 +52,7 @@ public class BeneficiaryController implements Controller {
                 return null;
             case "giveAid":
                 RecordDistributionCommand cmd = new RecordDistributionCommand(beneficiaries, Input.lng(in, "beneficiaryId"),
-                    null, Input.str(in, "item"), Input.integer(in, "quantity"));
+                    Input.str(in, "item"), Input.integer(in, "quantity"));
                 commands.run(cmd);
                 model.notifyObservers();
                 return cmd.getDistribution();
