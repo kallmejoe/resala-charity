@@ -8,960 +8,730 @@
           <mxGeometry height="820" width="7050" x="2200" y="120" as="geometry" />
         </mxCell>
         <mxCell id="c12" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;USER CONTROL PANEL&lt;/b&gt;" vertex="1">
-          <mxGeometry height="28" width="295" x="4900" y="364" as="geometry" />
+          <mxGeometry height="28" width="295" x="4899" y="352" as="geometry" />
         </mxCell>
         <mxCell id="c13" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;ADMIN PAGES&lt;/b&gt;" vertex="1">
-          <mxGeometry height="28" width="295" x="5490" y="364" as="geometry" />
+          <mxGeometry height="28" width="295" x="5497" y="370" as="geometry" />
         </mxCell>
         <mxCell id="c14" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;COMMAND&lt;/b&gt;" vertex="1">
-          <mxGeometry height="398" width="935" x="7410" y="1223" as="geometry" />
+          <mxGeometry height="391" width="934" x="7403" y="1234" as="geometry" />
         </mxCell>
         <mxCell id="c15" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;COMMAND&lt;/b&gt;" vertex="1">
-          <mxGeometry height="108" width="295" x="8025" y="1288" as="geometry" />
+          <mxGeometry height="108" width="295" x="8038" y="1300" as="geometry" />
         </mxCell>
         <mxCell id="c16" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;REPORTS&lt;/b&gt;" vertex="1">
-          <mxGeometry height="485" width="935" x="4345" y="1223" as="geometry" />
+          <mxGeometry height="495" width="936" x="4346" y="1231" as="geometry" />
         </mxCell>
         <mxCell id="c17" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;TEMPLATE METHOD&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="885" x="4370" y="1646" as="geometry" />
+          <mxGeometry height="54" width="885" x="4388" y="1659" as="geometry" />
         </mxCell>
         <mxCell id="c18" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;ACCOUNTS&lt;/b&gt;" vertex="1">
-          <mxGeometry height="550" width="640" x="5400" y="1223" as="geometry" />
+          <mxGeometry height="551" width="646" x="5389" y="1199" as="geometry" />
         </mxCell>
         <mxCell id="c19" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;ADMIN&lt;/b&gt;" vertex="1">
-          <mxGeometry height="731" width="1230" x="6110" y="1223" as="geometry" />
+          <mxGeometry height="696" width="1227" x="6101" y="1221" as="geometry" />
         </mxCell>
         <mxCell id="c21" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;PAYMENTS&lt;/b&gt;" vertex="1">
-          <mxGeometry height="819" width="1230" y="2064" as="geometry" />
+          <mxGeometry height="835" width="1232" y="2054" as="geometry" x="12" />
         </mxCell>
         <mxCell id="c22" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;STRATEGY&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="885" x="25" y="2821" as="geometry" />
+          <mxGeometry height="54" width="885" x="45" y="2811" as="geometry" />
         </mxCell>
         <mxCell id="c23" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;ADAPTER&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="295" x="910" y="2821" as="geometry" />
+          <mxGeometry height="54" width="295" x="943" y="2817" as="geometry" />
         </mxCell>
         <mxCell id="c24" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;DONATIONS&lt;/b&gt;" vertex="1">
-          <mxGeometry height="927" width="3295" x="1300" y="2064" as="geometry" />
+          <mxGeometry height="944" width="3295" x="1289" y="2043" as="geometry" />
         </mxCell>
         <mxCell id="c25" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;FACTORY METHOD&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="1770" x="1325" y="2929" as="geometry" />
+          <mxGeometry height="54" width="1770" x="1291" y="2912" as="geometry" />
         </mxCell>
         <mxCell id="c26" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;DECORATOR&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="1180" x="3390" y="2929" as="geometry" />
+          <mxGeometry height="54" width="1180" x="3384" y="2914" as="geometry" />
         </mxCell>
         <mxCell id="c28" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;COMMUNICATION&lt;/b&gt;" vertex="1">
-          <mxGeometry height="589" width="935" x="4665" y="2064" as="geometry" />
+          <mxGeometry height="583" width="942" x="4664" y="2061" as="geometry" />
         </mxCell>
         <mxCell id="c29" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;STRATEGY&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="885" x="4690" y="2591" as="geometry" />
+          <mxGeometry height="54" width="885" x="4682" y="2590" as="geometry" />
         </mxCell>
         <mxCell id="c30" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;EVENTS&lt;/b&gt;" vertex="1">
-          <mxGeometry height="867" width="1820" x="5670" y="2064" as="geometry" />
+          <mxGeometry height="882" width="1822" x="5665" y="2069" as="geometry" />
         </mxCell>
         <mxCell id="c31" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;OBSERVER&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="590" x="5695" y="2869" as="geometry" />
+          <mxGeometry height="54" width="590" x="5663" y="2884" as="geometry" />
         </mxCell>
         <mxCell id="c32" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;STATE&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="1180" x="6285" y="2869" as="geometry" />
+          <mxGeometry height="54" width="1180" x="6246" y="2886" as="geometry" />
         </mxCell>
         <mxCell id="c33" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;VOLUNTEERS&lt;/b&gt;" vertex="1">
-          <mxGeometry height="508" width="935" x="7560" y="2064" as="geometry" />
+          <mxGeometry height="530" width="932" x="7559" y="2065" as="geometry" />
         </mxCell>
         <mxCell id="c34" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;BENEFICIARIES&lt;/b&gt;" vertex="1">
-          <mxGeometry height="701" width="1230" x="8565" y="2064" as="geometry" />
+          <mxGeometry height="704" width="1229" x="8559" y="2055" as="geometry" />
         </mxCell>
         <mxCell id="c35" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;STRATEGY&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="885" x="8885" y="2703" as="geometry" />
+          <mxGeometry height="54" width="885" x="8873" y="2695" as="geometry" />
         </mxCell>
         <mxCell id="c36" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=16;fontColor=#333333;" value="&lt;b&gt;CORE&lt;/b&gt;" vertex="1">
-          <mxGeometry height="271" width="640" x="5020" y="3071" as="geometry" />
+          <mxGeometry height="271" width="646" x="4902" y="3071" as="geometry" />
         </mxCell>
         <mxCell id="c37" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;SINGLETON&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="590" x="5045" y="3280" as="geometry" />
+          <mxGeometry height="54" width="590" x="4909" y="3281" as="geometry" />
         </mxCell>
         <mxCell id="ClientPortalView" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ClientPortalView&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ showHome()&lt;br&gt;+ showProfile()&lt;br&gt;+ donateForm()&lt;br&gt;- registerEventForm()&lt;br&gt;- openVolunteering()&lt;br&gt;- paySelectedDonation()&lt;br&gt;- receiptSelectedDonation()&lt;br&gt;- statement()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="176" width="225" x="4932" y="185" as="geometry" />
+          <mxGeometry height="176" width="225" x="4927" y="168" as="geometry" />
         </mxCell>
         <mxCell id="MainWindow" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;MainWindow&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- currentUser: User&lt;br&gt;- controller: Controller&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ showFor(role: Role)&lt;br&gt;+ modelChanged()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="5228" y="185" as="geometry" />
+          <mxGeometry height="106" width="225" x="5230" y="199" as="geometry" />
         </mxCell>
         <mxCell id="AdminView" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AdminView&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ showUsers()&lt;br&gt;+ showLookups()&lt;br&gt;+ showActivityLog()&lt;br&gt;+ manageDonations()&lt;br&gt;+ manageEvents()&lt;br&gt;+ manageVolunteers()&lt;br&gt;+ manageBeneficiaries()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="162" width="225" x="5522" y="185" as="geometry" />
+          <mxGeometry height="162" width="225" x="5540" y="189" as="geometry" />
         </mxCell>
         <mxCell id="AppController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AppController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- routes: Map&amp;lt;String, Controller&amp;gt;&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;br&gt;+ registerObserver(o: ModelObserver)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="4932" y="441" as="geometry" />
+          <mxGeometry height="106" width="225" x="4947" y="447" as="geometry" />
         </mxCell>
         <mxCell id="Controller" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Controller&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="5228" y="441" as="geometry" />
+          <mxGeometry height="94" width="225" x="5220" y="452" as="geometry" />
         </mxCell>
         <mxCell id="ModelObserver" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ModelObserver&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ modelChanged()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="5818" y="185" as="geometry" />
+          <mxGeometry height="94" width="225" x="5835" y="168" as="geometry" />
         </mxCell>
         <mxCell id="CommandManager" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CommandManager&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- history: Stack&amp;lt;Command&amp;gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ run(cmd: Command)&lt;br&gt;+ undo(): String&lt;br&gt;+ peek(): String&lt;br&gt;+ clear()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="7470" y="1288" as="geometry" />
+          <mxGeometry height="120" width="225" x="7443" y="1280" as="geometry" />
         </mxCell>
         <mxCell id="Command" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Command&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ execute()&lt;br&gt;+ undo()&lt;br&gt;+ describe(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="122" width="225" x="7765" y="1288" as="geometry" />
+          <mxGeometry height="122" width="225" x="7744" y="1283" as="geometry" />
         </mxCell>
         <mxCell id="AssignVolunteerCommand" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AssignVolunteerCommand&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- receiver: VolunteerService&lt;br&gt;- volunteerId: int&lt;br&gt;- eventId: int&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ execute()&lt;br&gt;+ undo()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="7765" y="1476" as="geometry" />
+          <mxGeometry height="120" width="225" x="7774" y="1472" as="geometry" />
         </mxCell>
         <mxCell id="GiveAidCommand" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;GiveAidCommand&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- receiver: BeneficiaryService&lt;br&gt;- aid: Aid&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ execute()&lt;br&gt;+ undo()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="8060" y="1476" as="geometry" />
+          <mxGeometry height="106" width="225" x="8050" y="1468" as="geometry" />
         </mxCell>
         <mxCell id="ReportGenerator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;ReportGenerator&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ generate(): String  {leaf}&lt;br&gt;# header(): String&lt;br&gt;&lt;i&gt;# title(): String&lt;/i&gt;&lt;br&gt;&lt;i&gt;# body(): String&lt;/i&gt;&lt;br&gt;# footer(): String&lt;br&gt;# includeTotals(): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="164" width="225" x="4700" y="1288" as="geometry" />
+          <mxGeometry height="164" width="225" x="4725" y="1300" as="geometry" />
         </mxCell>
         <mxCell id="DonationReport" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;DonationReport&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- donations: DonationService&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# title(): String&lt;br&gt;# body(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="92" width="225" x="4405" y="1532" as="geometry" />
+          <mxGeometry height="92" width="225" x="4409" y="1545" as="geometry" />
         </mxCell>
         <mxCell id="VolunteerReport" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;VolunteerReport&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- volunteers: VolunteerService&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# title(): String&lt;br&gt;# body(): String&lt;br&gt;# includeTotals(): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="4700" y="1532" as="geometry" />
+          <mxGeometry height="106" width="225" x="4723" y="1521" as="geometry" />
         </mxCell>
         <mxCell id="ImpactReport" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ImpactReport&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- beneficiaries: BeneficiaryService&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# title(): String&lt;br&gt;# body(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="92" width="225" x="4995" y="1532" as="geometry" />
+          <mxGeometry height="92" width="225" x="5019" y="1517" as="geometry" />
         </mxCell>
         <mxCell id="AuthService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AuthService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- session: SessionManager&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ login(username, password): User&lt;br&gt;+ register(username, password): User&lt;br&gt;+ logout()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="5460" y="1288" as="geometry" />
+          <mxGeometry height="106" width="225" x="5432" y="1281" as="geometry" />
         </mxCell>
         <mxCell id="SessionManager" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SessionManager&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- currentUser: User&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ start(user: User)&lt;br&gt;+ end()&lt;br&gt;+ getCurrentUser(): User&lt;br&gt;+ isAdmin(): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="5755" y="1288" as="geometry" />
+          <mxGeometry height="120" width="225" x="5735" y="1270" as="geometry" />
         </mxCell>
         <mxCell id="User" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;User&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- username: String&lt;br&gt;- passwordHash: String&lt;br&gt;- role: Role&lt;/p&gt;" vertex="1">
-          <mxGeometry height="96" width="225" x="5755" y="1488" as="geometry" />
+          <mxGeometry height="96" width="225" x="5745" y="1460" as="geometry" />
         </mxCell>
         <mxCell id="Role" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Role&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;ADMIN&lt;br&gt;USER&lt;/p&gt;" vertex="1">
-          <mxGeometry height="84" width="225" x="5755" y="1664" as="geometry" />
+          <mxGeometry height="84" width="225" x="5733" y="1643" as="geometry" />
         </mxCell>
         <mxCell id="AdminService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AdminService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- session: SessionManager&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ manageUser(user: User)&lt;br&gt;+ listUsers(): List&amp;lt;User&amp;gt;&lt;br&gt;+ listLookups(table): List&lt;br&gt;+ addLookup(table, name)&lt;br&gt;+ updateLookup(table, id, name)&lt;br&gt;+ deleteLookup(table, id)&lt;br&gt;+ viewActivityLog(): List&amp;lt;ActivityLog&amp;gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="162" width="225" x="6612" y="1288" as="geometry" />
+          <mxGeometry height="162" width="225" x="6606" y="1307" as="geometry" />
         </mxCell>
         <mxCell id="EventType" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;lookup&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;EventType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- name: String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="84" width="225" x="6170" y="1788" as="geometry" />
+          <mxGeometry height="84" width="225" x="6161" y="1807" as="geometry" />
         </mxCell>
         <mxCell id="Skill" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;lookup&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Skill&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- name: String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="84" width="225" x="6465" y="1788" as="geometry" />
+          <mxGeometry height="84" width="225" x="6434" y="1770" as="geometry" />
         </mxCell>
         <mxCell id="NeedType" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;lookup&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;NeedType&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- name: String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="84" width="225" x="6760" y="1788" as="geometry" />
+          <mxGeometry height="84" width="225" x="6742" y="1786" as="geometry" />
         </mxCell>
         <mxCell id="ActivityLog" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ActivityLog&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- userId: int&lt;br&gt;- action: String&lt;br&gt;- time: DateTime&lt;/p&gt;" vertex="1">
-          <mxGeometry height="96" width="225" x="7055" y="1788" as="geometry" />
+          <mxGeometry height="96" width="225" x="7067" y="1779" as="geometry" />
         </mxCell>
         <mxCell id="PaymentStatus" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;PaymentStatus&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;PENDING&lt;br&gt;PAID&lt;br&gt;FAILED&lt;/p&gt;" vertex="1">
-          <mxGeometry height="98" width="225" x="60" y="2129" as="geometry" />
+          <mxGeometry height="98" width="225" x="49" y="2138" as="geometry" />
         </mxCell>
         <mxCell id="Payment" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Payment&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- donationId: int&lt;br&gt;- amount: double&lt;br&gt;- fee: double&lt;br&gt;- methodName: String&lt;br&gt;- status: PaymentStatus&lt;br&gt;- date: Date&lt;/p&gt;" vertex="1">
-          <mxGeometry height="138" width="225" x="355" y="2129" as="geometry" />
+          <mxGeometry height="138" width="225" x="358" y="2120" as="geometry" />
         </mxCell>
         <mxCell id="PaymentService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;PaymentService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- gateway: PaymentGateway&lt;br&gt;- method: PaymentMethod&lt;br&gt;- donations: DonationService&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ setMethod(m: PaymentMethod)&lt;br&gt;+ pay(donationId, amount): Payment&lt;br&gt;+ history(): List&amp;lt;Payment&amp;gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="134" width="225" x="945" y="2129" as="geometry" />
+          <mxGeometry height="134" width="225" x="939" y="2134" as="geometry" />
         </mxCell>
         <mxCell id="PaymentMethod" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;PaymentMethod&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getName(): String&lt;br&gt;+ fee(amount): double&lt;br&gt;+ validate(details): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="122" width="225" x="355" y="2347" as="geometry" />
+          <mxGeometry height="122" width="225" x="359" y="2335" as="geometry" />
         </mxCell>
         <mxCell id="PaymentGateway" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;PaymentGateway&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ charge(amount, methodName): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="945" y="2347" as="geometry" />
+          <mxGeometry height="94" width="225" x="946" y="2335" as="geometry" />
         </mxCell>
         <mxCell id="CashPaymentMethod" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CashPaymentMethod&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getName(): String&lt;br&gt;+ fee(amount): double&lt;br&gt;+ validate(details): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="60" y="2549" as="geometry" />
+          <mxGeometry height="106" width="225" x="88" y="2548" as="geometry" />
         </mxCell>
         <mxCell id="CardPaymentMethod" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CardPaymentMethod&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getName(): String&lt;br&gt;+ fee(amount): double&lt;br&gt;+ validate(details): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="355" y="2549" as="geometry" />
+          <mxGeometry height="106" width="225" x="376" y="2526" as="geometry" />
         </mxCell>
         <mxCell id="WalletPaymentMethod" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;WalletPaymentMethod&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getName(): String&lt;br&gt;+ fee(amount): double&lt;br&gt;+ validate(details): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="650" y="2549" as="geometry" />
+          <mxGeometry height="106" width="225" x="659" y="2545" as="geometry" />
         </mxCell>
         <mxCell id="FakePaymentGatewayAdapter" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FakePaymentGatewayAdapter&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- provider: FakePaymentProvider&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ charge(amount, methodName): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="945" y="2549" as="geometry" />
+          <mxGeometry height="78" width="225" x="961" y="2546" as="geometry" />
         </mxCell>
         <mxCell id="FakePaymentProvider" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FakePaymentProvider&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ makePayment(cents: long, code: String): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="275" x="920" y="2735" as="geometry" />
+          <mxGeometry height="78" width="275" x="945" y="2711" as="geometry" />
         </mxCell>
         <mxCell id="DonationService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;DonationService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- notifier: Notifier&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ addDonor(data): Donor&lt;br&gt;+ updateDonor(id, data)&lt;br&gt;+ deleteDonor(id)&lt;br&gt;+ recordDonation(type, data): Donation&lt;br&gt;+ markPaid(donationId)&lt;br&gt;+ cancel(donationId)&lt;br&gt;+ yearlyStatement(donorId, year): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="162" width="240" x="3122" y="2129" as="geometry" />
+          <mxGeometry height="162" width="240" x="3131" y="2091" as="geometry" />
         </mxCell>
         <mxCell id="DonationCreator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;DonationCreator&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ record(data): Donation&lt;br&gt;&lt;i&gt;# createDonation(data): Donation&lt;/i&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="108" width="260" x="1638" y="2399" as="geometry" />
+          <mxGeometry height="108" width="260" x="1651" y="2389" as="geometry" />
         </mxCell>
         <mxCell id="Donation" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;Donation&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- donorId: int&lt;br&gt;- amount: double&lt;br&gt;- date: Date&lt;br&gt;- status: DonationStatus&lt;br&gt;- campaignEventId: int&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;i&gt;+ describe(): String&lt;/i&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="164" width="225" x="2540" y="2399" as="geometry" />
+          <mxGeometry height="164" width="225" x="2517" y="2376" as="geometry" />
         </mxCell>
         <mxCell id="Donor" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Donor&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- userId: int&lt;br&gt;- name: String&lt;br&gt;- email: String&lt;br&gt;- phone: String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="110" width="225" x="3130" y="2399" as="geometry" />
+          <mxGeometry height="110" width="225" x="3107" y="2362" as="geometry" />
         </mxCell>
         <mxCell id="Receipt" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;Receipt&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;i&gt;+ getText(): String&lt;/i&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="3720" y="2399" as="geometry" />
+          <mxGeometry height="94" width="225" x="3705" y="2388" as="geometry" />
         </mxCell>
         <mxCell id="OnlineDonationCreator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;OnlineDonationCreator&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# createDonation(data): Donation&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="1360" y="2643" as="geometry" />
+          <mxGeometry height="78" width="225" x="1361" y="2629" as="geometry" />
         </mxCell>
         <mxCell id="CheckDonationCreator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CheckDonationCreator&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# createDonation(data): Donation&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="1655" y="2643" as="geometry" />
+          <mxGeometry height="78" width="225" x="1637" y="2601" as="geometry" />
         </mxCell>
         <mxCell id="InKindDonationCreator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;InKindDonationCreator&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# createDonation(data): Donation&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="1950" y="2643" as="geometry" />
+          <mxGeometry height="78" width="225" x="1932" y="2626" as="geometry" />
         </mxCell>
         <mxCell id="InKindDonation" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;InKindDonation&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- itemDescription: String&lt;br&gt;- quantity: int&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ describe(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="92" width="225" x="2245" y="2643" as="geometry" />
+          <mxGeometry height="92" width="225" x="2213" y="2620" as="geometry" />
         </mxCell>
         <mxCell id="CheckDonation" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CheckDonation&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- checkNumber: String&lt;br&gt;- bankName: String&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ describe(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="92" width="225" x="2540" y="2643" as="geometry" />
+          <mxGeometry height="92" width="225" x="2546" y="2620" as="geometry" />
         </mxCell>
         <mxCell id="OnlineDonation" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;OnlineDonation&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- transactionRef: String&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ describe(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="2835" y="2643" as="geometry" />
+          <mxGeometry height="78" width="225" x="2844" y="2609" as="geometry" />
         </mxCell>
         <mxCell id="DonationStatus" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;DonationStatus&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;PENDING&lt;br&gt;PAID&lt;br&gt;CANCELLED&lt;/p&gt;" vertex="1">
-          <mxGeometry height="98" width="225" x="3130" y="2643" as="geometry" />
+          <mxGeometry height="98" width="225" x="3106" y="2646" as="geometry" />
         </mxCell>
         <mxCell id="BasicReceipt" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;BasicReceipt&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- donation: Donation&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getText(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="3425" y="2643" as="geometry" />
+          <mxGeometry height="78" width="225" x="3436" y="2604" as="geometry" />
         </mxCell>
         <mxCell id="ReceiptDecorator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;i&gt;ReceiptDecorator&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;# wrapped: Receipt&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getText(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="4015" y="2643" as="geometry" />
+          <mxGeometry height="94" width="225" x="4019" y="2606" as="geometry" />
         </mxCell>
         <mxCell id="TaxReceiptDecorator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;TaxReceiptDecorator&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getText(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="4015" y="2843" as="geometry" />
+          <mxGeometry height="78" width="225" x="4025" y="2815" as="geometry" />
         </mxCell>
         <mxCell id="ThankYouReceiptDecorator" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ThankYouReceiptDecorator&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ getText(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="4310" y="2843" as="geometry" />
+          <mxGeometry height="78" width="225" x="4286" y="2835" as="geometry" />
         </mxCell>
         <mxCell id="Notifier" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Notifier&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- strategy: NotificationStrategy&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ setStrategy(s: NotificationStrategy)&lt;br&gt;+ send(userId: int, text: String)&lt;br&gt;+ inbox(userId): List&amp;lt;Message&amp;gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="5020" y="2129" as="geometry" />
+          <mxGeometry height="106" width="225" x="5027" y="2106" as="geometry" />
         </mxCell>
         <mxCell id="NotificationStrategy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;NotificationStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ send(to: String, message: String)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="5020" y="2315" as="geometry" />
+          <mxGeometry height="94" width="225" x="5013" y="2317" as="geometry" />
         </mxCell>
         <mxCell id="Message" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Message&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- userId: int&lt;br&gt;- channel: String&lt;br&gt;- text: String&lt;br&gt;- sentAt: DateTime&lt;/p&gt;" vertex="1">
-          <mxGeometry height="110" width="225" x="5315" y="2315" as="geometry" />
+          <mxGeometry height="110" width="225" x="5321" y="2308" as="geometry" />
         </mxCell>
         <mxCell id="EmailStrategy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;EmailStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ send(to, message)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="4725" y="2505" as="geometry" />
+          <mxGeometry height="78" width="225" x="4735" y="2515" as="geometry" />
         </mxCell>
         <mxCell id="SmsStrategy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SmsStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ send(to, message)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="5020" y="2505" as="geometry" />
+          <mxGeometry height="78" width="225" x="5002" y="2517" as="geometry" />
         </mxCell>
         <mxCell id="SocialStrategy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;SocialStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ send(to, message)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="5315" y="2505" as="geometry" />
+          <mxGeometry height="78" width="225" x="5330" y="2492" as="geometry" />
         </mxCell>
         <mxCell id="EventSubject" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;EventSubject&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ registerObserver(o: EventObserver)&lt;br&gt;+ removeObserver(o: EventObserver)&lt;br&gt;+ notifyObservers(event, msg)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="122" width="240" x="5723" y="2129" as="geometry" />
+          <mxGeometry height="122" width="240" x="5733" y="2131" as="geometry" />
         </mxCell>
         <mxCell id="EventService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;EventService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- observers: List&amp;lt;EventObserver&amp;gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ createEvent(data): Event&lt;br&gt;+ updateEvent(id, data)&lt;br&gt;+ deleteEvent(id)&lt;br&gt;+ openEvent(id)&lt;br&gt;+ startEvent(id)&lt;br&gt;+ completeEvent(id)&lt;br&gt;+ register(eventId, userId): EventRegistration&lt;br&gt;+ markAttended(registrationId)&lt;br&gt;+ sendReminder(eventId)&lt;br&gt;+ registerObserver(o: EventObserver)&lt;br&gt;+ removeObserver(o: EventObserver)&lt;br&gt;+ notifyObservers(event, msg)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="232" width="270" x="6003" y="2129" as="geometry" />
+          <mxGeometry height="232" width="270" x="6016" y="2138" as="geometry" />
         </mxCell>
         <mxCell id="Event" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Event&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- title: String&lt;br&gt;- date: Date&lt;br&gt;- location: String&lt;br&gt;- capacity: int&lt;br&gt;- type: EventType&lt;br&gt;- plannedState: EventState&lt;br&gt;- openState: EventState&lt;br&gt;- ongoingState: EventState&lt;br&gt;- completedState: EventState&lt;br&gt;- state: EventState&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ open()&lt;br&gt;+ start()&lt;br&gt;+ complete()&lt;br&gt;+ register()&lt;br&gt;+ setState(s: EventState)&lt;br&gt;+ getOpenState(): EventState&lt;br&gt;+ getOngoingState(): EventState&lt;br&gt;+ getCompletedState(): EventState&lt;/p&gt;" vertex="1">
-          <mxGeometry height="316" width="225" x="6763" y="2129" as="geometry" />
+          <mxGeometry height="316" width="225" x="6749" y="2147" as="geometry" />
         </mxCell>
         <mxCell id="EventObserver" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;EventObserver&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ update(event: Event, msg: String)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="6025" y="2525" as="geometry" />
+          <mxGeometry height="94" width="225" x="6016" y="2541" as="geometry" />
         </mxCell>
         <mxCell id="EventState" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;EventState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ open()&lt;br&gt;+ start()&lt;br&gt;+ complete()&lt;br&gt;+ register()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="136" width="225" x="6763" y="2525" as="geometry" />
+          <mxGeometry height="136" width="225" x="6763" y="2519" as="geometry" />
         </mxCell>
         <mxCell id="EventRegistration" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;EventRegistration&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- eventId: int&lt;br&gt;- userId: int&lt;br&gt;- ticketCode: String&lt;br&gt;- attended: boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="110" width="225" x="7205" y="2525" as="geometry" />
+          <mxGeometry height="110" width="225" x="7205" y="2527" as="geometry" />
         </mxCell>
         <mxCell id="AttendeeNotificationObserver" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AttendeeNotificationObserver&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- subject: EventSubject&lt;br&gt;- notifier: Notifier&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ update(event, msg)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="92" width="240" x="5723" y="2741" as="geometry" />
+          <mxGeometry height="92" width="240" x="5714" y="2724" as="geometry" />
         </mxCell>
         <mxCell id="LogObserver" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;LogObserver&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- subject: EventSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ update(event, msg)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="6025" y="2741" as="geometry" />
+          <mxGeometry height="78" width="225" x="6018" y="2767" as="geometry" />
         </mxCell>
         <mxCell id="PlannedState" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;PlannedState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- event: Event&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ open()&lt;br&gt;+ start()&lt;br&gt;+ complete()&lt;br&gt;+ register()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="6320" y="2741" as="geometry" />
+          <mxGeometry height="120" width="225" x="6311" y="2760" as="geometry" />
         </mxCell>
         <mxCell id="OpenState" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;OpenState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- event: Event&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ open()&lt;br&gt;+ start()&lt;br&gt;+ complete()&lt;br&gt;+ register()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="6615" y="2741" as="geometry" />
+          <mxGeometry height="120" width="225" x="6612" y="2761" as="geometry" />
         </mxCell>
         <mxCell id="OngoingState" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;OngoingState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- event: Event&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ open()&lt;br&gt;+ start()&lt;br&gt;+ complete()&lt;br&gt;+ register()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="6910" y="2741" as="geometry" />
+          <mxGeometry height="120" width="225" x="6884" y="2725" as="geometry" />
         </mxCell>
         <mxCell id="CompletedState" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CompletedState&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- event: Event&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ open()&lt;br&gt;+ start()&lt;br&gt;+ complete()&lt;br&gt;+ register()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="7205" y="2741" as="geometry" />
+          <mxGeometry height="120" width="225" x="7212" y="2739" as="geometry" />
         </mxCell>
         <mxCell id="VolunteerService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;VolunteerService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ addVolunteer(data): Volunteer&lt;br&gt;+ updateVolunteer(id, data)&lt;br&gt;+ deleteVolunteer(id)&lt;br&gt;+ becomeVolunteer(userId, name, phone, skills, prefs): Volunteer&lt;br&gt;+ assign(volId, eventId, task): VolunteerAssignment&lt;br&gt;+ volunteerForEvent(volId, eventId, task): VolunteerAssignment&lt;br&gt;+ unassign(assignmentId)&lt;br&gt;+ logHours(assignmentId, hours)&lt;br&gt;+ getCertificate(volId): Certificate&lt;/p&gt;" vertex="1">
-          <mxGeometry height="190" width="275" x="7890" y="2129" as="geometry" />
+          <mxGeometry height="190" width="275" x="7909" y="2135" as="geometry" />
         </mxCell>
         <mxCell id="VolunteerAssignment" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;VolunteerAssignment&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- volunteerId: int&lt;br&gt;- eventId: int&lt;br&gt;- task: String&lt;br&gt;- hours: int&lt;/p&gt;" vertex="1">
-          <mxGeometry height="110" width="225" x="7620" y="2371" as="geometry" />
+          <mxGeometry height="110" width="225" x="7638" y="2387" as="geometry" />
         </mxCell>
         <mxCell id="Volunteer" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Volunteer&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- userId: int&lt;br&gt;- name: String&lt;br&gt;- phone: String&lt;br&gt;- skills: List&amp;lt;Skill&amp;gt;&lt;br&gt;- preferredTypes: List&amp;lt;EventType&amp;gt;&lt;br&gt;- available: boolean&lt;br&gt;- totalHours: int&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ isQualifiedFor(e: Event): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="176" width="225" x="7915" y="2371" as="geometry" />
+          <mxGeometry height="176" width="225" x="7901" y="2395" as="geometry" />
         </mxCell>
         <mxCell id="Certificate" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Certificate&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;u&gt;+ REQUIRED_HOURS: int = 20&lt;/u&gt;&lt;br&gt;- volunteerId: int&lt;br&gt;- hours: int&lt;br&gt;- issueDate: Date&lt;/p&gt;" vertex="1">
-          <mxGeometry height="96" width="225" x="8210" y="2371" as="geometry" />
+          <mxGeometry height="96" width="225" x="8214" y="2372" as="geometry" />
         </mxCell>
         <mxCell id="BeneficiaryService" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;BeneficiaryService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- policy: SharePolicy&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ addBeneficiary(data): Beneficiary&lt;br&gt;+ updateBeneficiary(id, data)&lt;br&gt;+ deleteBeneficiary(id)&lt;br&gt;+ setPolicy(p: SharePolicy)&lt;br&gt;+ shareAid(item, quantity): List&amp;lt;Aid&amp;gt;&lt;br&gt;+ giveAid(beneficiaryId, item, quantity): Aid&lt;br&gt;+ history(beneficiaryId): List&amp;lt;Aid&amp;gt;&lt;br&gt;+ canReceive(benId, needType): boolean&lt;br&gt;+ addImpactNote(program, note, rating)&lt;br&gt;+ impactSummary(): String&lt;/p&gt;" vertex="1">
-          <mxGeometry height="204" width="270" x="8897" y="2129" as="geometry" />
+          <mxGeometry height="204" width="270" x="8914" y="2143" as="geometry" />
         </mxCell>
         <mxCell id="Aid" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Aid&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- beneficiaryId: int&lt;br&gt;- item: String&lt;br&gt;- quantity: int&lt;br&gt;- date: Date&lt;/p&gt;" vertex="1">
-          <mxGeometry height="110" width="225" x="8625" y="2413" as="geometry" />
+          <mxGeometry height="110" width="225" x="8609" y="2414" as="geometry" />
         </mxCell>
         <mxCell id="Beneficiary" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;Beneficiary&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- name: String&lt;br&gt;- familySize: int&lt;br&gt;- needType: NeedType&lt;br&gt;- needLevel: int&lt;br&gt;- registeredOn: Date&lt;/p&gt;" vertex="1">
-          <mxGeometry height="124" width="225" x="8920" y="2413" as="geometry" />
+          <mxGeometry height="124" width="225" x="8914" y="2420" as="geometry" />
         </mxCell>
         <mxCell id="SharePolicy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;SharePolicy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ share(people, total): Map&lt;/p&gt;" vertex="1">
-          <mxGeometry height="94" width="225" x="9215" y="2413" as="geometry" />
+          <mxGeometry height="94" width="225" x="9207" y="2418" as="geometry" />
         </mxCell>
         <mxCell id="ImpactNote" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ImpactNote&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- id: int&lt;br&gt;- program: String&lt;br&gt;- note: String&lt;br&gt;- rating: int&lt;br&gt;- date: Date&lt;/p&gt;" vertex="1">
-          <mxGeometry height="110" width="225" x="9510" y="2413" as="geometry" />
+          <mxGeometry height="110" width="225" x="9508" y="2406" as="geometry" />
         </mxCell>
         <mxCell id="EqualPolicy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;EqualPolicy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ share(people, total): Map&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="8920" y="2617" as="geometry" />
+          <mxGeometry height="78" width="225" x="8902" y="2616" as="geometry" />
         </mxCell>
         <mxCell id="ByNeedPolicy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ByNeedPolicy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ share(people, total): Map&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="9215" y="2617" as="geometry" />
+          <mxGeometry height="78" width="225" x="9219" y="2618" as="geometry" />
         </mxCell>
         <mxCell id="FifoPolicy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FifoPolicy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ share(people, total): Map&lt;/p&gt;" vertex="1">
-          <mxGeometry height="78" width="225" x="9510" y="2617" as="geometry" />
+          <mxGeometry height="78" width="225" x="9520" y="2617" as="geometry" />
         </mxCell>
         <mxCell id="DatabaseManager" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;&amp;lt;&amp;lt;singleton&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;DatabaseManager&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;u&gt;- INSTANCE: DatabaseManager&lt;/u&gt;&lt;br&gt;- connection: Connection&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- DatabaseManager()&lt;br&gt;&lt;u&gt;+ getInstance(): DatabaseManager&lt;/u&gt;&lt;br&gt;+ getConnection(): Connection&lt;/p&gt;" vertex="1">
-          <mxGeometry height="136" width="225" x="5228" y="3136" as="geometry" />
+          <mxGeometry height="136" width="225" x="5093" y="3139" as="geometry" />
         </mxCell>
-        <mxCell id="c38" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.2075;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1250;entryDx=0;entryDy=0;entryPerimeter=0;" target="ClientPortalView" value="">
+        <mxCell id="c38" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.2313;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1378;entryDx=0;entryDy=0;entryPerimeter=0;" target="ClientPortalView" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c39" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2075;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1250;entryDx=0;entryDy=0;entryPerimeter=0;" target="AdminView" value="">
+        <mxCell id="c39" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2157;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.0862;entryDx=0;entryDy=0;entryPerimeter=0;" target="AdminView" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c40" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c40" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4182;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5289;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c41" edge="1" parent="1" source="AppController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=1.0000;exitY=0.2821;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2340;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c41" edge="1" parent="1" source="AppController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=1.0000;exitY=0.3228;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1945;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c56" edge="1" parent="1" source="CommandManager" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2391;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2037;entryDx=0;entryDy=0;entryPerimeter=0;" target="Command" value="">
+        <mxCell id="c56" edge="1" parent="1" source="CommandManager" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.1936;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2084;entryDx=0;entryDy=0;entryPerimeter=0;" target="Command" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c59" edge="1" parent="1" source="AssignVolunteerCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Command" value="">
+        <mxCell id="c59" edge="1" parent="1" source="AssignVolunteerCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4222;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3700;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Command" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c60" edge="1" parent="1" source="GiveAidCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Command" value="">
+        <mxCell id="c60" edge="1" parent="1" source="GiveAidCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4631;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6483;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Command" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="8172" y="1436" />
-              <mxPoint x="7878" y="1436" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c64" edge="1" parent="1" source="AssignVolunteerCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="VolunteerService" value="">
+        <mxCell id="c64" edge="1" parent="1" source="AssignVolunteerCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4499;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.1409;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="VolunteerService" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="7878" y="1990" />
-              <mxPoint x="7945" y="1990" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="7876" y="1983" /><mxPoint x="7948" y="1983" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c67" edge="1" parent="1" source="GiveAidCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="BeneficiaryService" value="">
+        <mxCell id="c67" edge="1" parent="1" source="GiveAidCommand" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5699;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2356;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="BeneficiaryService" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="8172" y="1968" />
-              <mxPoint x="8951" y="1968" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="8178" y="1988" /><mxPoint x="8978" y="1988" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c70" edge="1" parent="1" source="DonationReport" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
+        <mxCell id="c70" edge="1" parent="1" source="DonationReport" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.4172;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2463;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4518" y="1492" />
-              <mxPoint x="4812" y="1492" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c71" edge="1" parent="1" source="VolunteerReport" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
+        <mxCell id="c71" edge="1" parent="1" source="VolunteerReport" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5063;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5242;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c72" edge="1" parent="1" source="ImpactReport" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
+        <mxCell id="c72" edge="1" parent="1" source="ImpactReport" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5203;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7365;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5108" y="1492" />
-              <mxPoint x="4812" y="1492" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c73" edge="1" parent="1" source="AuthService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2075;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1833;entryDx=0;entryDy=0;entryPerimeter=0;" target="SessionManager" value="">
+        <mxCell id="c73" edge="1" parent="1" source="AuthService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1543;entryDx=0;entryDy=0;entryPerimeter=0;" target="SessionManager" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c74" edge="1" parent="1" source="SessionManager" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="User" value="">
+        <mxCell id="c74" edge="1" parent="1" source="SessionManager" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4477;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5749;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="User" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c76" edge="1" parent="1" source="AuthService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2604;entryDx=0;entryDy=0;entryPerimeter=0;" target="User" value="">
+        <mxCell id="c76" edge="1" parent="1" source="AuthService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5710;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.3196;entryDx=0;entryDy=0;entryPerimeter=0;" target="User" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5572" y="1513" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5561" y="1491" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c86" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.0000;exitY=0.1642;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1594;entryDx=0;entryDy=0;entryPerimeter=0;" target="Payment" value="">
+        <mxCell id="c86" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.0000;exitY=0.1357;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1170;entryDx=0;entryDy=0;entryPerimeter=0;" target="Payment" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c87" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentGateway" value="">
+        <mxCell id="c87" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5495;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5170;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentGateway" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c89" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.2000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
+        <mxCell id="c89" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.1903;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5011;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="990" y="2307" />
-              <mxPoint x="468" y="2307" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="982" y="2294" /><mxPoint x="472" y="2294" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c91" edge="1" parent="1" source="CashPaymentMethod" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
+        <mxCell id="c91" edge="1" parent="1" source="CashPaymentMethod" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5302;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2709;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="172" y="2509" />
-              <mxPoint x="468" y="2509" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c92" edge="1" parent="1" source="CardPaymentMethod" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
+        <mxCell id="c92" edge="1" parent="1" source="CardPaymentMethod" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5871;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5014;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c93" edge="1" parent="1" source="WalletPaymentMethod" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
+        <mxCell id="c93" edge="1" parent="1" source="WalletPaymentMethod" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4549;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7298;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentMethod" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="762" y="2509" />
-              <mxPoint x="468" y="2509" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c94" edge="1" parent="1" source="FakePaymentGatewayAdapter" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentGateway" value="">
+        <mxCell id="c94" edge="1" parent="1" source="FakePaymentGatewayAdapter" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5835;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5217;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentGateway" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c95" edge="1" parent="1" source="FakePaymentGatewayAdapter" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="FakePaymentProvider" value="">
+        <mxCell id="c95" edge="1" parent="1" source="FakePaymentGatewayAdapter" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4286;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5374;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="FakePaymentProvider" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c97" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.1642;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1250;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationService" value="">
+        <mxCell id="c97" edge="1" parent="1" source="PaymentService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2053;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1440;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c98" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
+        <mxCell id="c98" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5629;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5214;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="3242" y="2359" />
-              <mxPoint x="1768" y="2359" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="3266" y="2338" /><mxPoint x="1787" y="2338" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c99" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donor" value="">
+        <mxCell id="c99" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5629;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5663;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donor" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="3266" y="2338" /><mxPoint x="3234" y="2338" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c103" edge="1" parent="1" source="Donor" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.1702;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.2087;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c103" edge="1" parent="1" source="Donor" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.2000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1341;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
+        <mxCell id="c106" edge="1" parent="1" source="OnlineDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.4859;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2579;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c107" edge="1" parent="1" source="CheckDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5152;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5268;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c106" edge="1" parent="1" source="OnlineDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
+        <mxCell id="c108" edge="1" parent="1" source="InKindDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5783;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7768;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1472" y="2603" />
-              <mxPoint x="1768" y="2603" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c107" edge="1" parent="1" source="CheckDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
+        <mxCell id="c109" edge="1" parent="1" source="OnlineDonation" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.4270;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7336;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c110" edge="1" parent="1" source="CheckDonation" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5870;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4616;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c108" edge="1" parent="1" source="InKindDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationCreator" value="">
+        <mxCell id="c111" edge="1" parent="1" source="InKindDonation" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.4576;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2842;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2062" y="2603" />
-              <mxPoint x="1768" y="2603" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c109" edge="1" parent="1" source="OnlineDonation" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
+        <mxCell id="c112" edge="1" parent="1" source="InKindDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.4439;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5873;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="InKindDonation" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2948" y="2603" />
-              <mxPoint x="2652" y="2603" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="2032" y="2777" /><mxPoint x="2345" y="2777" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c110" edge="1" parent="1" source="CheckDonation" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
+        <mxCell id="c113" edge="1" parent="1" source="CheckDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.4433;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5791;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="CheckDonation" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1737" y="2797" /><mxPoint x="2676" y="2797" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c114" edge="1" parent="1" source="OnlineDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.5068;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5446;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="OnlineDonation" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1475" y="2819" /><mxPoint x="2967" y="2819" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c115" edge="1" parent="1" source="BasicReceipt" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.4397;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3558;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c116" edge="1" parent="1" source="ReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.4502;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6893;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c117" edge="1" parent="1" source="ReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.7685;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.4836;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="4192" y="2433" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c119" edge="1" parent="1" source="TaxReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5263;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4945;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReceiptDecorator" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="4143" y="2786" /><mxPoint x="4130" y="2786" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c120" edge="1" parent="1" source="ThankYouReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5554;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4945;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReceiptDecorator" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="4411" y="2786" /><mxPoint x="4130" y="2786" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c126" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.1338;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1894;entryDx=0;entryDy=0;entryPerimeter=0;" target="Notifier" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c111" edge="1" parent="1" source="InKindDonation" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Donation" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2358" y="2603" />
-              <mxPoint x="2652" y="2603" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c112" edge="1" parent="1" source="InKindDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="InKindDonation" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2062" y="2783" />
-              <mxPoint x="2358" y="2783" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c113" edge="1" parent="1" source="CheckDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="CheckDonation" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1768" y="2805" />
-              <mxPoint x="2652" y="2805" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c114" edge="1" parent="1" source="OnlineDonationCreator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="OnlineDonation" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1472" y="2827" />
-              <mxPoint x="2948" y="2827" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c115" edge="1" parent="1" source="BasicReceipt" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="3538" y="2603" />
-              <mxPoint x="3832" y="2603" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c116" edge="1" parent="1" source="ReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4128" y="2603" />
-              <mxPoint x="3832" y="2603" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c117" edge="1" parent="1" source="ReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.8000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4195" y="2446" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c119" edge="1" parent="1" source="TaxReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReceiptDecorator" value="">
+        <mxCell id="c127" edge="1" parent="1" source="Notifier" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.4248;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5068;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c120" edge="1" parent="1" source="ThankYouReceiptDecorator" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReceiptDecorator" value="">
+        <mxCell id="c129" edge="1" parent="1" source="Notifier" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.8410;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5504;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Message" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4422" y="2803" />
-              <mxPoint x="4128" y="2803" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5216" y="2275" /><mxPoint x="5445" y="2275" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c126" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.1250;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2075;entryDx=0;entryDy=0;entryPerimeter=0;" target="Notifier" value="">
+        <mxCell id="c130" edge="1" parent="1" source="EmailStrategy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5413;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2445;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c131" edge="1" parent="1" source="SmsStrategy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4915;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5350;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c127" edge="1" parent="1" source="Notifier" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
+        <mxCell id="c132" edge="1" parent="1" source="SocialStrategy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4837;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7556;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c133" edge="1" parent="1" source="EventService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.0000;exitY=0.1310;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1437;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventSubject" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c129" edge="1" parent="1" source="Notifier" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=0.8500;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Message" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5211" y="2275" />
-              <mxPoint x="5427" y="2275" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c130" edge="1" parent="1" source="EmailStrategy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4837" y="2465" />
-              <mxPoint x="5133" y="2465" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c131" edge="1" parent="1" source="SmsStrategy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
+        <mxCell id="c134" edge="1" parent="1" source="EventService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.1116;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1397;entryDx=0;entryDy=0;entryPerimeter=0;" target="Event" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c132" edge="1" parent="1" source="SocialStrategy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NotificationStrategy" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5427" y="2465" />
-              <mxPoint x="5133" y="2465" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c133" edge="1" parent="1" source="EventService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.0000;exitY=0.0948;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1803;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventSubject" value="">
+        <mxCell id="c135" edge="1" parent="1" source="EventService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.4314;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5087;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventObserver" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c134" edge="1" parent="1" source="EventService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.0948;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.0696;entryDx=0;entryDy=0;entryPerimeter=0;" target="Event" value="">
+        <mxCell id="c137" edge="1" parent="1" source="Event" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.4724;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5129;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c135" edge="1" parent="1" source="EventService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventObserver" value="">
+        <mxCell id="c139" edge="1" parent="1" source="PlannedState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4423;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2100;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c140" edge="1" parent="1" source="OpenState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5165;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4270;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c141" edge="1" parent="1" source="OngoingState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5210;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5913;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c142" edge="1" parent="1" source="CompletedState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4829;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7654;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c143" edge="1" parent="1" source="AttendeeNotificationObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4746;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3053;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventObserver" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c144" edge="1" parent="1" source="LogObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4623;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6345;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventObserver" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c137" edge="1" parent="1" source="Event" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+        <mxCell id="c145" edge="1" parent="1" source="AttendeeNotificationObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.2034;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3157;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventSubject" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c139" edge="1" parent="1" source="PlannedState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+        <mxCell id="c146" edge="1" parent="1" source="EventRegistration" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5290;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.7807;entryDx=0;entryDy=0;entryPerimeter=0;" target="Event" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6433" y="2701" />
-              <mxPoint x="6875" y="2701" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="7324" y="2394" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c140" edge="1" parent="1" source="OpenState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
+        <mxCell id="c149" edge="1" parent="1" source="AttendeeNotificationObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.3859;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1752;entryDx=0;entryDy=0;entryPerimeter=0;" target="Notifier" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6727" y="2701" />
-              <mxPoint x="6875" y="2701" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5616" y="2760" /><mxPoint x="5616" y="2124" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c141" edge="1" parent="1" source="OngoingState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="7023" y="2701" />
-              <mxPoint x="6875" y="2701" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c142" edge="1" parent="1" source="CompletedState" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventState" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="7317" y="2701" />
-              <mxPoint x="6875" y="2701" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c143" edge="1" parent="1" source="AttendeeNotificationObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventObserver" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5843" y="2701" />
-              <mxPoint x="6137" y="2701" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c144" edge="1" parent="1" source="LogObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventObserver" value="">
+        <mxCell id="c150" edge="1" parent="1" source="VolunteerService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4959;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4832;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Volunteer" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c145" edge="1" parent="1" source="AttendeeNotificationObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.2500;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2500;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventSubject" value="">
+        <mxCell id="c151" edge="1" parent="1" source="VolunteerService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.2194;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4132;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="VolunteerAssignment" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c152" edge="1" parent="1" source="VolunteerService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.7347;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5856;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Certificate" value="">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell>
+        <mxCell id="c153" edge="1" parent="1" source="VolunteerAssignment" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.4280;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.1940;entryDx=0;entryDy=0;entryPerimeter=0;" target="Volunteer" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c146" edge="1" parent="1" source="EventRegistration" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.7500;entryDx=0;entryDy=0;entryPerimeter=0;" target="Event" value="">
+        <mxCell id="c156" edge="1" parent="1" source="VolunteerAssignment" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.2173;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.3058;entryDx=0;entryDy=0;entryPerimeter=0;" target="Event" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="7317" y="2366" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="7531" y="2411" /><mxPoint x="7531" y="2243" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c149" edge="1" parent="1" source="AttendeeNotificationObserver" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.4348;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.2075;entryDx=0;entryDy=0;entryPerimeter=0;" target="Notifier" value="">
+        <mxCell id="c159" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5170;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4416;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Aid" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5635" y="2781" />
-              <mxPoint x="5635" y="2151" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="9054" y="2385" /><mxPoint x="8709" y="2385" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c150" edge="1" parent="1" source="VolunteerService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Volunteer" value="">
+        <mxCell id="c160" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5170;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4494;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Beneficiary" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="9054" y="2385" /><mxPoint x="9015" y="2385" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c161" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.6259;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5778;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="9083" y="2384" /><mxPoint x="9337" y="2384" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c163" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.9300;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4564;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ImpactNote" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="9165" y="2375" /><mxPoint x="9611" y="2375" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c164" edge="1" parent="1" source="Aid" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.2953;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.3790;entryDx=0;entryDy=0;entryPerimeter=0;" target="Beneficiary" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c151" edge="1" parent="1" source="VolunteerService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="VolunteerAssignment" value="">
+        <mxCell id="c167" edge="1" parent="1" source="EqualPolicy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5642;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5471;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="8027" y="2331" />
-              <mxPoint x="7733" y="2331" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="9029" y="2585" /><mxPoint x="9330" y="2585" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c152" edge="1" parent="1" source="VolunteerService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Certificate" value="">
+        <mxCell id="c168" edge="1" parent="1" source="ByNeedPolicy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5346;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5471;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="9339" y="2585" /><mxPoint x="9330" y="2585" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="c169" edge="1" parent="1" source="FifoPolicy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4650;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5471;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="8027" y="2331" />
-              <mxPoint x="8323" y="2331" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c153" edge="1" parent="1" source="VolunteerAssignment" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.3636;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.2273;entryDx=0;entryDy=0;entryPerimeter=0;" target="Volunteer" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="c156" edge="1" parent="1" source="VolunteerAssignment" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.2000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.3000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Event" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="7525" y="2393" />
-              <mxPoint x="7525" y="2224" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c159" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Aid" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="9033" y="2373" />
-              <mxPoint x="8737" y="2373" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c160" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Beneficiary" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="c161" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.6500;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="9073" y="2373" />
-              <mxPoint x="9327" y="2373" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c163" edge="1" parent="1" source="BeneficiaryService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.9500;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ImpactNote" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="9154" y="2355" />
-              <mxPoint x="9623" y="2355" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c164" edge="1" parent="1" source="Aid" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.3226;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.3226;entryDx=0;entryDy=0;entryPerimeter=0;" target="Beneficiary" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="c167" edge="1" parent="1" source="EqualPolicy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="9033" y="2577" />
-              <mxPoint x="9327" y="2577" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="c168" edge="1" parent="1" source="ByNeedPolicy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="c169" edge="1" parent="1" source="FifoPolicy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SharePolicy" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="9623" y="2577" />
-              <mxPoint x="9327" y="2577" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="9624" y="2585" /><mxPoint x="9330" y="2585" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="c170" parent="1" style="text;html=1;fontSize=30;align=left;verticalAlign=middle;" value="&lt;b&gt;Resala Charity System: Class Diagram&lt;/b&gt;" vertex="1">
           <mxGeometry height="60" width="1400" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="c81" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventType" value="">
+        <mxCell id="c81" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.2400;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4691;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventType" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6725" y="1748" />
-              <mxPoint x="6282" y="1748" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c82" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Skill" value="">
+        <mxCell id="c82" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4168;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5540;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Skill" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6725" y="1748" />
-              <mxPoint x="6578" y="1748" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c83" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NeedType" value="">
+        <mxCell id="c83" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5878;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4634;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="NeedType" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6725" y="1748" />
-              <mxPoint x="6872" y="1748" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="c84" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ActivityLog" value="">
+        <mxCell id="c84" edge="1" parent="1" source="AdminService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.8171;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5735;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ActivityLog" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6725" y="1748" />
-              <mxPoint x="7168" y="1748" />
-            </Array>
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
         <mxCell id="ControllerProxy" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ControllerProxy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- real: Controller&lt;br&gt;- session: SessionManager&lt;br&gt;- adminOnly: List&amp;lt;String&amp;gt;&lt;br&gt;- noLoginNeeded: List&amp;lt;String&amp;gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="5522" y="441" as="geometry" />
+          <mxGeometry height="120" width="225" x="5522" y="455" as="geometry" />
         </mxCell>
         <mxCell id="c200" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;PROXY&lt;/b&gt;" vertex="1">
-          <mxGeometry height="28" width="190" x="5522" y="565" as="geometry" />
+          <mxGeometry height="28" width="190" x="5529" y="582" as="geometry" />
         </mxCell>
         <mxCell id="ModelSubject" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ModelSubject&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- observers: List&amp;lt;ModelObserver&amp;gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ registerObserver(o: ModelObserver)&lt;br&gt;+ notifyObservers()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="92" width="225" x="5818" y="441" as="geometry" />
+          <mxGeometry height="92" width="225" x="5802" y="429" as="geometry" />
         </mxCell>
-        <mxCell id="c43" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.8500;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2756;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ModelObserver" value="">
+        <mxCell id="c43" edge="1" parent="1" source="MainWindow" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.8737;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2367;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ModelObserver" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5419" y="401" />
-              <mxPoint x="5880" y="401" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5427" y="404" /><mxPoint x="5888" y="404" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c44" edge="1" parent="1" source="ModelSubject" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.7644;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7644;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ModelObserver" value="">
+        <mxCell id="c44" edge="1" parent="1" source="ModelSubject" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.8364;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7003;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ModelObserver" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c201" edge="1" parent="1" source="AppController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3467;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ControllerProxy" value="">
+        <mxCell id="c201" edge="1" parent="1" source="AppController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5853;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3029;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ControllerProxy" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5045" y="421" />
-              <mxPoint x="5600" y="421" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5078" y="415" /><mxPoint x="5590" y="415" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c202" edge="1" parent="1" source="AppController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ModelSubject" value="">
+        <mxCell id="c202" edge="1" parent="1" source="AppController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.4296;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5296;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ModelSubject" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5045" y="605" />
-              <mxPoint x="5930" y="605" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5043" y="625" /><mxPoint x="5921" y="625" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c203" edge="1" parent="1" source="ControllerProxy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.0000;exitY=0.1167;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1489;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c203" edge="1" parent="1" source="ControllerProxy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.0000;exitY=0.1635;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.1157;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c204" edge="1" parent="1" source="ControllerProxy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.5333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.6809;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c204" edge="1" parent="1" source="ControllerProxy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.5488;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.7549;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c205" edge="1" parent="1" source="ControllerProxy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.8800;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SessionManager" value="">
+        <mxCell id="c205" edge="1" parent="1" source="ControllerProxy" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.9189;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5397;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="SessionManager" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5720" y="1250" />
-              <mxPoint x="5867" y="1250" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5729" y="1232" /><mxPoint x="5856" y="1232" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="DonationController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;DonationController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- donations: DonationFacade&lt;br&gt;- session: SessionManager&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="2252" y="700" as="geometry" />
+          <mxGeometry height="106" width="225" x="2278" y="719" as="geometry" />
         </mxCell>
-        <mxCell id="c210" edge="1" parent="1" source="DonationController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c210" edge="1" parent="1" source="DonationController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4327;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2364" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="2375" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="ReportController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;ReportController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- donations: DonationService&lt;br&gt;- volunteers: VolunteerService&lt;br&gt;- beneficiaries: BeneficiaryService&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;br&gt;- reportFor(type): ReportGenerator&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="4700" y="700" as="geometry" />
+          <mxGeometry height="120" width="225" x="4716" y="672" as="geometry" />
         </mxCell>
-        <mxCell id="c211" edge="1" parent="1" source="ReportController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c211" edge="1" parent="1" source="ReportController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4920;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="4812" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="4827" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="AccountController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AccountController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- auth: AuthService&lt;br&gt;- notifier: Notifier&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="106" width="225" x="5460" y="700" as="geometry" />
+          <mxGeometry height="106" width="225" x="5463" y="697" as="geometry" />
         </mxCell>
-        <mxCell id="c212" edge="1" parent="1" source="AccountController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c212" edge="1" parent="1" source="AccountController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5738;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5572" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5592" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="EventController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;EventController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- events: EventService&lt;br&gt;- notifier: Notifier&lt;br&gt;- session: SessionManager&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="5962" y="700" as="geometry" />
+          <mxGeometry height="120" width="225" x="5929" y="680" as="geometry" />
         </mxCell>
-        <mxCell id="c213" edge="1" parent="1" source="EventController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c213" edge="1" parent="1" source="EventController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5440;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6074" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="6052" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="AdminController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;AdminController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- admin: AdminService&lt;br&gt;- auth: AuthService&lt;br&gt;- notifier: Notifier&lt;br&gt;- emailStrategy: EmailStrategy&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;/p&gt;" vertex="1">
-          <mxGeometry height="134" width="225" x="6612" y="700" as="geometry" />
+          <mxGeometry height="134" width="225" x="6607" y="668" as="geometry" />
         </mxCell>
-        <mxCell id="c214" edge="1" parent="1" source="AdminController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c214" edge="1" parent="1" source="AdminController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4897;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="6724" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="6717" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="VolunteerController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;VolunteerController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- volunteers: VolunteerService&lt;br&gt;- commands: CommandManager&lt;br&gt;- session: SessionManager&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;br&gt;+ clearUndo()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="134" width="225" x="7915" y="700" as="geometry" />
+          <mxGeometry height="134" width="225" x="7912" y="673" as="geometry" />
         </mxCell>
-        <mxCell id="c215" edge="1" parent="1" source="VolunteerController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c215" edge="1" parent="1" source="VolunteerController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.4282;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="8027" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="8008" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="BeneficiaryController" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;BeneficiaryController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- beneficiaries: BeneficiaryService&lt;br&gt;- commands: CommandManager&lt;br&gt;- model: ModelSubject&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ handle(action: String, input: Map)&lt;br&gt;+ clearUndo()&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="225" x="8921" y="700" as="geometry" />
+          <mxGeometry height="120" width="225" x="8916" y="666" as="geometry" />
         </mxCell>
-        <mxCell id="c216" edge="1" parent="1" source="BeneficiaryController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
+        <mxCell id="c216" edge="1" parent="1" source="BeneficiaryController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=block;endFill=0;endSize=12;dashed=1;exitX=0.5001;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5116;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Controller" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="9033" y="640" />
-              <mxPoint x="5340" y="640" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="9029" y="634" /><mxPoint x="5335" y="634" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c220" edge="1" parent="1" source="DonationController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationFacade" value="">
+        <mxCell id="c220" edge="1" parent="1" source="DonationController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5627;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4209;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationFacade" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c221" edge="1" parent="1" source="ReportController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
+        <mxCell id="c221" edge="1" parent="1" source="ReportController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4363;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4357;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="ReportGenerator" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c222" edge="1" parent="1" source="AccountController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="AuthService" value="">
+        <mxCell id="c222" edge="1" parent="1" source="AccountController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5574;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5228;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="AuthService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c223" edge="1" parent="1" source="AccountController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.0000;exitY=0.7547;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Notifier" value="">
+        <mxCell id="c223" edge="1" parent="1" source="AccountController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.7443;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5794;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Notifier" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="5340" y="780" />
-              <mxPoint x="5340" y="2009" />
-              <mxPoint x="5133" y="2009" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="5351" y="776" /><mxPoint x="5351" y="1999" /><mxPoint x="5157" y="1999" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c224" edge="1" parent="1" source="EventController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.5022;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2667;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventService" value="">
+        <mxCell id="c224" edge="1" parent="1" source="EventController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4929;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3057;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="EventService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c225" edge="1" parent="1" source="AdminController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="AdminService" value="">
+        <mxCell id="c225" edge="1" parent="1" source="AdminController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4525;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4794;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="AdminService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c226" edge="1" parent="1" source="VolunteerController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.4978;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4982;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="VolunteerService" value="">
+        <mxCell id="c226" edge="1" parent="1" source="VolunteerController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4945;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4523;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="VolunteerService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c227" edge="1" parent="1" source="VolunteerController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.2000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3556;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="CommandManager" value="">
+        <mxCell id="c227" edge="1" parent="1" source="VolunteerController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.1823;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3059;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="CommandManager" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="7960" y="1245" />
-              <mxPoint x="7550" y="1245" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="7953" y="1258" /><mxPoint x="7512" y="1258" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c228" edge="1" parent="1" source="BeneficiaryController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4978;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5037;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="BeneficiaryService" value="">
+        <mxCell id="c228" edge="1" parent="1" source="BeneficiaryController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.4644;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4471;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="BeneficiaryService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c229" edge="1" parent="1" source="BeneficiaryController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.1733;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7111;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="CommandManager" value="">
+        <mxCell id="c229" edge="1" parent="1" source="BeneficiaryController" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;startArrow=diamondThin;startFill=0;startSize=16;endArrow=open;endFill=0;endSize=10;exitX=0.1863;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7687;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="CommandManager" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="8960" y="1262" />
-              <mxPoint x="7630" y="1262" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="8958" y="1248" /><mxPoint x="7616" y="1248" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="DonationFacade" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;DonationFacade&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- donations: DonationService&lt;br&gt;- payments: PaymentService&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;+ donate(type, data): Donation&lt;br&gt;+ pay(donationId, method, details): Payment&lt;br&gt;+ receipt(donationId, tax, thanks): Receipt&lt;br&gt;+ yearlyStatement(donorId, year): String&lt;br&gt;+ paymentHistory(): List&amp;lt;Payment&amp;gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="148" width="240" x="2245" y="2180" as="geometry" />
+          <mxGeometry height="148" width="240" x="2237" y="2150" as="geometry" />
         </mxCell>
         <mxCell id="c230" parent="1" style="text;html=1;whiteSpace=wrap;align=right;verticalAlign=middle;fontSize=18;fontColor=#b85450;" value="&lt;b&gt;FACADE&lt;/b&gt;" vertex="1">
-          <mxGeometry height="28" width="270" x="1965" y="2244" as="geometry" />
+          <mxGeometry height="28" width="270" x="1951.0" y="2218" as="geometry" />
         </mxCell>
-        <mxCell id="c231" edge="1" parent="1" source="DonationFacade" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.4730;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.7469;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationService" value="">
+        <mxCell id="c231" edge="1" parent="1" source="DonationFacade" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=1.0000;exitY=0.4453;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.7007;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c232" edge="1" parent="1" source="DonationFacade" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.1351;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.5299;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentService" value="">
+        <mxCell id="c232" edge="1" parent="1" source="DonationFacade" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.0000;exitY=0.1917;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000;entryY=0.4848;entryDx=0;entryDy=0;entryPerimeter=0;" target="PaymentService" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c100" edge="1" parent="1" source="DonationFacade" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;jumpStyle=arc;jumpSize=14;exitX=0.8125;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
+        <mxCell id="c100" edge="1" parent="1" source="DonationFacade" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;exitX=0.8953;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5187;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="Receipt" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2440" y="2343" />
-              <mxPoint x="3832" y="2343" />
-            </Array>
-          </mxGeometry>
+            <Array as="points"><mxPoint x="2452" y="2322" /><mxPoint x="3822" y="2322" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="DonationRequest" parent="1" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor=#333333;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;DonationRequest&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;- donorId: int&lt;br&gt;- amount: double&lt;br&gt;- campaignEventId: int&lt;br&gt;- checkNumber: String&lt;br&gt;- bankName: String&lt;br&gt;- itemDescription: String&lt;br&gt;- quantity: int&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:5px;&quot;&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="148" width="240" x="3420" y="2165" as="geometry" />
+          <mxGeometry height="148" width="240" x="3433" y="2133" as="geometry" />
         </mxCell>
-        <mxCell id="c242" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=1.0000;exitY=0.7469;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5743;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationRequest" value="">
+        <mxCell id="c242" edge="1" parent="1" source="DonationService" style="edgeStyle=none;rounded=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;endSize=10;dashed=1;exitX=1.0000;exitY=0.7060;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.6463;entryDx=0;entryDy=0;entryPerimeter=0;" target="DonationRequest" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
