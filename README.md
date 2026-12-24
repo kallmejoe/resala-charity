@@ -50,7 +50,7 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 | MVC | `gui` (views), `controller` (`AppController` sends each action to a feature controller), services (model) |
 | Facade | `donation.DonationFacade` (donations, payments and receipts) |
 | Singleton | `core.DatabaseManager` |
-| Strategy | `notification`, `payment.PaymentMethod`, `beneficiary.DistributionPolicy` |
+| Strategy | `notification`, `payment.PaymentMethod`, `beneficiary.SharePolicy` |
 | Observer | `event.EventSubject`, `event.EventObserver` |
 | State | `event.EventState` |
 | Factory Method | `donation.DonationCreator` |
@@ -59,3 +59,9 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 | Command | `command.CommandManager` (undo on the Volunteers and Beneficiaries pages) |
 | Template Method | `report.ReportGenerator` |
 | Proxy | `controller.ControllerProxy` (checks login and admin before each controller) |
+
+## Report
+
+The design patterns report is `docs/report/main.pdf`. To rebuild it after editing the `.tex` files:
+`cd docs/report && latexmk -pdf main.tex`. Its pictures come from `docs/report/figures/class-diagram.pdf`,
+which is the class diagram exported from draw.io as a PDF.

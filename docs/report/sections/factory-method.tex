@@ -1,0 +1,48 @@
+\section{Factory Method}
+
+There are three kinds of donation: online, check and goods (in-kind).
+\code{DonationCreator.record()} runs the same checks for every type. It then calls
+\code{createDonation()}, which is abstract, so each subclass decides which donation
+object to build.
+
+\diagram[1.0]{factory}{Class diagram: DONATIONS $\cdot$ FACTORY METHOD.}
+
+\skeleton{an abstract creator with the shared steps and one abstract factory
+method; one concrete creator per product.}
+
+\begin{javacode}
+// factory method pattern: each subclass creates its own type of donation
+public abstract class DonationCreator {
+    public Donation record(DonationRequest data) {
+        if (data.donorId() <= 0) throw new IllegalArgumentException("Choose a donor.");
+        if (data.amount() <= 0) throw new IllegalArgumentException("Amount must be more than zero.");
+        return createDonation(data);   // the factory method
+    }
+
+    protected abstract Donation createDonation(DonationRequest data);
+}
+
+public class OnlineDonationCreator extends DonationCreator {
+    protected Donation createDonation(DonationRequest data) {
+        return new OnlineDonation(data.donorId(), data.amount(), LocalDate.now(),
+            data.campaignEventId(), ref);
+    }
+}
+
+public class CheckDonationCreator extends DonationCreator {
+    protected Donation createDonation(DonationRequest data) {
+        if (data.checkNumber() == null || data.checkNumber().isBlank())
+            throw new IllegalArgumentException("Check number is required.");
+        return new CheckDonation(data.donorId(), data.amount(), LocalDate.now(),
+            data.campaignEventId(), data.checkNumber(), bank);
+    }
+}
+
+// DonationService picks the creator by type
+private final Map<String, DonationCreator> creators = Map.of(
+    "ONLINE", new OnlineDonationCreator(),
+    "CHECK", new CheckDonationCreator(),
+    "IN_KIND", new InKindDonationCreator());
+
+Donation donation = creators.get(type).record(data);
+\end{javacode}

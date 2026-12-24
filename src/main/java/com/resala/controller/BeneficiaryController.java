@@ -3,24 +3,24 @@ package com.resala.controller;
 import com.resala.admin.NeedType;
 import com.resala.beneficiary.Beneficiary;
 import com.resala.beneficiary.BeneficiaryService;
-import com.resala.beneficiary.Distribution;
-import com.resala.beneficiary.DistributionPolicy;
+import com.resala.beneficiary.Aid;
+import com.resala.beneficiary.SharePolicy;
 import com.resala.beneficiary.ImpactNote;
 import com.resala.command.CommandManager;
-import com.resala.command.RecordDistributionCommand;
+import com.resala.command.GiveAidCommand;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-// mvc controller: families, giving aid and the distribution policy
+// mvc controller: families, giving aid and the share policy
 public class BeneficiaryController implements Controller {
 
     public static final List<String> ACTIONS = List.of("listBeneficiaries", "addBeneficiary", "updateBeneficiary",
-        "deleteBeneficiary", "giveAid", "distribute", "setPolicy", "policyName", "policies", "aidHistory",
+        "deleteBeneficiary", "giveAid", "shareAid", "setPolicy", "policyName", "policies", "aidHistory",
         "addImpactNote", "needTypes", "undoAid", "nextAidUndo");
     public static final List<String> ADMIN_ONLY = List.of("listBeneficiaries", "addBeneficiary", "updateBeneficiary",
-        "deleteBeneficiary", "giveAid", "distribute", "setPolicy", "aidHistory", "addImpactNote", "undoAid",
+        "deleteBeneficiary", "giveAid", "shareAid", "setPolicy", "aidHistory", "addImpactNote", "undoAid",
         "nextAidUndo");
 
     private final BeneficiaryService beneficiaries;
@@ -51,13 +51,13 @@ public class BeneficiaryController implements Controller {
                 model.notifyObservers();
                 return null;
             case "giveAid":
-                RecordDistributionCommand cmd = new RecordDistributionCommand(beneficiaries, Input.lng(in, "beneficiaryId"),
+                GiveAidCommand cmd = new GiveAidCommand(beneficiaries, Input.lng(in, "beneficiaryId"),
                     Input.str(in, "item"), Input.integer(in, "quantity"));
                 commands.run(cmd);
                 model.notifyObservers();
-                return cmd.getDistribution();
-            case "distribute":
-                List<Distribution> given = beneficiaries.distribute(Input.str(in, "item"), Input.integer(in, "quantity"));
+                return cmd.getAid();
+            case "shareAid":
+                List<Aid> given = beneficiaries.shareAid(Input.str(in, "item"), Input.integer(in, "quantity"));
                 model.notifyObservers();
                 return given;
             case "setPolicy":
@@ -94,8 +94,8 @@ public class BeneficiaryController implements Controller {
     }
 
     // strategy pattern: the admin picks how items are split
-    private DistributionPolicy policyNamed(String name) {
-        for (DistributionPolicy p : beneficiaries.availablePolicies()) {
+    private SharePolicy policyNamed(String name) {
+        for (SharePolicy p : beneficiaries.availablePolicies()) {
             if (p.getName().equalsIgnoreCase(name)) {
                 return p;
             }

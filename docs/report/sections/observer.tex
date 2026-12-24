@@ -1,0 +1,58 @@
+\section{Observer}
+
+When an event changes (created, opened, started, rescheduled, cancelled),
+\code{EventService} tells every registered observer.
+\code{AttendeeNotificationObserver} messages everyone with a ticket, and
+\code{LogObserver} writes a line in the activity log. Neither one is called directly.
+
+\diagram{observer}{Class diagram: EVENTS $\cdot$ OBSERVER.}
+
+\skeleton{the subject keeps a list of observers and loops over it; each observer
+registers itself and implements \code{update()}.}
+
+\begin{javacode}
+// observer pattern: observers register here
+public interface EventSubject {
+    void registerObserver(EventObserver o);
+    void removeObserver(EventObserver o);
+    void notifyObservers(Event event, String msg);
+}
+
+// observer pattern: gets told when an event changes
+public interface EventObserver {
+    void update(Event event, String msg);
+}
+
+// the subject
+public class EventService implements EventSubject {
+    private final List<EventObserver> observers = new ArrayList<>();
+
+    public void registerObserver(EventObserver o) { observers.add(o); }
+    public void removeObserver(EventObserver o) { observers.remove(o); }
+
+    public void notifyObservers(Event event, String msg) {
+        for (EventObserver o : List.copyOf(observers)) {
+            o.update(event, msg);
+        }
+    }
+
+    public void startEvent(long id) {
+        Event event = getEvent(id);
+        event.start();
+        saveStatusAndNotify(event, "The event has started.");
+    }
+}
+
+// a concrete observer
+public class AttendeeNotificationObserver implements EventObserver {
+    public AttendeeNotificationObserver(EventSubject subject, Notifier notifier, Connection conn) {
+        subject.registerObserver(this);
+    }
+
+    public void update(Event event, String msg) {
+        for (long userId : /* everyone registered */) {
+            notifier.send(userId, "[" + event.getTitle() + "] " + msg);
+        }
+    }
+}
+\end{javacode}

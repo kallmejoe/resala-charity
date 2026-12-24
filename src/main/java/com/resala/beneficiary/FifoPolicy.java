@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 // oldest families first, one item for each family member
-public class FifoPolicy implements DistributionPolicy {
+public class FifoPolicy implements SharePolicy {
 
     @Override
-    public Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total) {
+    public Map<Beneficiary, Integer> share(List<Beneficiary> people, int total) {
         List<Beneficiary> queue = new ArrayList<>(people);
         queue.sort((a, b) -> {
             int byDate = a.getRegisteredOn().compareTo(b.getRegisteredOn());

@@ -1,6 +1,6 @@
 package com.resala;
 
-import com.resala.admin.AuditLog;
+import com.resala.admin.ActivityLog;
 import com.resala.admin.NeedType;
 import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
@@ -86,8 +86,8 @@ class StoryTest {
         call("login", "username", "admin", "password", "admin");
         call("updateEvent", "id", event.getId(), "title", event.getTitle(), "date", LocalDate.now().plusDays(6),
             "location", "Giza", "capacity", "30");
-        List<AuditLog> audit = call("auditLog");
-        assertTrue(audit.stream().anyMatch(a -> a.action().contains("date changed")));
+        List<ActivityLog> log = call("activityLog");
+        assertTrue(log.stream().anyMatch(a -> a.action().contains("date changed")));
         call("startEvent", "id", event.getId());
         call("markAttended", "registrationId", ticket.id());
         call("completeEvent", "id", event.getId());

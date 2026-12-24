@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
-// users, lookup tables and the audit log (the controller proxy checks that the user is an admin)
+// users, lookup tables and the activity log (the controller proxy checks that the user is an admin)
 public class AdminService {
 
     private static final Map<String, String> TABLES = Map.of(
@@ -85,9 +85,9 @@ public class AdminService {
         log("Deleted '" + name + "' from " + t);
     }
 
-    public List<AuditLog> viewAuditLog() {
+    public List<ActivityLog> viewActivityLog() {
         return Db.list(conn, "SELECT id, COALESCE(user_id, 0), action, time FROM audit_log ORDER BY id DESC",
-            rs -> new AuditLog(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4)));
+            rs -> new ActivityLog(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4)));
     }
 
     private void log(String action) {
@@ -98,7 +98,7 @@ public class AdminService {
     private static String table(String name) {
         String t = TABLES.get(name == null ? "" : name.toLowerCase().replace(" ", ""));
         if (t == null) {
-            throw new IllegalArgumentException("Unknown lookup table: " + name);
+            throw new IllegalArgumentException("Unknown list: " + name);
         }
         return t;
     }

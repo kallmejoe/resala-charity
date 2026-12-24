@@ -13,13 +13,13 @@ import com.resala.notification.SocialStrategy;
 import java.util.List;
 import java.util.Map;
 
-// mvc controller: users, lookup tables, the audit log and messages
+// mvc controller: users, lookup tables, the activity log and messages
 public class AdminController implements Controller {
 
     public static final List<String> ACTIONS = List.of("users", "manageUser", "lookups", "addLookup", "updateLookup",
-        "deleteLookup", "auditLog", "sendMessage", "setChannel", "channel", "emailConfigured", "lastEmailStatus");
+        "deleteLookup", "activityLog", "sendMessage", "setChannel", "channel", "emailConfigured", "lastEmailStatus");
     public static final List<String> ADMIN_ONLY = List.of("users", "manageUser", "lookups", "addLookup", "updateLookup",
-        "deleteLookup", "auditLog", "sendMessage", "setChannel");
+        "deleteLookup", "activityLog", "sendMessage", "setChannel");
 
     private final AdminService admin;
     private final AuthService auth;
@@ -58,8 +58,8 @@ public class AdminController implements Controller {
                 admin.deleteLookup(Input.str(in, "table"), Input.lng(in, "id"));
                 model.notifyObservers();
                 return null;
-            case "auditLog":
-                return admin.viewAuditLog();
+            case "activityLog":
+                return admin.viewActivityLog();
             case "sendMessage":
                 sendMessage(Input.lng(in, "userId"), Input.str(in, "text"));
                 model.notifyObservers();

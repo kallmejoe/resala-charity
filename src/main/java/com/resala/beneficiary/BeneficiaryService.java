@@ -17,7 +17,7 @@ public class BeneficiaryService {
     private static final int DAYS_BETWEEN_SAME_AID = 30;
 
     private final Connection conn;
-    private DistributionPolicy policy = new EqualPolicy();
+    private SharePolicy policy = new EqualPolicy();
 
     public BeneficiaryService(Connection conn) {
         this.conn = conn;
@@ -52,16 +52,16 @@ public class BeneficiaryService {
         }
     }
 
-    public void setPolicy(DistributionPolicy p) {
+    public void setPolicy(SharePolicy p) {
         this.policy = p;
     }
 
-    public DistributionPolicy getPolicy() {
+    public SharePolicy getPolicy() {
         return policy;
     }
 
     // split the items between everyone who needs them
-    public List<Distribution> distribute(String itemTyped, int quantity) {
+    public List<Aid> shareAid(String itemTyped, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be more than zero.");
         }
@@ -75,15 +75,15 @@ public class BeneficiaryService {
         if (eligible.isEmpty()) {
             throw new IllegalStateException("Nobody needing " + item + " can receive it right now.");
         }
-        List<Distribution> given = new ArrayList<>();
-        for (Map.Entry<Beneficiary, Integer> share : policy.allocate(eligible, quantity).entrySet()) {
-            given.add(recordDistribution(share.getKey().getId(), item, share.getValue()));
+        List<Aid> given = new ArrayList<>();
+        for (Map.Entry<Beneficiary, Integer> share : policy.share(eligible, quantity).entrySet()) {
+            given.add(giveAid(share.getKey().getId(), item, share.getValue()));
         }
         return given;
     }
 
     // saves one handout of aid to one family, refused if they got the same item in the last 30 days
-    public Distribution recordDistribution(long beneficiaryId, String item, int quantity) {
+    public Aid giveAid(long beneficiaryId, String item, int quantity) {
         if (item == null || item.isBlank() || quantity <= 0) {
             throw new IllegalArgumentException("Item and a positive quantity are required.");
         }
@@ -94,16 +94,16 @@ public class BeneficiaryService {
         LocalDate today = LocalDate.now();
         long id = Db.insert(conn, "INSERT INTO distributions (beneficiary_id, item, quantity, date) VALUES (?, ?, ?, ?)",
             beneficiaryId, item.trim(), quantity, today);
-        return new Distribution(id, beneficiaryId, item.trim(), quantity, today);
+        return new Aid(id, beneficiaryId, item.trim(), quantity, today);
     }
 
-    public void deleteDistribution(long id) {
+    public void deleteAid(long id) {
         Db.update(conn, "DELETE FROM distributions WHERE id = ?", id);
     }
 
-    public List<Distribution> history(long beneficiaryId) {
+    public List<Aid> history(long beneficiaryId) {
         return Db.list(conn, "SELECT id, beneficiary_id, item, quantity, date FROM distributions WHERE beneficiary_id = ? ORDER BY date DESC, id DESC",
-            BeneficiaryService::distribution, beneficiaryId);
+            BeneficiaryService::aid, beneficiaryId);
     }
 
     // no same aid twice in 30 days
@@ -159,7 +159,7 @@ public class BeneficiaryService {
             rs -> new ImpactNote(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getInt(4), LocalDate.parse(rs.getString(5))));
     }
 
-    public List<DistributionPolicy> availablePolicies() {
+    public List<SharePolicy> availablePolicies() {
         return List.of(new EqualPolicy(), new ByNeedPolicy(), new FifoPolicy());
     }
 
@@ -178,8 +178,8 @@ public class BeneficiaryService {
             rs.getInt("need_level"), LocalDate.parse(rs.getString("registered_on")));
     }
 
-    private static Distribution distribution(ResultSet rs) throws SQLException {
-        return new Distribution(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getInt(4), LocalDate.parse(rs.getString(5)));
+    private static Aid aid(ResultSet rs) throws SQLException {
+        return new Aid(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getInt(4), LocalDate.parse(rs.getString(5)));
     }
 
     private static void validate(Beneficiary b) {

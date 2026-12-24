@@ -1,0 +1,42 @@
+\section{Adapter}
+
+\code{PaymentService} expects a \code{PaymentGateway} with
+\code{charge(amount, method)} that returns true or false. The fake payment company
+has a different method, \code{makePayment(cents, code)}, which returns a text
+reply, so \code{FakePaymentGatewayAdapter} translates between the two.
+
+\diagram{adapter}{Class diagram: PAYMENTS $\cdot$ ADAPTER.}
+
+\skeleton{a target interface, an adaptee with the wrong interface, and an adapter
+that implements the target and calls the adaptee.}
+
+\begin{javacode}
+// adapter pattern: the interface we want (target)
+public interface PaymentGateway {
+    boolean charge(double amount, String methodName);
+}
+
+// fake payment company, its methods don't match our interface (adaptee)
+public class FakePaymentProvider {
+    public String makePayment(long cents, String code) {
+        // returns "APPROVED:..." or "DECLINED"
+    }
+}
+
+// adapter pattern: makes the fake provider work with our interface
+public class FakePaymentGatewayAdapter implements PaymentGateway {
+    private final FakePaymentProvider provider;
+
+    public FakePaymentGatewayAdapter(FakePaymentProvider provider) {
+        this.provider = provider;
+    }
+
+    public boolean charge(double amount, String methodName) {
+        String reply = provider.makePayment(Money.toMinor(amount), methodName);
+        return reply.startsWith("APPROVED");
+    }
+}
+
+// AppController wires it in
+new PaymentService(conn, new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
+\end{javacode}

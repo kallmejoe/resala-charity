@@ -1,0 +1,114 @@
+\section{System Overview: MVC and Modules}
+
+Resala is a desktop app (Java 17, JavaFX, SQLite) for a charity: donations,
+payments, events, volunteers, aid to families and reports. The screens never
+touch the database. Every user action goes
+View $\rightarrow$ Router $\rightarrow$ Proxy $\rightarrow$ Controller
+$\rightarrow$ Service $\rightarrow$ SQLite, and the window redraws when data
+changes. The router is \code{AppController} and the proxy is \code{ControllerProxy}.
+
+\diagram[1.0]{mvc}{Class diagram: MVC (views, router, proxy, observer and some of the controllers).}
+
+\subsection{How MVC is set up}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Part & Classes & Job \\
+\midrule
+View & \code{MainWindow}, \code{AdminView}, \code{ClientPortalView},
+       \code{PaymentWindow}, \code{ReceiptBuilder}
+     & Draw the pages and turn each click into a named action \\
+Controller & \code{AppController} and 7 feature controllers
+       (\code{EventController}, \code{DonationController}, \dots)
+     & \code{AppController} sends each action to the controller that owns it; that
+       controller calls its service \\
+Model & The services (\code{DonationService}, \code{EventService}, \dots)
+     & Business rules and saving to SQLite \\
+Refresh & \code{ModelSubject}, and \code{ModelObserver} implemented by \code{MainWindow}
+     & A controller calls \code{notifyObservers()} after a change, and the open page reloads \\
+\bottomrule
+\end{tabularx}
+\caption{The parts of MVC in Resala.}
+\end{table}
+
+One action, start to end:
+
+\begin{enumerate}
+  \item The member presses \textbf{Register} on an event. The view calls
+        \code{ui.ask("registerForEvent", "eventId", 7)}.
+  \item \code{Ui} passes it to the controller: \code{controller.handle(action, map(keyValues))}.
+  \item \code{AppController} finds the controller for that action, and its
+        \code{ControllerProxy} checks that the user is logged in.
+  \item \code{EventController} calls \code{EventService.register}, which checks the
+        event's state and saves the ticket.
+  \item \code{EventController} calls \code{model.notifyObservers()}, and
+        \code{MainWindow.modelChanged()} refreshes the page.
+\end{enumerate}
+
+\begin{javacode}
+// mvc: the gui sends every action to a controller
+public interface Controller {
+    Object handle(String action, Map<String, Object> input);
+}
+
+// the router: sends each action to the controller that owns it
+public class AppController implements Controller {
+    private final Map<String, Controller> routes = new HashMap<>();
+
+    public Object handle(String action, Map<String, Object> input) {
+        Controller controller = routes.get(action);
+        // unknown action: throw
+        return controller.handle(action, input);
+    }
+}
+
+// mvc controller: events, their life cycle and registrations
+public class EventController implements Controller {
+    public Object handle(String action, Map<String, Object> in) {
+        switch (action) {
+            case "registerForEvent":
+                EventRegistration registration = events.register(
+                    Input.lng(in, "eventId"), session.getCurrentUser().getId());
+                model.notifyObservers();
+                return registration;
+            // ... one case per action
+        }
+    }
+}
+
+// observer pattern: the gui gets told when the data changes
+public interface ModelObserver {
+    void modelChanged();
+}
+\end{javacode}
+
+\needspace{24\baselineskip}
+\subsection{Modules}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}l >{\raggedright\arraybackslash}X l}
+\toprule
+\normalfont\bfseries Package & \bfseries What it holds & \bfseries Pattern \\
+\midrule
+gui          & Windows, pages and popups                                    & MVC (view) \\
+controller   & \code{AppController}, the feature controllers, \code{ControllerProxy} & MVC (controller), Proxy \\
+core         & \code{DatabaseManager}, \code{Db} (SQL helper), \code{ConfigManager}, \code{Money} & Singleton \\
+auth         & Users, login, sessions, password hashing                      & -- \\
+admin        & Lookup tables, activity log, user roles                       & -- \\
+donation     & Donors, the three donation types, receipts                    & Factory Method, Decorator, Facade \\
+payment      & Card, cash and wallet payments, the payment gateway           & Strategy, Adapter \\
+event        & Events, registrations, tickets                                & State, Observer \\
+volunteer    & Volunteers, assignments, hours, certificates                  & -- \\
+command      & Actions an admin can undo                                     & Command \\
+beneficiary  & Families, and sharing aid between them                        & Strategy \\
+notification & Inbox, email, SMS and social messages                         & Strategy \\
+report       & Donation, volunteer and impact reports                        & Template Method \\
+\bottomrule
+\end{tabularx}
+\caption{Packages of \code{com.resala} and the pattern each one holds.}
+\end{table}

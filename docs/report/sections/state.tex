@@ -1,0 +1,61 @@
+\section{State}
+
+An event moves Planned $\rightarrow$ Open $\rightarrow$ Ongoing $\rightarrow$
+Completed. Each state is its own class that decides which actions are allowed, so
+\code{Event} has no \code{if (status == ...)} checks: it just forwards the call to
+its current state.
+
+\diagram{state}{Class diagram: EVENTS $\cdot$ STATE.}
+
+\skeleton{a state interface with one method per action, one class per state, and
+a context (\code{Event}) that holds the current state and forwards to it.}
+
+\begin{javacode}
+// state pattern: each state allows or refuses these actions
+public interface EventState {
+    void open();
+    void start();
+    void complete();
+    void register();
+    String getName();
+}
+
+// state pattern: the current state decides what we can do
+public class Event {
+    private final EventState plannedState = new PlannedState(this);
+    private final EventState openState = new OpenState(this);
+    private final EventState ongoingState = new OngoingState(this);
+    private final EventState completedState = new CompletedState(this);
+    private EventState state;
+
+    public void open()     { state.open(); }
+    public void start()    { state.start(); }
+    public void complete() { state.complete(); }
+    public void register() { state.register(); }
+    public void setState(EventState s) { this.state = s; }
+}
+
+public class OpenState implements EventState {
+    public void open()     { throw new IllegalStateException("The event is already open."); }
+    public void start()    { event.setState(event.getOngoingState()); }
+    public void complete() { throw new IllegalStateException("Start the event before completing it."); }
+    public void register() { }   // allowed only in this state
+    public String getName() { return Event.OPEN; }
+}
+\end{javacode}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{State} & \textbf{open} & \textbf{start} & \textbf{complete} & \textbf{register} \\
+\midrule
+Planned   & $\rightarrow$ Open & refused & refused & refused \\
+Open      & refused & $\rightarrow$ Ongoing & refused & allowed \\
+Ongoing   & refused & refused & $\rightarrow$ Completed & refused \\
+Completed & refused & refused & refused & refused \\
+\bottomrule
+\end{tabular}
+\caption{What each event state allows.}
+\end{table}

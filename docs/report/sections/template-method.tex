@@ -1,0 +1,55 @@
+\section{Template Method}
+
+The donation, volunteer and impact reports all have the same layout: header,
+title, body, optional totals, footer. \code{ReportGenerator.generate()} fixes that
+order and is \code{final}. Each report only fills in its own title, body and totals.
+
+\diagram{template}{Class diagram: REPORTS $\cdot$ TEMPLATE METHOD.}
+
+\skeleton{an abstract class with a final template method that calls abstract steps
+(must override), hook steps with a default (may override), and one subclass per
+report.}
+
+\begin{javacode}
+// template method pattern: all reports have the same steps
+public abstract class ReportGenerator {
+    public final String generate() {
+        StringBuilder report = new StringBuilder();
+        report.append(header()).append('\n');
+        report.append(title()).append('\n');
+        report.append(body()).append('\n');
+        if (includeTotals()) {
+            report.append(totals()).append('\n');
+        }
+        report.append(footer());
+        return report.toString();
+    }
+
+    protected abstract String title();
+    protected abstract String body();
+
+    protected String header() { return "RESALA CHARITY  |  generated " + LocalDate.now(); }
+    protected String footer() { return "-- end of report --"; }
+    protected boolean includeTotals() { return true; }   // hook
+    protected String totals() { return ""; }
+}
+
+public class DonationReport extends ReportGenerator {
+    protected String title() { return "DONATION REPORT"; }
+
+    protected String body() {
+        StringBuilder s = new StringBuilder();
+        for (Donation d : donations.allDonations()) {
+            s.append(d.getDate()).append("  ").append(d).append('\n');
+        }
+        return s.toString();
+    }
+
+    protected String totals() {
+        return String.format("Total raised (paid money donations): %,.2f EGP", donations.totalRaised());
+    }
+}
+
+// ReportController: picks the report by type, then runs the same steps
+return reportFor("DONATIONS").generate();   // new DonationReport(donations)
+\end{javacode}

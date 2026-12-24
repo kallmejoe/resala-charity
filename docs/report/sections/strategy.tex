@@ -1,0 +1,75 @@
+\section{Strategy}
+
+A family of interchangeable algorithms behind one interface, picked at runtime.
+Resala uses it three times: how a donation is paid, how aid items are split
+between families, and how a message is sent.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Context} & \textbf{Strategy interface} & \textbf{Concrete strategies} \\
+\midrule
+\code{PaymentService}     & \code{PaymentMethod}        & \code{CashPaymentMethod}, \code{CardPaymentMethod}, \code{WalletPaymentMethod} \\
+\code{BeneficiaryService} & \code{SharePolicy}          & \code{FifoPolicy}, \code{EqualPolicy}, \code{ByNeedPolicy} \\
+\code{Notifier}           & \code{NotificationStrategy} & \code{EmailStrategy}, \code{SmsStrategy}, \code{SocialStrategy} \\
+\bottomrule
+\end{tabularx}
+\caption{The three uses of Strategy.}
+\end{table}
+
+\diagram{strategy-payment}{Class diagram: PAYMENTS $\cdot$ STRATEGY (payment methods).}
+\diagram{strategy-share}{Class diagram: BENEFICIARIES $\cdot$ STRATEGY (share policies).}
+\diagram{strategy-notification}{Class diagram: COMMUNICATION $\cdot$ STRATEGY (notification channels).}
+
+\skeleton{the context keeps a reference to the interface, has a setter to swap
+it, and calls it without knowing which one it has.}
+
+\begin{javacode}
+// strategy pattern: each method has its own fee and check
+public interface PaymentMethod {
+    String getName();
+    double fee(double amount);
+    boolean validate(String details);
+}
+
+// needs a 16 digit card number, fee is 2.75%
+public class CardPaymentMethod implements PaymentMethod {
+    public String getName() { return "CARD"; }
+    public double fee(double amount) { return Math.round(amount * 2.75) / 100.0; }
+    public boolean validate(String details) { /* 16 digits */ }
+}
+
+// the context
+public class PaymentService {
+    private PaymentMethod method;
+
+    public void setMethod(PaymentMethod m) { this.method = m; }
+
+    public Payment pay(long donationId, double amount) {
+        double fee = method.fee(amount);
+        boolean approved = gateway.charge(amount + fee, method.getName());
+        // save the payment, mark the donation paid
+    }
+}
+\end{javacode}
+
+The other two follow the same shape:
+
+\begin{javacode}
+// strategy pattern: a way to split items between families
+public interface SharePolicy {
+    Map<Beneficiary, Integer> share(List<Beneficiary> people, int total);
+    String getName();
+}
+// BeneficiaryService: private SharePolicy policy = new EqualPolicy();
+//                     policy.share(eligible, quantity)
+
+// strategy pattern: a way to send messages
+public interface NotificationStrategy {
+    void send(String to, String message);
+    String getName();
+}
+// Notifier: strategy.send(addressFor(userId), text);
+\end{javacode}

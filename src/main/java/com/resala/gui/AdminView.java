@@ -1,14 +1,14 @@
 package com.resala.gui;
 
-import com.resala.admin.AuditLog;
+import com.resala.admin.ActivityLog;
 import com.resala.admin.EventType;
 import com.resala.admin.NeedType;
 import com.resala.admin.Skill;
 import com.resala.auth.Role;
 import com.resala.auth.User;
 import com.resala.beneficiary.Beneficiary;
-import com.resala.beneficiary.Distribution;
-import com.resala.beneficiary.DistributionPolicy;
+import com.resala.beneficiary.Aid;
+import com.resala.beneficiary.SharePolicy;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationStatus;
 import com.resala.donation.Donor;
@@ -65,8 +65,8 @@ public class AdminView {
         shell.addNav("Volunteers", this::manageVolunteers);
         shell.addNav("Beneficiaries", this::manageBeneficiaries);
         shell.addNav("Users & messages", this::showUsers);
-        shell.addNav("Lookup tables", this::showLookups);
-        shell.addNav("Audit log", this::showAuditLog);
+        shell.addNav("Lists", this::showLookups);
+        shell.addNav("Activity log", this::showActivityLog);
         showDashboard();
     }
 
@@ -132,8 +132,8 @@ public class AdminView {
 
         HBox reportTiles = new HBox(12,
             Ui.actionTile(Ui.ICON_DONATE, "Donation report", "Totals, methods & donor breakdown", () -> report("DONATIONS")),
-            Ui.actionTile(Ui.ICON_VOLUNTEERS, "Volunteer report", "Active roster, events & logged hours", () -> report("VOLUNTEERS")),
-            Ui.actionTile(Ui.ICON_RECEIPT, "Impact report", "Distributions & beneficiary ratings", () -> report("IMPACT")));
+            Ui.actionTile(Ui.ICON_VOLUNTEERS, "Volunteer report", "Volunteers, events and hours", () -> report("VOLUNTEERS")),
+            Ui.actionTile(Ui.ICON_RECEIPT, "Impact report", "Aid given & beneficiary ratings", () -> report("IMPACT")));
 
         shell.show("Dashboard", "Dashboard", "Resala at a glance",
             Ui.stats("Money raised", Ui.money(raised == null ? 0 : raised),
@@ -246,9 +246,9 @@ public class AdminView {
             col("Method", 75, p -> DataTable.niceWord(p.getMethodName())),
             col("Status", 80, p -> p.getStatus().name()));
 
-        shell.show("Payments", "Payments", "Online payments made by donors, with the gateway fee",
+        shell.show("Payments", "Payments", "Online payments made by donors, with the fee",
             Ui.stats("Paid online", Ui.money(totalPaid),
-                "Gateway fees", Ui.money(totalFees),
+                "Payment fees", Ui.money(totalFees),
                 "Payments", String.valueOf(payments.size())),
             Ui.fill(paymentTable));
     }
@@ -595,9 +595,9 @@ public class AdminView {
             col("Need", 120, b -> b.getNeedType() == null ? "" : b.getNeedType().name()),
             col("Need level", 100, b -> b.getNeedLevel() + "/5"),
             col("Since", 120, b -> b.getRegisteredOn().toString()));
-        TableView<Distribution> history = Ui.readOnlyTable(List.of(), "Select a beneficiary above to see the aid they received",
+        TableView<Aid> history = Ui.readOnlyTable(List.of(), "Select a beneficiary above to see the aid they received",
             col("Date", 120, d -> d.date().toString()),
-            col("Aid", 160, Distribution::item),
+            col("Aid", 160, Aid::item),
             col("Quantity", 85, d -> String.valueOf(d.quantity())));
 
         HBox selectionActions = Toolbar.whenSelected(table,
@@ -609,11 +609,11 @@ public class AdminView {
                     ui.ok("Deleted beneficiary " + b.getName() + ".");
                 }
             }, this::selectFirst)));
-        HBox registryActions = Toolbar.of(selectionActions, Toolbar.ghost("Distribute aid", e -> distributeForm()));
+        HBox registryActions = Toolbar.of(selectionActions, Toolbar.ghost("Share aid", e -> shareAidForm()));
 
         VBox historySection = Ui.section("Aid history", history);
         table.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> {
-            history.getItems().setAll(b == null ? List.of() : ui.<Distribution>list("aidHistory", "beneficiaryId", b.getId()));
+            history.getItems().setAll(b == null ? List.of() : ui.<Aid>list("aidHistory", "beneficiaryId", b.getId()));
             history.setPlaceholder(emptyHint(b == null ? "Select a beneficiary above to see the aid they received" : "No aid received yet"));
             Ui.setSectionTitle(historySection, b == null ? "Aid history" : "Aid history · " + b.getName());
         });
@@ -659,17 +659,17 @@ public class AdminView {
             field("quantity", "Quantity", Type.WHOLE, true, "1", 1));
     }
 
-    private void distributeForm() {
+    private void shareAidForm() {
         List<NeedType> needs = ui.list("needTypes");
-        List<DistributionPolicy> policies = ui.list("policies");
+        List<SharePolicy> policies = ui.list("policies");
         String currentPolicy = ui.ask("policyName");
-        ui.form("Distribute aid", "Distribute", f -> {
+        ui.form("Share aid", "Share", f -> {
             if (!ui.run("setPolicy", "policy", f.get("policy"))) {
                 return false;
             }
-            List<Distribution> given = ui.ask("distribute", "item", f.get("item"), "quantity", f.get("quantity"));
+            List<Aid> given = ui.ask("shareAid", "item", f.get("item"), "quantity", f.get("quantity"));
             if (given != null) {
-                ui.ok("Distributed " + f.get("quantity") + " " + f.get("item") + " to " + given.size()
+                ui.ok("Shared " + f.get("quantity") + " " + f.get("item") + " to " + given.size()
                     + " famil" + (given.size() == 1 ? "y" : "ies") + " (" + f.get("policy") + " policy).");
             }
             return given != null;
@@ -677,7 +677,7 @@ public class AdminView {
             field("item", "Aid type", Type.COMBO, true, needs.stream().map(NeedType::toString).toList()),
             field("quantity", "Units available", Type.WHOLE, true, "1", 1),
             field("policy", "How to share them (families get aid once every 30 days)", Type.COMBO, true,
-                policies.stream().map(DistributionPolicy::getName).toList(), currentPolicy));
+                policies.stream().map(SharePolicy::getName).toList(), currentPolicy));
     }
 
     private void impactForm() {
@@ -769,7 +769,7 @@ public class AdminView {
 
         shell.show("Users & messages", "Users & messages", "Accounts, roles, and how messages are sent",
             Ui.fill(Ui.sectionWithActions("Accounts", userActions, table)),
-            Ui.inlinePanel("Messaging channel",
+            Ui.inlinePanel("Send messages by",
                 "How notifications and messages are sent",
                 channelControls));
     }
@@ -869,7 +869,7 @@ public class AdminView {
         filterBar.setAlignment(Pos.CENTER_LEFT);
         filterBar.setMinHeight(34);
 
-        shell.show("Lookup tables", "Lookup tables", "Event types, volunteer skills, and beneficiary needs",
+        shell.show("Lists", "Lists", "Event types, volunteer skills, and beneficiary needs",
             Ui.fill(new VBox(10, filterBar, table)));
         setPageHeaderActions(null, Toolbar.primary("Add " + one, e -> ui.form("Add " + one, "Add", f -> {
             boolean ok = ui.run("addLookup", "table", lookupTable, "name", f.get("name"));
@@ -887,18 +887,18 @@ public class AdminView {
         throw new IllegalArgumentException("Not a lookup row: " + row);
     }
 
-    public void showAuditLog() {
-        current = this::showAuditLog;
+    public void showActivityLog() {
+        current = this::showActivityLog;
         Map<Long, String> names = usernames();
-        TableView<AuditLog> auditTable = Ui.readOnlyTable(ui.<AuditLog>list("auditLog"), "No activity recorded yet",
+        TableView<ActivityLog> logTable = Ui.readOnlyTable(ui.<ActivityLog>list("activityLog"), "No activity recorded yet",
             col("When", 145, a -> Ui.localTime(a.time())),
             col("Who", 90, a -> a.userId() == 0 ? "System" : names.getOrDefault(a.userId(), "")),
-            col("What happened", 440, a -> readableAudit(a.action())));
-        shell.show("Audit log", "Audit log", "Everything that happened, newest first", Ui.fill(auditTable));
+            col("What happened", 440, a -> readableLog(a.action())));
+        shell.show("Activity log", "Activity log", "Everything that happened, newest first", Ui.fill(logTable));
     }
 
     // shows "event types" instead of "event_types"
-    static String readableAudit(String action) {
+    static String readableLog(String action) {
         return action.replace("event_types", "event types").replace("need_types", "need types");
     }
 

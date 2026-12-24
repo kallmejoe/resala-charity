@@ -39,7 +39,7 @@ class CommandUndoTest {
             new NeedType(TestDb.lookup(conn, "need_types", "Food"), "Food"), 3, LocalDate.now()));
 
         commands.run(new AssignVolunteerCommand(volunteers, v.getId(), event.getId(), "Teaching"));
-        commands.run(new RecordDistributionCommand(beneficiaries, b.getId(), "Food", 2));
+        commands.run(new GiveAidCommand(beneficiaries, b.getId(), "Food", 2));
         assertEquals(1, volunteers.assignmentsOf(v.getId()).size());
         assertEquals(1, beneficiaries.history(b.getId()).size());
 

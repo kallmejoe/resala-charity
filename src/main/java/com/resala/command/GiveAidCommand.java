@@ -1,18 +1,18 @@
 package com.resala.command;
 
 import com.resala.beneficiary.BeneficiaryService;
-import com.resala.beneficiary.Distribution;
+import com.resala.beneficiary.Aid;
 
 // gives aid to a family, undo deletes it
-public class RecordDistributionCommand implements Command {
+public class GiveAidCommand implements Command {
 
     private final BeneficiaryService receiver;
     private final long beneficiaryId;
     private final String item;
     private final int quantity;
-    private Distribution distribution;
+    private Aid aid;
 
-    public RecordDistributionCommand(BeneficiaryService receiver, long beneficiaryId, String item, int quantity) {
+    public GiveAidCommand(BeneficiaryService receiver, long beneficiaryId, String item, int quantity) {
         this.receiver = receiver;
         this.beneficiaryId = beneficiaryId;
         this.item = item;
@@ -21,12 +21,12 @@ public class RecordDistributionCommand implements Command {
 
     @Override
     public void execute() {
-        distribution = receiver.recordDistribution(beneficiaryId, item, quantity);
+        aid = receiver.giveAid(beneficiaryId, item, quantity);
     }
 
     @Override
     public void undo() {
-        receiver.deleteDistribution(distribution.id());
+        receiver.deleteAid(aid.id());
     }
 
     @Override
@@ -34,7 +34,7 @@ public class RecordDistributionCommand implements Command {
         return "give " + quantity + " " + item + " to beneficiary #" + beneficiaryId;
     }
 
-    public Distribution getDistribution() {
-        return distribution;
+    public Aid getAid() {
+        return aid;
     }
 }
