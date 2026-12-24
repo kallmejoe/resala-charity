@@ -18,7 +18,7 @@ public class LifecycleStepper extends VBox {
     public LifecycleStepper() {
         super(10);
         getStyleClass().addAll("card", "lifecycle-card");
-        Label title = new Label("Event lifecycle");
+        Label title = new Label("Event steps");
         title.getStyleClass().add("section-title");
         steps.setAlignment(Pos.CENTER_LEFT);
         caption.getStyleClass().add("section-subtitle");

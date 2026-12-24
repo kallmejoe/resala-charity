@@ -7,7 +7,7 @@ import com.resala.beneficiary.BeneficiaryService;
 import com.resala.donation.DonationFacade;
 import com.resala.donation.DonationService;
 import com.resala.event.AttendeeNotificationObserver;
-import com.resala.event.AuditObserver;
+import com.resala.event.LogObserver;
 import com.resala.event.EventService;
 import com.resala.gui.ModelObserver;
 import com.resala.notification.EmailStrategy;
@@ -41,7 +41,7 @@ public class AppController implements Controller {
         PaymentService payments = new PaymentService(conn, new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
         EventService events = new EventService(conn);
         new AttendeeNotificationObserver(events, notifier, conn);
-        new AuditObserver(events, conn, session);
+        new LogObserver(events, conn, session);
         VolunteerService volunteers = new VolunteerService(conn, events);
         BeneficiaryService beneficiaries = new BeneficiaryService(conn);
         AdminService admin = new AdminService(conn, session);

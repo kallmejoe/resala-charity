@@ -12,7 +12,7 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// lookup tables, users and the audit log
+// lookup tables, users and the activity log
 class AdminServiceTest {
 
     private SessionManager session;
@@ -35,7 +35,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void lookupCrudAndAuditLog() {
+    void lookupCrudAndActivityLog() {
         auth.login("admin", "admin");
         admin.addLookup("event_types", "Blood drive");
         EventType t = (EventType) admin.listLookups("event_types").stream()
@@ -43,10 +43,10 @@ class AdminServiceTest {
         admin.updateLookup("event_types", t.id(), "Blood donation drive");
         admin.deleteLookup("event_types", t.id());
         assertTrue(admin.listLookups("event_types").stream().noneMatch(x -> x.toString().startsWith("Blood")));
-        assertEquals(3, admin.viewAuditLog().size());
-        assertEquals("Deleted 'Blood donation drive' from event_types", admin.viewAuditLog().get(0).action());
+        assertEquals(3, admin.viewActivityLog().size());
+        assertEquals("Deleted 'Blood donation drive' from event_types", admin.viewActivityLog().get(0).action());
         assertThrows(IllegalArgumentException.class, () -> admin.deleteLookup("event_types", t.id()));
-        assertEquals(3, admin.viewAuditLog().size(), "a refused delete is not logged");
+        assertEquals(3, admin.viewActivityLog().size(), "a refused delete is not logged");
         assertThrows(IllegalArgumentException.class, () -> admin.addLookup("users", "x"));
     }
 
@@ -64,7 +64,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void adminCannotLockThemselvesOutAndTheAuditLogSaysWho() {
+    void adminCannotLockThemselvesOutAndTheActivityLogSaysWho() {
         User me = auth.login("admin", "admin");
         User copy = admin.listUsers().get(0);
         assertEquals(me.getId(), copy.getId());
@@ -72,6 +72,6 @@ class AdminServiceTest {
         assertThrows(IllegalStateException.class, () -> admin.manageUser(copy));
 
         admin.addLookup("skills", "Cooking");
-        assertEquals(me.getId(), admin.viewAuditLog().get(0).userId());
+        assertEquals(me.getId(), admin.viewActivityLog().get(0).userId());
     }
 }

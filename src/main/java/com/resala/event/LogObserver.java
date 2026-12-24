@@ -6,15 +6,15 @@ import com.resala.core.Db;
 
 import java.sql.Connection;
 
-// observer pattern: writes event changes in the audit log
-public class AuditObserver implements EventObserver {
+// observer pattern: writes event changes in the activity log
+public class LogObserver implements EventObserver {
 
     // kept so the observer can unregister later
     private final EventSubject subject;
     private final Connection conn;
     private final SessionManager session;
 
-    public AuditObserver(EventSubject subject, Connection conn, SessionManager session) {
+    public LogObserver(EventSubject subject, Connection conn, SessionManager session) {
         this.subject = subject;
         this.conn = conn;
         this.session = session;

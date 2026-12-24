@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 // strategy pattern: a way to split items between families
-public interface DistributionPolicy {
+public interface SharePolicy {
 
-    Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total);
+    Map<Beneficiary, Integer> share(List<Beneficiary> people, int total);
 
     String getName();
 }

@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Map;
 
 // more items for bigger families with higher need
-public class ByNeedPolicy implements DistributionPolicy {
+public class ByNeedPolicy implements SharePolicy {
 
     @Override
-    public Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total) {
+    public Map<Beneficiary, Integer> share(List<Beneficiary> people, int total) {
         Map<Beneficiary, Integer> out = new LinkedHashMap<>();
         if (people.isEmpty() || total <= 0) {
             return out;

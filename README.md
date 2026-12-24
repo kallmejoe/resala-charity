@@ -50,7 +50,7 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 | MVC | `gui` (views), `controller` (`AppController` sends each action to a feature controller), services (model) |
 | Facade | `donation.DonationFacade` (donations, payments and receipts) |
 | Singleton | `core.DatabaseManager` |
-| Strategy | `notification`, `payment.PaymentMethod`, `beneficiary.DistributionPolicy` |
+| Strategy | `notification`, `payment.PaymentMethod`, `beneficiary.SharePolicy` |
 | Observer | `event.EventSubject`, `event.EventObserver` |
 | State | `event.EventState` |
 | Factory Method | `donation.DonationCreator` |

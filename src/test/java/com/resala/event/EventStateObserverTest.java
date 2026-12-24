@@ -26,7 +26,7 @@ class EventStateObserverTest {
         notifier = new Notifier(conn, new EmailStrategy());
         events = new EventService(conn);
         new AttendeeNotificationObserver(events, notifier, conn);
-        new AuditObserver(events, conn, new SessionManager());
+        new LogObserver(events, conn, new SessionManager());
         userId = TestDb.user(conn, "omar");
     }
 

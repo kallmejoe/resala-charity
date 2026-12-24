@@ -533,7 +533,7 @@ public class Ui {
     }
 
     public static String certificateText(Certificate c, String name) {
-        return "CERTIFICATE OF APPRECIATION\n\n"
+        return "THANK-YOU CERTIFICATE\n\n"
             + "Resala Charity thanks " + name + "\n"
             + "for " + c.hours() + " hours of volunteering.\n\n"
             + "Issued " + c.issueDate() + ".";

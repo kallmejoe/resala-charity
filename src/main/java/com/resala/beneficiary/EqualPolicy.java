@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.Map;
 
 // same share for everyone, the first ones take the leftover
-public class EqualPolicy implements DistributionPolicy {
+public class EqualPolicy implements SharePolicy {
 
     @Override
-    public Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total) {
+    public Map<Beneficiary, Integer> share(List<Beneficiary> people, int total) {
         Map<Beneficiary, Integer> out = new LinkedHashMap<>();
         if (people.isEmpty() || total <= 0) {
             return out;
