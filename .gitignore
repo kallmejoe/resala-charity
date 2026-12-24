@@ -49,3 +49,11 @@ data/
 
 # Empty SQLite file left by an old run
 db.sqlite
+
+### LaTeX build files ###
+docs/report/*.aux
+docs/report/*.fdb_latexmk
+docs/report/*.fls
+docs/report/*.log
+docs/report/*.out
+docs/report/*.toc

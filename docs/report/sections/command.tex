@@ -1,10 +1,11 @@
 \section{Command}
 
-Three admin actions are wrapped as command objects: record a donation, assign a
-volunteer, give aid. \code{CommandManager} runs each one and keeps it on a stack,
-so the admin can undo the last action. The history is cleared at login and logout.
+Two admin actions are wrapped as command objects: assign a volunteer and give aid.
+\code{CommandManager} runs each one and keeps it on a stack, so the admin can undo
+the last action. The Volunteers and Beneficiaries pages each have their own
+\code{CommandManager}, and both are cleared at login and logout.
 
-\diagram{command.png}{Class diagram: COMMAND.}
+\diagram{command}{Class diagram: COMMAND.}
 
 \begin{table}[htbp]
 \centering
@@ -13,12 +14,11 @@ so the admin can undo the last action. The history is cleared at login and logou
 \toprule
 \textbf{Command} & \textbf{Receiver} & \textbf{\code{undo()} does} \\
 \midrule
-\code{RecordDonationCommand}     & \code{DonationService}    & Deletes the donation (refused if it is already paid) \\
-\code{AssignVolunteerCommand}    & \code{VolunteerService}   & Removes the volunteer from the event \\
-\code{RecordDistributionCommand} & \code{BeneficiaryService} & Deletes the aid record \\
+\code{AssignVolunteerCommand} & \code{VolunteerService}   & Removes the volunteer from the event \\
+\code{GiveAidCommand}         & \code{BeneficiaryService} & Deletes the aid record \\
 \bottomrule
 \end{tabularx}
-\caption{The three commands and what their undo does.}
+\caption{The two commands and what their undo does.}
 \end{table}
 
 \skeleton{a command interface (\code{execute}, \code{undo}), concrete commands
@@ -29,15 +29,16 @@ that hold a receiver, and an invoker that runs them and keeps the history.}
 public interface Command {
     void execute();
     void undo();
+    String describe();   // the text on the undo button
 }
 
-// records a donation, undo deletes it if it's not paid yet
-public class RecordDonationCommand implements Command {
-    private final DonationService receiver;
-    private Donation donation;
+// gives aid to a family, undo deletes it
+public class GiveAidCommand implements Command {
+    private final BeneficiaryService receiver;
+    private Aid aid;
 
-    public void execute() { donation = receiver.recordDonation(type, data); }
-    public void undo()    { receiver.deleteDonation(donation.getId()); }
+    public void execute() { aid = receiver.giveAid(beneficiaryId, item, quantity); }
+    public void undo()    { receiver.deleteAid(aid.id()); }
 }
 
 // the invoker: runs commands and keeps them so we can undo the last one
@@ -57,7 +58,7 @@ public class CommandManager {
     }
 }
 
-// ResalaFacade (the client)
-RecordDonationCommand cmd = new RecordDonationCommand(donations, type, data);
+// BeneficiaryController (the client)
+GiveAidCommand cmd = new GiveAidCommand(beneficiaries, beneficiaryId, item, quantity);
 commands.run(cmd);
 \end{javacode}

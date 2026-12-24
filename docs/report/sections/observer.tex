@@ -3,9 +3,9 @@
 When an event changes (created, opened, started, rescheduled, cancelled),
 \code{EventService} tells every registered observer.
 \code{AttendeeNotificationObserver} messages everyone with a ticket, and
-\code{AuditObserver} writes a line in the audit log. Neither one is called directly.
+\code{LogObserver} writes a line in the activity log. Neither one is called directly.
 
-\diagram{observer.png}{Class diagram: EVENTS $\cdot$ OBSERVER.}
+\diagram{observer}{Class diagram: EVENTS $\cdot$ OBSERVER.}
 
 \skeleton{the subject keeps a list of observers and loops over it; each observer
 registers itself and implements \code{update()}.}

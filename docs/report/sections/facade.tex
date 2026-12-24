@@ -1,45 +1,38 @@
 \section{Facade}
 
-\code{ResalaFacade} is the one class the GUI talks to. It builds and wires all the
-services, checks who is allowed to do what, and gives each screen action one
-simple method.
+\code{DonationFacade} is one simple way into donations, payments and receipts.
+Paying a donation needs several steps in several classes; \code{DonationController}
+makes one call, \code{pay()}, and the facade does the rest.
 
-\diagram{facade.png}{Class diagram: \code{ResalaFacade} under the controller.}
+\diagram[0.95]{facade}{Class diagram: DONATIONS $\cdot$ FACADE.}
 
 \skeleton{the facade holds the subsystem objects and exposes simple methods that
 call several of them.}
 
 \begin{javacode}
-// facade pattern: the gui only talks to this class
-public class ResalaFacade {
-    private final AuthService auth;
+// facade pattern: one simple way into donations, payments and receipts
+public class DonationFacade {
     private final DonationService donations;
     private final PaymentService payments;
-    private final EventService events;
-    private final VolunteerService volunteers;
-    private final BeneficiaryService beneficiaries;
-    private final AdminService admin;
-    private final CommandManager commands;
 
-    public ResalaFacade(Connection conn) {
-        SessionManager session = new SessionManager();
-        this.auth = new AuthService(conn, session);
-        this.notifier = new Notifier(conn, emailStrategy);
-        this.donations = new DonationService(conn, notifier);
-        this.payments = new PaymentService(conn,
-            new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
-        this.events = new EventService(conn);
-        // ...
+    // type is ONLINE, CHECK or IN_KIND (factory method makes the right one)
+    public Donation donate(String type, DonationRequest data) {
+        return donations.recordDonation(type, data);
     }
 
-    // one call from the screen, several subsystems behind it
-    public Payment payDonation(long id, PaymentMethod method) {
-        Donation donation = donations.getDonation(id);
-        requireOwnDonor(donation.getDonorId());
+    // one call does it all: picks the payment method (strategy), checks the details,
+    // charges through the gateway (adapter), marks the donation paid and thanks the donor
+    public Payment pay(long donationId, String methodName, String details) {
+        PaymentMethod method = PaymentService.methodNamed(methodName);
+        if (!method.validate(details)) {
+            throw new IllegalArgumentException("The ... details are not valid.");
+        }
+        Donation donation = donations.getDonation(donationId);
         payments.setMethod(method);
-        Payment payment = payments.pay(id, donation.getAmount());
-        notifyObservers();
-        return payment;
+        return payments.pay(donationId, donation.getAmount());
     }
+
+    // decorator pattern: adds the tax and thank you parts if asked
+    public Receipt receipt(long donationId, boolean tax, boolean thanks) { ... }
 }
 \end{javacode}

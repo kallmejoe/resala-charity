@@ -4,7 +4,7 @@ A receipt can have an optional tax part and an optional thank-you part. Each ext
 part is a decorator that wraps another receipt and adds its own text, so any mix
 works without a class for every combination.
 
-\diagram[0.95]{decorator.png}{Class diagram: DONATIONS $\cdot$ DECORATOR.}
+\diagram[0.95]{decorator}{Class diagram: DONATIONS $\cdot$ DECORATOR.}
 
 \skeleton{an abstract component, one plain concrete component, an abstract
 decorator that holds a component, and concrete decorators that add to
@@ -37,7 +37,7 @@ public class TaxReceiptDecorator extends ReceiptDecorator {
     }
 }
 
-// DonationService.getReceipt: wrap only what was asked for
+// DonationFacade.receipt: wrap only what was asked for
 Receipt receipt = new BasicReceipt(donation, donorName);
 if (tax)    receipt = new TaxReceiptDecorator(receipt);
 if (thanks) receipt = new ThankYouReceiptDecorator(receipt);

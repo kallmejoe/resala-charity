@@ -1,24 +1,22 @@
 \section{Factory Method}
 
 There are three kinds of donation: online, check and goods (in-kind).
-The \code{record()} method of \code{DonationCreator} runs the same checks for every
-type, then calls the abstract \code{createDonation()}, and each subclass decides which donation
+\code{DonationCreator.record()} runs the same checks for every type. It then calls
+\code{createDonation()}, which is abstract, so each subclass decides which donation
 object to build.
 
-\diagram[1.0]{factory.png}{Class diagram: DONATIONS $\cdot$ FACTORY METHOD.}
+\diagram[1.0]{factory}{Class diagram: DONATIONS $\cdot$ FACTORY METHOD.}
 
 \skeleton{an abstract creator with the shared steps and one abstract factory
 method; one concrete creator per product.}
 
 \begin{javacode}
-// factory pattern: each subclass creates its own type of donation
+// factory method pattern: each subclass creates its own type of donation
 public abstract class DonationCreator {
     public Donation record(DonationRequest data) {
         if (data.donorId() <= 0) throw new IllegalArgumentException("Choose a donor.");
         if (data.amount() <= 0) throw new IllegalArgumentException("Amount must be more than zero.");
-        Donation donation = createDonation(data);   // the factory method
-        if (donation.getDate() == null) donation.setDate(LocalDate.now());
-        return donation;
+        return createDonation(data);   // the factory method
     }
 
     protected abstract Donation createDonation(DonationRequest data);
@@ -26,7 +24,7 @@ public abstract class DonationCreator {
 
 public class OnlineDonationCreator extends DonationCreator {
     protected Donation createDonation(DonationRequest data) {
-        return new OnlineDonation(data.donorId(), data.amount(), data.date(),
+        return new OnlineDonation(data.donorId(), data.amount(), LocalDate.now(),
             data.campaignEventId(), ref);
     }
 }
@@ -35,7 +33,7 @@ public class CheckDonationCreator extends DonationCreator {
     protected Donation createDonation(DonationRequest data) {
         if (data.checkNumber() == null || data.checkNumber().isBlank())
             throw new IllegalArgumentException("Check number is required.");
-        return new CheckDonation(data.donorId(), data.amount(), data.date(),
+        return new CheckDonation(data.donorId(), data.amount(), LocalDate.now(),
             data.campaignEventId(), data.checkNumber(), bank);
     }
 }

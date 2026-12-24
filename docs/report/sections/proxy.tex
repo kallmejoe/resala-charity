@@ -1,51 +1,41 @@
 \section{Proxy}
 
-Admin tools (users, lookup tables, audit log) must only run for an admin.
-\code{AdminServiceProxy} has the same interface as \code{RealAdminService}, checks
-the logged-in user's role first, and only then passes the call on. The facade only
-ever holds the proxy.
+Some actions need a login, and some are only for an admin. \code{ControllerProxy}
+has the same interface as the real controllers, checks the logged-in user first,
+and only then passes the action on. Every feature controller sits behind one.
 
-\diagram{proxy.png}{Class diagram: ADMIN $\cdot$ PROXY.}
+\diagram{proxy}{Class diagram: MVC $\cdot$ PROXY.}
 
 \skeleton{a subject interface, the real subject that does the work, and a proxy
 that implements the same interface, holds the real subject and guards each call
 (protection proxy).}
 
 \begin{javacode}
-// proxy pattern: what an admin can do
-public interface AdminService {
-    void manageUser(User user);
-    List<User> listUsers();
-    void addLookup(String table, String name);
-    void deleteLookup(String table, long id);
-    List<AuditLog> viewAuditLog();
+// the subject: the real controllers and the proxy both implement it
+public interface Controller {
+    Object handle(String action, Map<String, Object> input);
 }
 
-// proxy pattern: does the real work, the proxy checks the user first
-public class RealAdminService implements AdminService { /* SQL for each method */ }
-
-// proxy pattern: checks that the user is an admin, then calls the real service
-public class AdminServiceProxy implements AdminService {
-    private final RealAdminService real;
+// proxy pattern: checks who is logged in, then calls the real controller
+public class ControllerProxy implements Controller {
+    private final Controller real;
     private final SessionManager session;
+    private final List<String> adminOnly;
+    private final List<String> noLoginNeeded;
 
-    public List<User> listUsers() {
-        checkAdmin();
-        return real.listUsers();
-    }
-
-    public void addLookup(String table, String name) {
-        checkAdmin();
-        real.addLookup(table, name);
-    }
-
-    private void checkAdmin() {
-        if (!session.isAdmin()) {
+    public Object handle(String action, Map<String, Object> input) {
+        if (!noLoginNeeded.contains(action) && !session.isAuthenticated()) {
+            throw new IllegalStateException("Please log in first.");
+        }
+        if (adminOnly.contains(action) && !session.isAdmin()) {
             throw new IllegalStateException("Only an admin can do this.");
         }
+        return real.handle(action, input);
     }
 }
 
-// ResalaFacade only knows the interface
-this.admin = new AdminServiceProxy(new RealAdminService(conn, session), session);
+// AppController puts a proxy in front of each controller
+route(EventController.ACTIONS, new ControllerProxy(
+    new EventController(events, notifier, session, model),
+    session, EventController.ADMIN_ONLY, List.of()));
 \end{javacode}

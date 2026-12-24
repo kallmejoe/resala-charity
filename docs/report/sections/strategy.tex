@@ -12,16 +12,16 @@ between families, and how a message is sent.
 \textbf{Context} & \textbf{Strategy interface} & \textbf{Concrete strategies} \\
 \midrule
 \code{PaymentService}     & \code{PaymentMethod}        & \code{CashPaymentMethod}, \code{CardPaymentMethod}, \code{WalletPaymentMethod} \\
-\code{BeneficiaryService} & \code{DistributionPolicy}   & \code{FifoPolicy}, \code{EqualPolicy}, \code{ByNeedPolicy} \\
+\code{BeneficiaryService} & \code{SharePolicy}          & \code{FifoPolicy}, \code{EqualPolicy}, \code{ByNeedPolicy} \\
 \code{Notifier}           & \code{NotificationStrategy} & \code{EmailStrategy}, \code{SmsStrategy}, \code{SocialStrategy} \\
 \bottomrule
 \end{tabularx}
 \caption{The three uses of Strategy.}
 \end{table}
 
-\diagram{strategy-payment.png}{Class diagram: PAYMENTS $\cdot$ STRATEGY (payment methods).}
-\diagram{strategy-distribution.png}{Class diagram: BENEFICIARIES $\cdot$ STRATEGY (distribution policies).}
-\diagram{strategy-notification.png}{Class diagram: COMMUNICATION $\cdot$ STRATEGY (notification channels).}
+\diagram{strategy-payment}{Class diagram: PAYMENTS $\cdot$ STRATEGY (payment methods).}
+\diagram{strategy-share}{Class diagram: BENEFICIARIES $\cdot$ STRATEGY (share policies).}
+\diagram{strategy-notification}{Class diagram: COMMUNICATION $\cdot$ STRATEGY (notification channels).}
 
 \skeleton{the context keeps a reference to the interface, has a setter to swap
 it, and calls it without knowing which one it has.}
@@ -59,12 +59,12 @@ The other two follow the same shape:
 
 \begin{javacode}
 // strategy pattern: a way to split items between families
-public interface DistributionPolicy {
-    Map<Beneficiary, Integer> allocate(List<Beneficiary> people, int total);
+public interface SharePolicy {
+    Map<Beneficiary, Integer> share(List<Beneficiary> people, int total);
     String getName();
 }
-// BeneficiaryService: private DistributionPolicy policy = new EqualPolicy();
-//                     policy.allocate(eligible, quantity)
+// BeneficiaryService: private SharePolicy policy = new EqualPolicy();
+//                     policy.share(eligible, quantity)
 
 // strategy pattern: a way to send messages
 public interface NotificationStrategy {

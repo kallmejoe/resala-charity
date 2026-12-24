@@ -4,14 +4,14 @@ The donation, volunteer and impact reports all have the same layout: header,
 title, body, optional totals, footer. \code{ReportGenerator.generate()} fixes that
 order and is \code{final}. Each report only fills in its own title, body and totals.
 
-\diagram{template.png}{Class diagram: REPORTS $\cdot$ TEMPLATE METHOD.}
+\diagram{template}{Class diagram: REPORTS $\cdot$ TEMPLATE METHOD.}
 
 \skeleton{an abstract class with a final template method that calls abstract steps
 (must override), hook steps with a default (may override), and one subclass per
 report.}
 
 \begin{javacode}
-// template pattern: all reports have the same steps
+// template method pattern: all reports have the same steps
 public abstract class ReportGenerator {
     public final String generate() {
         StringBuilder report = new StringBuilder();
@@ -46,11 +46,10 @@ public class DonationReport extends ReportGenerator {
     }
 
     protected String totals() {
-        return String.format("Total raised: %,.2f EGP", donations.totalRaised());
+        return String.format("Total raised (paid money donations): %,.2f EGP", donations.totalRaised());
     }
 }
 
-// ResalaFacade.report("DONATIONS")
-reports = new DonationReport(donations);
-return reports.generate();
+// ReportController: picks the report by type, then runs the same steps
+return reportFor("DONATIONS").generate();   // new DonationReport(donations)
 \end{javacode}

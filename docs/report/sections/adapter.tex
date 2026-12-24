@@ -5,7 +5,7 @@
 has a different method, \code{makePayment(cents, code)}, which returns a text
 reply, so \code{FakePaymentGatewayAdapter} translates between the two.
 
-\diagram{adapter.png}{Class diagram: PAYMENTS $\cdot$ ADAPTER.}
+\diagram{adapter}{Class diagram: PAYMENTS $\cdot$ ADAPTER.}
 
 \skeleton{a target interface, an adaptee with the wrong interface, and an adapter
 that implements the target and calls the adaptee.}
@@ -37,6 +37,6 @@ public class FakePaymentGatewayAdapter implements PaymentGateway {
     }
 }
 
-// ResalaFacade wires it in
+// AppController wires it in
 new PaymentService(conn, new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
 \end{javacode}

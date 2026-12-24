@@ -5,7 +5,7 @@ Completed. Each state is its own class that decides which actions are allowed, s
 \code{Event} has no \code{if (status == ...)} checks: it just forwards the call to
 its current state.
 
-\diagram{state.png}{Class diagram: EVENTS $\cdot$ STATE.}
+\diagram{state}{Class diagram: EVENTS $\cdot$ STATE.}
 
 \skeleton{a state interface with one method per action, one class per state, and
 a context (\code{Event}) that holds the current state and forwards to it.}
@@ -16,7 +16,7 @@ public interface EventState {
     void open();
     void start();
     void complete();
-    void register(long userId);
+    void register();
     String getName();
 }
 
@@ -31,7 +31,7 @@ public class Event {
     public void open()     { state.open(); }
     public void start()    { state.start(); }
     public void complete() { state.complete(); }
-    public void register(long userId) { state.register(userId); }
+    public void register() { state.register(); }
     public void setState(EventState s) { this.state = s; }
 }
 
@@ -39,7 +39,7 @@ public class OpenState implements EventState {
     public void open()     { throw new IllegalStateException("The event is already open."); }
     public void start()    { event.setState(event.getOngoingState()); }
     public void complete() { throw new IllegalStateException("Start the event before completing it."); }
-    public void register(long userId) { }   // allowed only in this state
+    public void register() { }   // allowed only in this state
     public String getName() { return Event.OPEN; }
 }
 \end{javacode}

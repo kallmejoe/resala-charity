@@ -3,10 +3,11 @@
 Resala is a desktop app (Java 17, JavaFX, SQLite) for a charity: donations,
 payments, events, volunteers, aid to families and reports. The screens never
 touch the database. Every user action goes
-View $\rightarrow$ Controller $\rightarrow$ Facade $\rightarrow$ Service
-$\rightarrow$ SQLite, and the model tells the window to redraw when data changes.
+View $\rightarrow$ Router $\rightarrow$ Proxy $\rightarrow$ Controller
+$\rightarrow$ Service $\rightarrow$ SQLite, and the window redraws when data
+changes. The router is \code{AppController} and the proxy is \code{ControllerProxy}.
 
-\diagram{mvc.png}{Class diagram: MVC + FACADE (views, controller, facade, observer).}
+\diagram[1.0]{mvc}{Class diagram: MVC (views, router, proxy, observer and some of the controllers).}
 
 \subsection{How MVC is set up}
 
@@ -20,13 +21,14 @@ Part & Classes & Job \\
 View & \code{MainWindow}, \code{AdminView}, \code{ClientPortalView},
        \code{PaymentWindow}, \code{ReceiptBuilder}
      & Draw the pages and turn each click into a named action \\
-Controller & \code{Controller} (interface), \code{AppController}
-     & One \code{switch} maps each action name to one facade call \\
-Model & \code{ResalaFacade} and the services (\code{DonationService},
-        \code{EventService}, \dots)
+Controller & \code{AppController} and 7 feature controllers
+       (\code{EventController}, \code{DonationController}, \dots)
+     & \code{AppController} sends each action to the controller that owns it; that
+       controller calls its service \\
+Model & The services (\code{DonationService}, \code{EventService}, \dots)
      & Business rules and saving to SQLite \\
-Refresh & \code{ModelObserver}, implemented by \code{MainWindow}
-     & The facade calls \code{notifyObservers()} after a change, and the open page reloads \\
+Refresh & \code{ModelSubject}, and \code{ModelObserver} implemented by \code{MainWindow}
+     & A controller calls \code{notifyObservers()} after a change, and the open page reloads \\
 \bottomrule
 \end{tabularx}
 \caption{The parts of MVC in Resala.}
@@ -38,25 +40,40 @@ One action, start to end:
   \item The member presses \textbf{Register} on an event. The view calls
         \code{ui.ask("registerForEvent", "eventId", 7)}.
   \item \code{Ui} passes it to the controller: \code{controller.handle(action, map(keyValues))}.
-  \item \code{AppController} picks the case and calls the facade.
-  \item \code{ResalaFacade.registerForEvent} calls \code{EventService.register},
-        which checks the event's state and saves the ticket.
-  \item The facade calls \code{notifyObservers()}, and
+  \item \code{AppController} finds the controller for that action, and its
+        \code{ControllerProxy} checks that the user is logged in.
+  \item \code{EventController} calls \code{EventService.register}, which checks the
+        event's state and saves the ticket.
+  \item \code{EventController} calls \code{model.notifyObservers()}, and
         \code{MainWindow.modelChanged()} refreshes the page.
 \end{enumerate}
 
 \begin{javacode}
-// mvc: the gui sends every action here
+// mvc: the gui sends every action to a controller
 public interface Controller {
     Object handle(String action, Map<String, Object> input);
 }
 
-// mvc controller: takes actions from the gui and calls the facade
+// the router: sends each action to the controller that owns it
 public class AppController implements Controller {
+    private final Map<String, Controller> routes = new HashMap<>();
+
     public Object handle(String action, Map<String, Object> input) {
+        Controller controller = routes.get(action);
+        // unknown action: throw
+        return controller.handle(action, input);
+    }
+}
+
+// mvc controller: events, their life cycle and registrations
+public class EventController implements Controller {
+    public Object handle(String action, Map<String, Object> in) {
         switch (action) {
-            case "login": return facade.login(str(in, "username"), str(in, "password"));
-            case "registerForEvent": return facade.registerForEvent(lng(in, "eventId"));
+            case "registerForEvent":
+                EventRegistration registration = events.register(
+                    Input.lng(in, "eventId"), session.getCurrentUser().getId());
+                model.notifyObservers();
+                return registration;
             // ... one case per action
         }
     }
@@ -66,35 +83,29 @@ public class AppController implements Controller {
 public interface ModelObserver {
     void modelChanged();
 }
-
-// in ResalaFacade
-public void notifyObservers() {
-    for (ModelObserver o : List.copyOf(observers)) {
-        o.modelChanged();
-    }
-}
 \end{javacode}
 
+\needspace{24\baselineskip}
 \subsection{Modules}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \begin{tabularx}{\textwidth}{>{\ttfamily}l >{\raggedright\arraybackslash}X l}
 \toprule
 \normalfont\bfseries Package & \bfseries What it holds & \bfseries Pattern \\
 \midrule
-gui          & Windows, pages, \code{AppController}                          & MVC (view, controller) \\
-facade       & \code{ResalaFacade}, the single entry to the model            & Facade \\
+gui          & Windows, pages and popups                                    & MVC (view) \\
+controller   & \code{AppController}, the feature controllers, \code{ControllerProxy} & MVC (controller), Proxy \\
 core         & \code{DatabaseManager}, \code{Db} (SQL helper), \code{ConfigManager}, \code{Money} & Singleton \\
 auth         & Users, login, sessions, password hashing                      & -- \\
-admin        & Lookup tables, audit log, user roles                          & Proxy \\
-donation     & Donors, the three donation types, receipts                    & Factory Method, Decorator \\
+admin        & Lookup tables, activity log, user roles                       & -- \\
+donation     & Donors, the three donation types, receipts                    & Factory Method, Decorator, Facade \\
 payment      & Card, cash and wallet payments, the payment gateway           & Strategy, Adapter \\
 event        & Events, registrations, tickets                                & State, Observer \\
 volunteer    & Volunteers, assignments, hours, certificates                  & -- \\
 command      & Actions an admin can undo                                     & Command \\
-beneficiary  & Families, aid, distribution of items                          & Strategy \\
+beneficiary  & Families, and sharing aid between them                        & Strategy \\
 notification & Inbox, email, SMS and social messages                         & Strategy \\
 report       & Donation, volunteer and impact reports                        & Template Method \\
 \bottomrule
