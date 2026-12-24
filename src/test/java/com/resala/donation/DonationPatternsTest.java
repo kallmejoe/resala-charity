@@ -1,6 +1,7 @@
 package com.resala.donation;
 
 import com.resala.TestDb;
+import com.resala.core.Db;
 import com.resala.notification.EmailStrategy;
 import com.resala.notification.Notifier;
 import com.resala.payment.FakePaymentGatewayAdapter;
@@ -98,6 +99,27 @@ class DonationPatternsTest {
         assertTrue(statement.endsWith("Total: 1,300.00 EGP"), statement);
         assertTrue(statement.contains("Check #A from NBE for 1,300.00 EGP"), statement);
         assertEquals(2000.0, donations.totalRaised(), 0.001);
+    }
+
+    @Test
+    void amountMustBeARealNumber() {
+        for (double amount : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                () -> donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), amount, 0, null, null, null, 0)));
+        }
+        assertTrue(donations.allDonations().isEmpty());
+    }
+
+    @Test
+    void yearlyStatementShowsOnlyTheChosenYear() {
+        int thisYear = LocalDate.now().getYear();
+        Donation old = donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 400, 0, "OLD", "NBE", null, 0));
+        Db.update(conn, "UPDATE donations SET donation_date = ? WHERE id = ?", (thisYear - 1) + "-06-01", old.getId());
+        donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "NEW", "NBE", null, 0));
+
+        String lastYear = donations.yearlyStatement(donor.getId(), thisYear - 1);
+        assertTrue(lastYear.contains("Check #OLD") && !lastYear.contains("Check #NEW"), lastYear);
+        assertTrue(lastYear.endsWith("Total: 400.00 EGP"), lastYear);
     }
 
     @Test
