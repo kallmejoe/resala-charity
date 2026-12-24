@@ -133,7 +133,8 @@ public class BeneficiaryService {
         StringBuilder s = new StringBuilder();
         long helped = Db.count(conn, "SELECT COUNT(DISTINCT beneficiary_id) FROM distributions");
         s.append("Beneficiaries helped: ").append(helped).append('\n');
-        for (String line : Db.list(conn, "SELECT item, SUM(quantity) FROM distributions GROUP BY item ORDER BY item",
+        // "Food" and "food" are the same item
+        for (String line : Db.list(conn, "SELECT MIN(item), SUM(quantity) FROM distributions GROUP BY LOWER(item) ORDER BY LOWER(item)",
                 rs -> "  " + rs.getString(1) + ": " + rs.getLong(2) + " unit(s)")) {
             s.append(line).append('\n');
         }

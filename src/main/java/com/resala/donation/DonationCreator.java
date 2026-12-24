@@ -10,6 +10,9 @@ public abstract class DonationCreator {
         if (data.donorId() <= 0) {
             throw new IllegalArgumentException("Choose a donor.");
         }
+        if (Double.isNaN(data.amount()) || Double.isInfinite(data.amount())) {
+            throw new IllegalArgumentException("Amount must be a real number.");
+        }
         if (data.amount() <= 0) {
             throw new IllegalArgumentException("Amount must be more than zero.");
         }
