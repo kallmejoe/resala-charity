@@ -1,0 +1,51 @@
+\section{Proxy}
+
+Admin tools (users, lookup tables, audit log) must only run for an admin.
+\code{AdminServiceProxy} has the same interface as \code{RealAdminService}, checks
+the logged-in user's role first, and only then passes the call on. The facade only
+ever holds the proxy.
+
+\diagram{proxy.png}{Class diagram: ADMIN $\cdot$ PROXY.}
+
+\skeleton{a subject interface, the real subject that does the work, and a proxy
+that implements the same interface, holds the real subject and guards each call
+(protection proxy).}
+
+\begin{javacode}
+// proxy pattern: what an admin can do
+public interface AdminService {
+    void manageUser(User user);
+    List<User> listUsers();
+    void addLookup(String table, String name);
+    void deleteLookup(String table, long id);
+    List<AuditLog> viewAuditLog();
+}
+
+// proxy pattern: does the real work, the proxy checks the user first
+public class RealAdminService implements AdminService { /* SQL for each method */ }
+
+// proxy pattern: checks that the user is an admin, then calls the real service
+public class AdminServiceProxy implements AdminService {
+    private final RealAdminService real;
+    private final SessionManager session;
+
+    public List<User> listUsers() {
+        checkAdmin();
+        return real.listUsers();
+    }
+
+    public void addLookup(String table, String name) {
+        checkAdmin();
+        real.addLookup(table, name);
+    }
+
+    private void checkAdmin() {
+        if (!session.isAdmin()) {
+            throw new IllegalStateException("Only an admin can do this.");
+        }
+    }
+}
+
+// ResalaFacade only knows the interface
+this.admin = new AdminServiceProxy(new RealAdminService(conn, session), session);
+\end{javacode}

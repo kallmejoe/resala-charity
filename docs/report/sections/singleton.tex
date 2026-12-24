@@ -1,0 +1,35 @@
+\section{Singleton}
+
+\code{DatabaseManager} makes sure the whole app uses one SQLite connection. The
+constructor is private, so the only way in is \code{getInstance()}, which creates
+the object the first time and returns the same one after that.
+
+\diagram{singleton.png}{Class diagram: CORE $\cdot$ SINGLETON.}
+
+\skeleton{private static field + private constructor + static \code{getInstance()}.}
+
+\begin{javacode}
+// singleton pattern: one database connection for the whole app
+public class DatabaseManager {
+    private static DatabaseManager uniqueInstance;
+    private final Connection connection;
+
+    private DatabaseManager() {
+        String url = ConfigManager.getInstance().get("db.url");
+        connection = DriverManager.getConnection(url);   // try/catch left out
+        createSchema(connection);
+    }
+
+    public static synchronized DatabaseManager getInstance() {
+        if (uniqueInstance == null) {
+            uniqueInstance = new DatabaseManager();
+        }
+        return uniqueInstance;
+    }
+
+    public Connection getConnection() { return connection; }
+}
+
+// Main.java
+ResalaFacade facade = new ResalaFacade(DatabaseManager.getInstance().getConnection());
+\end{javacode}

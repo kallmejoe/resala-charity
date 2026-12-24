@@ -1,0 +1,79 @@
+% ---------- report details ----------
+\newcommand{\reporttitle}{Resala Charity System}
+\newcommand{\reportsubtitle}{Design Patterns Report}
+\newcommand{\reportcourse}{Software Design Patterns -- Phase 2}
+\newcommand{\reportteam}{%
+  Sharqawy Wael \\ Youssef Tarek \\ Islam Nashaat \\
+  Mohammed Osama \\ Ziyad Elnemr \\ link2004tw}
+
+% ---------- colors ----------
+\definecolor{primary}{RGB}{0, 0, 0}
+\definecolor{codebg}{RGB}{246, 248, 247}
+\definecolor{codeframe}{RGB}{210, 218, 214}
+\definecolor{codecomment}{RGB}{110, 120, 115}
+\definecolor{codekeyword}{RGB}{31, 90, 160}
+\definecolor{codestring}{RGB}{160, 60, 40}
+
+% ---------- page style ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{\reporttitle}}
+\fancyhead[R]{\small\textcolor{gray}{\reportsubtitle}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+
+% ---------- spacing ----------
+\setlist[itemize]{nosep, leftmargin=*, topsep=2pt, partopsep=0pt}
+\setlist[enumerate]{nosep, leftmargin=*, topsep=2pt, partopsep=0pt}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\captionsetup{font=small, labelfont=bf}
+
+% ---------- code ----------
+\lstdefinestyle{java}{
+  language=Java,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=4pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  aboveskip=0.6em,
+  belowskip=0.6em
+}
+\lstset{style=java}
+
+% a code block: starts on a new page if fewer than 12 lines are left
+\lstnewenvironment{javacode}{\needspace{12\baselineskip}\lstset{style=java}}{}
+
+% inline code
+\newcommand{\code}[1]{\texttt{#1}}
+
+% one crop of the class diagram
+% [#1] = width (default 0.85), #2 = file in figures/, #3 = caption
+\newcommand{\diagram}[3][0.85]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=#1\textwidth,height=0.42\textheight,keepaspectratio]{figures/#2}
+    \caption{#3}
+  \end{figure}}
+
+% the "Skeleton:" line in every pattern section
+\newcommand{\skeleton}[1]{\textbf{Skeleton:} #1}

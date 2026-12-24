@@ -1,0 +1,45 @@
+\section{Facade}
+
+\code{ResalaFacade} is the one class the GUI talks to. It builds and wires all the
+services, checks who is allowed to do what, and gives each screen action one
+simple method.
+
+\diagram{facade.png}{Class diagram: \code{ResalaFacade} under the controller.}
+
+\skeleton{the facade holds the subsystem objects and exposes simple methods that
+call several of them.}
+
+\begin{javacode}
+// facade pattern: the gui only talks to this class
+public class ResalaFacade {
+    private final AuthService auth;
+    private final DonationService donations;
+    private final PaymentService payments;
+    private final EventService events;
+    private final VolunteerService volunteers;
+    private final BeneficiaryService beneficiaries;
+    private final AdminService admin;
+    private final CommandManager commands;
+
+    public ResalaFacade(Connection conn) {
+        SessionManager session = new SessionManager();
+        this.auth = new AuthService(conn, session);
+        this.notifier = new Notifier(conn, emailStrategy);
+        this.donations = new DonationService(conn, notifier);
+        this.payments = new PaymentService(conn,
+            new FakePaymentGatewayAdapter(new FakePaymentProvider()), donations);
+        this.events = new EventService(conn);
+        // ...
+    }
+
+    // one call from the screen, several subsystems behind it
+    public Payment payDonation(long id, PaymentMethod method) {
+        Donation donation = donations.getDonation(id);
+        requireOwnDonor(donation.getDonorId());
+        payments.setMethod(method);
+        Payment payment = payments.pay(id, donation.getAmount());
+        notifyObservers();
+        return payment;
+    }
+}
+\end{javacode}

@@ -1,0 +1,103 @@
+\section{System Overview: MVC and Modules}
+
+Resala is a desktop app (Java 17, JavaFX, SQLite) for a charity: donations,
+payments, events, volunteers, aid to families and reports. The screens never
+touch the database. Every user action goes
+View $\rightarrow$ Controller $\rightarrow$ Facade $\rightarrow$ Service
+$\rightarrow$ SQLite, and the model tells the window to redraw when data changes.
+
+\diagram{mvc.png}{Class diagram: MVC + FACADE (views, controller, facade, observer).}
+
+\subsection{How MVC is set up}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Part & Classes & Job \\
+\midrule
+View & \code{MainWindow}, \code{AdminView}, \code{ClientPortalView},
+       \code{PaymentWindow}, \code{ReceiptBuilder}
+     & Draw the pages and turn each click into a named action \\
+Controller & \code{Controller} (interface), \code{AppController}
+     & One \code{switch} maps each action name to one facade call \\
+Model & \code{ResalaFacade} and the services (\code{DonationService},
+        \code{EventService}, \dots)
+     & Business rules and saving to SQLite \\
+Refresh & \code{ModelObserver}, implemented by \code{MainWindow}
+     & The facade calls \code{notifyObservers()} after a change, and the open page reloads \\
+\bottomrule
+\end{tabularx}
+\caption{The parts of MVC in Resala.}
+\end{table}
+
+One action, start to end:
+
+\begin{enumerate}
+  \item The member presses \textbf{Register} on an event. The view calls
+        \code{ui.ask("registerForEvent", "eventId", 7)}.
+  \item \code{Ui} passes it to the controller: \code{controller.handle(action, map(keyValues))}.
+  \item \code{AppController} picks the case and calls the facade.
+  \item \code{ResalaFacade.registerForEvent} calls \code{EventService.register},
+        which checks the event's state and saves the ticket.
+  \item The facade calls \code{notifyObservers()}, and
+        \code{MainWindow.modelChanged()} refreshes the page.
+\end{enumerate}
+
+\begin{javacode}
+// mvc: the gui sends every action here
+public interface Controller {
+    Object handle(String action, Map<String, Object> input);
+}
+
+// mvc controller: takes actions from the gui and calls the facade
+public class AppController implements Controller {
+    public Object handle(String action, Map<String, Object> input) {
+        switch (action) {
+            case "login": return facade.login(str(in, "username"), str(in, "password"));
+            case "registerForEvent": return facade.registerForEvent(lng(in, "eventId"));
+            // ... one case per action
+        }
+    }
+}
+
+// observer pattern: the gui gets told when the data changes
+public interface ModelObserver {
+    void modelChanged();
+}
+
+// in ResalaFacade
+public void notifyObservers() {
+    for (ModelObserver o : List.copyOf(observers)) {
+        o.modelChanged();
+    }
+}
+\end{javacode}
+
+\subsection{Modules}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}l >{\raggedright\arraybackslash}X l}
+\toprule
+\normalfont\bfseries Package & \bfseries What it holds & \bfseries Pattern \\
+\midrule
+gui          & Windows, pages, \code{AppController}                          & MVC (view, controller) \\
+facade       & \code{ResalaFacade}, the single entry to the model            & Facade \\
+core         & \code{DatabaseManager}, \code{Db} (SQL helper), \code{ConfigManager}, \code{Money} & Singleton \\
+auth         & Users, login, sessions, password hashing                      & -- \\
+admin        & Lookup tables, audit log, user roles                          & Proxy \\
+donation     & Donors, the three donation types, receipts                    & Factory Method, Decorator \\
+payment      & Card, cash and wallet payments, the payment gateway           & Strategy, Adapter \\
+event        & Events, registrations, tickets                                & State, Observer \\
+volunteer    & Volunteers, assignments, hours, certificates                  & -- \\
+command      & Actions an admin can undo                                     & Command \\
+beneficiary  & Families, aid, distribution of items                          & Strategy \\
+notification & Inbox, email, SMS and social messages                         & Strategy \\
+report       & Donation, volunteer and impact reports                        & Template Method \\
+\bottomrule
+\end{tabularx}
+\caption{Packages of \code{com.resala} and the pattern each one holds.}
+\end{table}
