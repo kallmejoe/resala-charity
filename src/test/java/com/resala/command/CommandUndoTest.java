@@ -56,26 +56,26 @@ class CommandUndoTest {
         Connection conn = TestDb.fresh();
         AppController app = new AppController(conn);
         TestApp.login(app, "admin", "admin");
-        Event event = TestApp.call(app, "createEvent", "title", "Workshop", "date", LocalDate.now().plusDays(3),
-            "capacity", 20);
+        Event event = app.events().createEvent(new EventRequest("Workshop", LocalDate.now().plusDays(3), null, 20, 0));
         Skill teaching = new Skill(TestDb.lookup(conn, "skills", "Teaching"), "Teaching");
-        Volunteer ali = TestApp.call(app, "addVolunteer", "name", "Ali", "skills", List.of(teaching));
+        Volunteer data = new Volunteer(0, 0, "Ali", null, true);
+        data.setSkills(List.of(teaching));
+        Volunteer ali = app.volunteers().addVolunteer(data);
         NeedType food = new NeedType(TestDb.lookup(conn, "need_types", "Food"), "Food");
-        Beneficiary family = TestApp.call(app, "addBeneficiary", "name", "Family A", "familySize", 3,
-            "needType", food, "needLevel", 3);
+        Beneficiary family = app.beneficiaries().addBeneficiary(new Beneficiary(0, "Family A", 3, food, 3, LocalDate.now()));
 
-        TestApp.call(app, "assignVolunteer", "volunteerId", ali.getId(), "eventId", event.getId());
-        TestApp.call(app, "giveAid", "beneficiaryId", family.getId(), "item", "Food", "quantity", 2);
+        app.volunteers().assignVolunteer(ali.getId(), event.getId(), null);
+        app.beneficiaries().giveAid(family.getId(), "Food", 2);
 
         // undo on the volunteers page undoes the assignment, even though giving aid came later
-        String undone = TestApp.call(app, "undoVolunteers");
+        String undone = app.volunteers().undoVolunteers();
         assertTrue(undone.startsWith("assign volunteer"));
-        assertNull(TestApp.call(app, "nextVolunteerUndo"));
-        assertTrue(TestApp.<String>call(app, "nextAidUndo").startsWith("give 2 Food"));
+        assertNull(app.volunteers().nextVolunteerUndo());
+        assertTrue(app.beneficiaries().nextAidUndo().startsWith("give 2 Food"));
 
         // a new login starts with empty undo lists
         TestApp.logout(app);
         TestApp.login(app, "admin", "admin");
-        assertNull(TestApp.call(app, "nextAidUndo"));
+        assertNull(app.beneficiaries().nextAidUndo());
     }
 }

@@ -1,5 +1,6 @@
 package com.resala.gui;
 
+import com.resala.controller.DonationActions;
 import com.resala.donation.Donation;
 import com.resala.gui.components.ModalOverlay;
 import javafx.geometry.Pos;
@@ -19,6 +20,7 @@ import java.util.function.Consumer;
 public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
 
     private final Ui ui;
+    private final DonationActions donations;
     private final Donation donation;
     private final CheckBox tax = new CheckBox("Tax section  (TaxReceiptDecorator)");
     private final CheckBox thanks = new CheckBox("Thank-you note  (ThankYouReceiptDecorator)");
@@ -26,15 +28,16 @@ public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
     private final TextArea text = new TextArea();
     private Consumer<Void> closeCallback;
 
-    public ReceiptBuilder(Ui ui, Donation donation, boolean withTax, boolean withThanks) {
+    public ReceiptBuilder(Ui ui, DonationActions donations, Donation donation, boolean withTax, boolean withThanks) {
         this.ui = ui;
+        this.donations = donations;
         this.donation = donation;
         tax.setSelected(withTax);
         thanks.setSelected(withThanks);
     }
 
-    public static void open(Ui ui, Donation donation, boolean withTax, boolean withThanks) {
-        ui.showModal(new ReceiptBuilder(ui, donation, withTax, withThanks));
+    public static void open(Ui ui, DonationActions donations, Donation donation, boolean withTax, boolean withThanks) {
+        ui.showModal(new ReceiptBuilder(ui, donations, donation, withTax, withThanks));
     }
 
     @Override
@@ -83,7 +86,7 @@ public class ReceiptBuilder implements ModalOverlay.ModalCard<Void> {
     }
 
     private void rebuild() {
-        String receipt = ui.ask("receipt", "donationId", donation.getId(), "tax", tax.isSelected(), "thanks", thanks.isSelected());
+        String receipt = ui.ask(() -> donations.receipt(donation.getId(), tax.isSelected(), thanks.isSelected()));
         text.setText(receipt == null ? "" : receipt);
         String chain = "BasicReceipt";
         if (tax.isSelected()) {

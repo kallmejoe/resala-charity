@@ -1,41 +1,78 @@
 \section{Proxy}
 
-Some actions need a login, and some are only for an admin. \code{ControllerProxy}
-has the same interface as the real controllers, checks the logged-in user first,
-and only then passes the action on. Every feature controller sits behind one.
-
-\diagram{proxy}{Class diagram: MVC $\cdot$ PROXY.}
+A proxy has the same interface as the real object and stands in front of it.
+Resala uses two kinds: a protection proxy and a virtual proxy.
 
 \skeleton{a subject interface, the real subject that does the work, and a proxy
-that implements the same interface, holds the real subject and guards each call
-(protection proxy).}
+that implements the same interface and holds the real subject.}
+
+\subsection{Protection proxy: the controllers}
+
+Some actions need a login, some are only for an admin, and a member can only use
+their own donations, tickets and volunteer profile. Each of the seven controllers has
+a proxy that checks this first, and only then calls the real controller. The views
+only get the proxies, so they cannot skip the check.
+
+\diagram{proxy}{Class diagram: MVC $\cdot$ PROTECTION PROXY (donations; the other six are the same).}
 
 \begin{javacode}
-// the subject: the real controllers and the proxy both implement it
-public interface Controller {
-    Object handle(String action, Map<String, Object> input);
+// the subject: the real controller and its proxy both have these methods
+public interface DonationActions {
+    Payment pay(long donationId, String method, String details);
+    void deleteDonor(long id);
+    // ...
 }
 
-// proxy pattern: checks who is logged in, then calls the real controller
-public class ControllerProxy implements Controller {
-    private final Controller real;
+// protection proxy: checks who is logged in, then calls the real controller
+public class DonationControllerProxy implements DonationActions {
+    private final DonationActions real;
     private final SessionManager session;
-    private final List<String> adminOnly;
-    private final List<String> noLoginNeeded;
 
-    public Object handle(String action, Map<String, Object> input) {
-        if (!noLoginNeeded.contains(action) && !session.isAuthenticated()) {
-            throw new IllegalStateException("Please log in first.");
-        }
-        if (adminOnly.contains(action) && !session.isAdmin()) {
-            throw new IllegalStateException("Only an admin can do this.");
-        }
-        return real.handle(action, input);
+    public Payment pay(long donationId, String method, String details) {
+        requireOwnDonation(donationId);   // an admin can use any
+        return real.pay(donationId, method, details);
+    }
+
+    public void deleteDonor(long id) {
+        session.requireAdmin();           // throws "Only an admin can do this."
+        real.deleteDonor(id);
+    }
+}
+\end{javacode}
+
+\subsection{Virtual proxy: the reports}
+
+The dashboard shows three reports. A tile only needs the title, but a full report
+loads all its data from the database. \code{ReportProxy} knows the title and creates
+the \code{FullReport} only when someone opens it.
+
+\diagram{virtual}{Class diagram: REPORTS $\cdot$ VIRTUAL PROXY.}
+
+\begin{javacode}
+public interface Report {
+    String getTitle();
+    String getText();
+}
+
+// the heavy one: it loads all its data when it is created
+public class FullReport implements Report {
+    public FullReport(String title, ReportGenerator generator) {
+        this.title = title;
+        this.text = generator.generate();
     }
 }
 
-// AppController puts a proxy in front of each controller
-route(EventController.ACTIONS, new ControllerProxy(
-    new EventController(events, notifier, session, model),
-    session, EventController.ADMIN_ONLY, List.of()));
+// virtual proxy: creates the full report the first time someone reads it
+public class ReportProxy implements Report {
+    private FullReport real;
+
+    public String getTitle() { return title; }   // loads nothing
+
+    public String getText() {
+        if (real == null) {
+            real = new FullReport(title, generator);
+        }
+        return real.getText();
+    }
+}
 \end{javacode}

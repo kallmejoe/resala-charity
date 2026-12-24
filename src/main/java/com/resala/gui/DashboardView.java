@@ -1,5 +1,6 @@
 package com.resala.gui;
 
+import com.resala.controller.AppController;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationStatus;
 import com.resala.donation.InKindDonation;
@@ -46,6 +47,7 @@ public class DashboardView {
     private static final String AXIS_COLOR = "#8A8984";
 
     private final Ui ui;
+    private final AppController app;
     private final Runnable openDonations;
     private final Runnable openPayments;
     private final Runnable openEvents;
@@ -55,8 +57,9 @@ public class DashboardView {
     private final List<Event> nextEvents = new ArrayList<>();
     private final Map<Long, Integer> registered = new HashMap<>();
 
-    public DashboardView(Ui ui, Runnable openDonations, Runnable openPayments, Runnable openEvents) {
+    public DashboardView(Ui ui, AppController app, Runnable openDonations, Runnable openPayments, Runnable openEvents) {
         this.ui = ui;
+        this.app = app;
         this.openDonations = openDonations;
         this.openPayments = openPayments;
         this.openEvents = openEvents;
@@ -64,13 +67,13 @@ public class DashboardView {
     }
 
     private void load() {
-        donations = ui.list("allDonations");
-        payments = ui.list("paymentHistory");
+        donations = ui.list(() -> app.donations().allDonations());
+        payments = ui.list(() -> app.donations().paymentHistory());
         // the list comes sorted by date
-        for (Event e : ui.<Event>list("listEvents")) {
+        for (Event e : ui.list(() -> app.events().listEvents())) {
             if (!e.getStatus().equals(Event.COMPLETED)) {
                 nextEvents.add(e);
-                registered.put(e.getId(), ui.list("registrationsFor", "eventId", e.getId()).size());
+                registered.put(e.getId(), ui.list(() -> app.events().registrationsFor(e.getId())).size());
             }
         }
     }

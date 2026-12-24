@@ -4,22 +4,23 @@ import com.resala.admin.ActivityLog;
 import com.resala.admin.NeedType;
 import com.resala.beneficiary.Beneficiary;
 import com.resala.donation.Donation;
+import com.resala.donation.DonationRequest;
 import com.resala.donation.DonationStatus;
+import com.resala.donation.DonationType;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
-import com.resala.admin.Skill;
-import com.resala.auth.User;
+import com.resala.event.EventRequest;
 import com.resala.controller.AppController;
 import com.resala.gui.ModelObserver;
 import com.resala.notification.Message;
 import com.resala.payment.Payment;
+import com.resala.report.Report;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,106 +28,99 @@ import static org.junit.jupiter.api.Assertions.*;
 // tests full stories, the same way the gui does it
 class StoryTest {
 
-    private AppController controller;
+    private AppController app;
     private final AtomicInteger viewRefreshes = new AtomicInteger();
 
     @BeforeEach
     void setUp() {
-        controller = new AppController(TestDb.fresh());
+        app = new AppController(TestDb.fresh());
         ModelObserver view = viewRefreshes::incrementAndGet;
-        controller.registerObserver(view);
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T> T call(String action, Object... kv) {
-        Map<String, Object> in = new java.util.LinkedHashMap<>();
-        for (int i = 0; i < kv.length; i += 2) {
-            in.put((String) kv[i], kv[i + 1]);
-        }
-        return (T) controller.handle(action, in);
+        app.registerObserver(view);
     }
 
     @Test
     void storyA_donorGives500OnlineByCard() {
-        call("login", "username", "user", "password", "user");
-        Donor me = call("myDonor");
-        Donation donation = call("donate", "type", "ONLINE", "donorId", me.getId(), "amount", "500");
+        app.account().login("user", "user");
+        Donor me = app.donations().myDonor();
+        Donation donation = app.donations().donate(DonationType.ONLINE,
+            new DonationRequest(me.getId(), 500, 0, null, null, null, 0));
         assertEquals(DonationStatus.PENDING, donation.getStatus());
 
         assertThrows(IllegalArgumentException.class,
-            () -> call("pay", "donationId", donation.getId(), "method", "CARD", "details", "123"));
-        Payment p = call("pay", "donationId", donation.getId(), "method", "CARD", "details", "4111111111111111");
+            () -> app.donations().pay(donation.getId(), "CARD", "123"));
+        Payment p = app.donations().pay(donation.getId(), "CARD", "4111111111111111");
         assertTrue(p.isPaid());
         assertEquals(13.75, p.getFee(), 1e-9);
-        assertEquals(DonationStatus.PAID, this.<List<Donation>>call("myDonations").get(0).getStatus());
+        assertEquals(DonationStatus.PAID, app.donations().myDonations().get(0).getStatus());
 
-        String receipt = call("receipt", "donationId", donation.getId(), "tax", true, "thanks", true);
+        String receipt = app.donations().receipt(donation.getId(), true, true);
         assertTrue(receipt.contains("Tax section") && receipt.contains("Thank you"));
-        List<Message> inbox = call("inbox");
+        List<Message> inbox = app.account().inbox();
         assertTrue(inbox.get(0).text().startsWith("Thank you"));
-        String statement = call("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
+        String statement = app.donations().yearlyStatement(me.getId(), LocalDate.now().getYear());
         assertTrue(statement.endsWith("Total: 500.00 EGP"));
         assertTrue(viewRefreshes.get() >= 3, "the views were told about each change (MVC Observer)");
     }
 
     @Test
     void storyB_anEventChangesDate() {
-        call("login", "username", "admin", "password", "admin");
-        Event event = call("createEvent", "title", "Ramadan food boxes", "date", LocalDate.now().plusDays(5),
-            "location", "Giza", "capacity", "30");
+        app.account().login("admin", "admin");
+        Event event = app.events().createEvent(
+            new EventRequest("Ramadan food boxes", LocalDate.now().plusDays(5), "Giza", 30, 0));
         assertEquals("PLANNED", event.getStatus());
-        call("openEvent", "id", event.getId());
-        call("logout");
+        app.events().openEvent(event.getId());
+        app.account().logout();
 
-        call("login", "username", "user", "password", "user");
-        EventRegistration ticket = call("registerForEvent", "eventId", event.getId());
+        app.account().login("user", "user");
+        EventRegistration ticket = app.events().registerForEvent(event.getId());
         assertNotNull(ticket.ticketCode());
-        call("logout");
+        app.account().logout();
 
-        call("login", "username", "admin", "password", "admin");
-        call("updateEvent", "id", event.getId(), "title", event.getTitle(), "date", LocalDate.now().plusDays(6),
-            "location", "Giza", "capacity", "30");
-        List<ActivityLog> log = call("activityLog");
+        app.account().login("admin", "admin");
+        app.events().updateEvent(event.getId(),
+            new EventRequest(event.getTitle(), LocalDate.now().plusDays(6), "Giza", 30, 0));
+        List<ActivityLog> log = app.admin().activityLog();
         assertTrue(log.stream().anyMatch(a -> a.action().contains("date changed")));
-        call("startEvent", "id", event.getId());
-        call("markAttended", "registrationId", ticket.id());
-        call("completeEvent", "id", event.getId());
-        assertThrows(RuntimeException.class, () -> call("openEvent", "id", event.getId()));
-        call("logout");
+        app.events().startEvent(event.getId());
+        app.events().markAttended(ticket.id());
+        app.events().completeEvent(event.getId());
+        assertThrows(RuntimeException.class, () -> app.events().openEvent(event.getId()));
+        app.account().logout();
 
-        call("login", "username", "user", "password", "user");
-        List<Message> inbox = call("inbox");
+        app.account().login("user", "user");
+        List<Message> inbox = app.account().inbox();
         assertTrue(inbox.stream().anyMatch(m -> m.text().contains("date changed")));
     }
 
     @Test
     void storyC_adminWorksThenUndoes() {
-        call("login", "username", "user", "password", "user");
-        assertThrows(IllegalStateException.class, () -> call("addLookup", "table", "skills", "name", "Driving"));
-        call("logout");
+        app.account().login("user", "user");
+        assertThrows(IllegalStateException.class, () -> app.admin().addLookup("skills", "Driving"));
+        app.account().logout();
 
-        call("login", "username", "admin", "password", "admin");
-        call("addLookup", "table", "skills", "name", "Driving");
-        assertTrue(this.<List<Skill>>call("skills").stream().anyMatch(s -> s.name().equals("Driving")));
+        app.account().login("admin", "admin");
+        app.admin().addLookup("skills", "Driving");
+        assertTrue(app.volunteers().skills().stream().anyMatch(s -> s.name().equals("Driving")));
 
-        NeedType food = this.<List<NeedType>>call("needTypes").stream().filter(n -> n.name().equals("Food")).findFirst().orElseThrow();
-        Beneficiary family = call("addBeneficiary", "name", "Hassan family", "familySize", "5", "needType", food, "needLevel", "4");
-        call("giveAid", "beneficiaryId", family.getId(), "item", "Food", "quantity", "2");
-        assertEquals(1, this.<List<?>>call("aidHistory", "beneficiaryId", family.getId()).size());
-        assertEquals("give 2 Food to beneficiary #" + family.getId(), call("nextAidUndo"));
-        call("undoAid");
-        assertEquals(0, this.<List<?>>call("aidHistory", "beneficiaryId", family.getId()).size());
+        NeedType food = app.beneficiaries().needTypes().stream().filter(n -> n.name().equals("Food")).findFirst().orElseThrow();
+        Beneficiary family = app.beneficiaries().addBeneficiary(
+            new Beneficiary(0, "Hassan family", 5, food, 4, LocalDate.now()));
+        app.beneficiaries().giveAid(family.getId(), "Food", 2);
+        assertEquals(1, app.beneficiaries().aidHistory(family.getId()).size());
+        assertEquals("give 2 Food to beneficiary #" + family.getId(), app.beneficiaries().nextAidUndo());
+        app.beneficiaries().undoAid();
+        assertEquals(0, app.beneficiaries().aidHistory(family.getId()).size());
 
-        for (String type : List.of("DONATIONS", "VOLUNTEERS", "IMPACT")) {
-            String report = call("report", "type", type);
-            assertTrue(report.startsWith("RESALA CHARITY") && report.endsWith("-- end of report --"));
+        for (Report report : List.of(app.reports().donationReport(), app.reports().volunteerReport(), app.reports().impactReport())) {
+            String text = report.getText();
+            assertTrue(text.startsWith("RESALA CHARITY") && text.endsWith("-- end of report --"));
         }
-        call("setChannel", "channel", "SMS");
-        long userId = this.<List<User>>call("users").stream().filter(u -> u.getUsername().equals("user")).findFirst().orElseThrow().getId();
-        call("sendMessage", "userId", userId, "text", "Your food box is ready");
-        call("logout");
-        call("login", "username", "user", "password", "user");
-        List<Message> inbox = call("inbox");
+        app.admin().setChannel("SMS");
+        long userId = app.admin().users().stream().filter(u -> u.getUsername().equals("user")).findFirst().orElseThrow().getId();
+        app.admin().sendMessage(userId, "Your food box is ready");
+        app.account().logout();
+        app.account().login("user", "user");
+        List<Message> inbox = app.account().inbox();
         assertEquals("SMS", inbox.get(0).channel());
     }
 }

@@ -1,6 +1,5 @@
 package com.resala.gui;
 
-import com.resala.controller.Controller;
 import com.resala.donation.CheckDonation;
 import com.resala.donation.Donation;
 import com.resala.donation.InKindDonation;
@@ -47,6 +46,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 // helper methods for the gui
 public class Ui {
@@ -72,20 +72,17 @@ public class Ui {
     public static final String ICON_CHEVRON_RIGHT = "M9 18l6-6-6-6";
 
     private final Stage stage;
-    private final Controller controller;
     private final Toast toast = new Toast();
     private final ConfirmDialog confirmDialog = new ConfirmDialog();
 
-    public Ui(Stage stage, Controller controller) {
+    public Ui(Stage stage) {
         this.stage = stage;
-        this.controller = controller;
     }
 
-    // returns null and shows the error if it fails
-    @SuppressWarnings("unchecked")
-    public <T> T ask(String action, Object... keyValues) {
+    // calls a controller, returns null and shows the error if it fails
+    public <T> T ask(Supplier<T> action) {
         try {
-            return (T) controller.handle(action, map(keyValues));
+            return action.get();
         } catch (RuntimeException e) {
             error(e);
             return null;
@@ -93,11 +90,10 @@ public class Ui {
     }
 
     // same, but the login screen shows the error itself
-    @SuppressWarnings("unchecked")
-    public <T> T askQuietly(String action, Object... keyValues) {
+    public <T> T askQuietly(Supplier<T> action) {
         lastError = null;
         try {
-            return (T) controller.handle(action, map(keyValues));
+            return action.get();
         } catch (RuntimeException e) {
             lastError = messageOf(e);
             return null;
@@ -109,9 +105,9 @@ public class Ui {
     }
 
     // returns true if it worked
-    public boolean run(String action, Object... keyValues) {
+    public boolean run(Runnable action) {
         try {
-            controller.handle(action, map(keyValues));
+            action.run();
             return true;
         } catch (RuntimeException e) {
             error(e);
@@ -119,17 +115,9 @@ public class Ui {
         }
     }
 
-    public <T> List<T> list(String action, Object... keyValues) {
-        List<T> result = ask(action, keyValues);
+    public <T> List<T> list(Supplier<List<T>> action) {
+        List<T> result = ask(action);
         return result == null ? List.of() : result;
-    }
-
-    public static Map<String, Object> map(Object... keyValues) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        for (int i = 0; i + 1 < keyValues.length; i += 2) {
-            m.put(keyValues[i].toString(), keyValues[i + 1]);
-        }
-        return m;
     }
 
     // don't show database errors to the user
