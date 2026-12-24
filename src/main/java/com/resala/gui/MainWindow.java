@@ -1,8 +1,8 @@
 package com.resala.gui;
 
-import com.resala.controller.Controller;
 import com.resala.auth.Role;
 import com.resala.auth.User;
+import com.resala.controller.AppController;
 import com.resala.gui.components.ModalOverlay;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -22,14 +22,13 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
-import java.util.Map;
 import java.util.prefs.Preferences;
 
 // mvc view: the main window
 public class MainWindow implements ModelObserver {
 
     private User currentUser;
-    private final Controller controller;
+    private final AppController app;
     private final Stage stage;
     private final Ui ui;
     private final StackPane screen = new StackPane();
@@ -41,10 +40,10 @@ public class MainWindow implements ModelObserver {
     private Preferences savedSettings;
     private Runnable themeSync;
 
-    public MainWindow(Stage stage, Controller controller) {
+    public MainWindow(Stage stage, AppController app) {
         this.stage = stage;
-        this.controller = controller;
-        this.ui = new Ui(stage, controller);
+        this.app = app;
+        this.ui = new Ui(stage);
 
         StackPane overlay = new StackPane();
         overlay.getStyleClass().add("modal-overlay");
@@ -117,13 +116,13 @@ public class MainWindow implements ModelObserver {
     public void showFor(Role role) {
         if (role == Role.ADMIN) {
             portal = null;
-            adminView = new AdminView(ui, currentUser, this::logout, this::isDarkTheme, this::toggleTheme);
+            adminView = new AdminView(ui, app, currentUser, this::logout, this::isDarkTheme, this::toggleTheme);
             themeSync = adminView::syncTheme;
             screen.getChildren().setAll(adminView.getRoot());
             stage.setTitle("Resala Charity System - Admin");
         } else {
             adminView = null;
-            portal = new ClientPortalView(ui, currentUser, this::logout, this::isDarkTheme, this::toggleTheme);
+            portal = new ClientPortalView(ui, app, currentUser, this::logout, this::isDarkTheme, this::toggleTheme);
             themeSync = portal::syncTheme;
             screen.getChildren().setAll(portal.getRoot());
             stage.setTitle("Resala Charity System - My portal");
@@ -148,7 +147,7 @@ public class MainWindow implements ModelObserver {
     }
 
     public boolean login(String username, String password) {
-        User user = ui.askQuietly("login", "username", username, "password", password);
+        User user = ui.askQuietly(() -> app.account().login(username.trim(), password.trim()));
         if (user == null) {
             return false;
         }
@@ -159,7 +158,7 @@ public class MainWindow implements ModelObserver {
     }
 
     private void logout() {
-        controller.handle("logout", Map.of());
+        app.account().logout();
         showLogin();
     }
 
@@ -294,7 +293,7 @@ public class MainWindow implements ModelObserver {
                 return;
             }
             clearAuthError(errorBanner);
-            User created = ui.askQuietly("register", "username", u, "email", em, "password", p);
+            User created = ui.askQuietly(() -> app.account().register(u, em, p.trim()));
             if (created == null) {
                 showAuthError(errorBanner, ui.lastError() == null ? "Could not create account. Try a different username or email." : ui.lastError());
                 return;

@@ -19,7 +19,7 @@ public class DonationFacade {
     }
 
     // type is ONLINE, CHECK or IN_KIND (factory method makes the right one)
-    public Donation donate(String type, DonationRequest data) {
+    public Donation donate(DonationType type, DonationRequest data) {
         return donations.recordDonation(type, data);
     }
 

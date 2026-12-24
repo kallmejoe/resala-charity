@@ -3,8 +3,11 @@ package com.resala.gui;
 import com.resala.admin.EventType;
 import com.resala.admin.Skill;
 import com.resala.auth.User;
+import com.resala.controller.AppController;
 import com.resala.donation.Donation;
+import com.resala.donation.DonationRequest;
 import com.resala.donation.DonationStatus;
+import com.resala.donation.DonationType;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
@@ -66,6 +69,7 @@ public class ClientPortalView {
     private static final double PROFILE_MAX_WIDTH = 1400;
 
     private final Ui ui;
+    private final AppController app;
     private final User user;
     private final Runnable onLogout;
     private final BooleanSupplier isDarkTheme;
@@ -86,8 +90,9 @@ public class ClientPortalView {
     private boolean viewingProfile;
     private Runnable current;
 
-    public ClientPortalView(Ui ui, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
+    public ClientPortalView(Ui ui, AppController app, User user, Runnable onLogout, BooleanSupplier isDarkTheme, Runnable onToggleTheme) {
         this.ui = ui;
+        this.app = app;
         this.user = user;
         this.onLogout = onLogout;
         this.isDarkTheme = isDarkTheme == null ? () -> false : isDarkTheme;
@@ -119,7 +124,7 @@ public class ClientPortalView {
 
     // redraws the page after a change
     public void refresh() {
-        updateInboxBadge(ui.list("inbox"));
+        updateInboxBadge(ui.list(() -> app.account().inbox()));
         if (current != null) {
             double scrollPosition = scroll.getVvalue();
             Donation picked = donationTable == null ? null : donationTable.getSelectionModel().getSelectedItem();
@@ -223,7 +228,7 @@ public class ClientPortalView {
     }
 
     private void handleNotificationsClick() {
-        List<Message> inbox = ui.list("inbox");
+        List<Message> inbox = ui.list(() -> app.account().inbox());
         updateInboxBadge(inbox);
         if (!viewingProfile && inboxSection != null) {
             scrollSmoothlyTo(inboxSection);
@@ -256,7 +261,7 @@ public class ClientPortalView {
         donationTable = null;
         updateNavState(false);
 
-        List<Message> inbox = ui.list("inbox");
+        List<Message> inbox = ui.list(() -> app.account().inbox());
         updateInboxBadge(inbox);
 
         GridPane cardsGrid = new GridPane();
@@ -502,14 +507,15 @@ public class ClientPortalView {
 
     public void donateForm() {
         Donation[] made = new Donation[1];
-        Map<String, Event> campaignChoices = Ui.choices(Ui.campaigns(ui.list("listEvents")), Ui::eventLabel);
+        Map<String, Event> campaignChoices = Ui.choices(Ui.campaigns(ui.list(() -> app.events().listEvents())), Ui::eventLabel);
         boolean saved = ui.form("Donate", "Continue to payment", f -> {
-            Donor me = ui.ask("myDonor");
+            Donor me = ui.ask(() -> app.donations().myDonor());
             if (me == null) {
                 return false;
             }
-            made[0] = ui.ask("donate", "type", "ONLINE", "donorId", me.getId(), "amount", f.get("amount"),
-                "campaignEventId", AdminView.campaignId(campaignChoices, f.get("campaign")));
+            made[0] = ui.ask(() -> app.donations().donate(DonationType.ONLINE,
+                new DonationRequest(me.getId(), Input.dbl(f, "amount"), AdminView.campaignId(campaignChoices, f.get("campaign")),
+                    null, null, null, 0)));
             return made[0] != null;
         },
             field("amount", "Amount (EGP)", Type.NUMBER, true),
@@ -520,8 +526,8 @@ public class ClientPortalView {
     }
 
     private void payFor(Donation donation) {
-        List<PaymentMethod> methods = ui.list("paymentMethods");
-        Payment p = PaymentWindow.open(ui, donation, methods);
+        List<PaymentMethod> methods = ui.list(() -> app.donations().paymentMethods());
+        Payment p = PaymentWindow.open(ui, app.donations(), donation, methods);
         if (p == null) {
             ui.info("Your donation is saved as pending. You can pay it any time from your profile.");
         } else if (p.isPaid()) {
@@ -533,20 +539,20 @@ public class ClientPortalView {
 
     private void registerEventForm() {
         while (true) {
-            List<Event> open = ui.list("openEvents");
+            List<Event> open = ui.list(() -> app.events().openEvents());
             if (open.isEmpty()) {
                 ui.info("No events are open for registration right now.");
                 return;
             }
             Map<Long, String> myTickets = new HashMap<>();
-            for (EventRegistration r : ui.<EventRegistration>list("myRegistrations")) {
+            for (EventRegistration r : ui.list(() -> app.events().myRegistrations())) {
                 myTickets.put(r.eventId(), r.ticketCode());
             }
             Event picked = showEventsModal(open, myTickets);
             if (picked == null) {
                 return;
             }
-            EventRegistration r = ui.ask("registerForEvent", "eventId", picked.getId());
+            EventRegistration r = ui.ask(() -> app.events().registerForEvent(picked.getId()));
             if (r != null) {
                 ui.ok("Registered for " + picked.getTitle() + ". Your ticket is " + r.ticketCode() + ".");
             }
@@ -626,7 +632,7 @@ public class ClientPortalView {
     }
 
     private void openVolunteering() {
-        Volunteer me = ui.ask("myVolunteer");
+        Volunteer me = ui.ask(() -> app.volunteers().myVolunteer());
         if (me == null) {
             becomeVolunteerForm();
         } else {
@@ -635,9 +641,9 @@ public class ClientPortalView {
     }
 
     private void becomeVolunteerForm() {
-        List<Skill> skills = ui.list("skills");
-        List<EventType> types = ui.list("eventTypes");
-        List<Event> open = ui.list("openEvents");
+        List<Skill> skills = ui.list(() -> app.volunteers().skills());
+        List<EventType> types = ui.list(() -> app.events().eventTypes());
+        List<Event> open = ui.list(() -> app.events().openEvents());
         Map<String, Event> openByLabel = Ui.choices(open, Ui::eventLabel);
 
         List<com.resala.gui.components.FormDialog.Field> fields = new java.util.ArrayList<>();
@@ -650,17 +656,14 @@ public class ClientPortalView {
         }
 
         ui.form("Become a volunteer", "Join as volunteer", f -> {
-            Volunteer created = ui.ask("becomeVolunteer",
-                "name", f.get("name"),
-                "phone", f.get("phone"),
-                "skills", Ui.pickAll(skills, f.get("skills")),
-                "preferences", Ui.pickAll(types, f.get("preferences")));
+            Volunteer created = ui.ask(() -> app.volunteers().becomeVolunteer(Input.str(f, "name"), Input.str(f, "phone"),
+                Ui.pickAll(skills, f.get("skills")), Ui.pickAll(types, f.get("preferences"))));
             if (created != null) {
                 Object chosenEvent = f.get("event");
                 if (chosenEvent != null) {
                     Event ev = openByLabel.get(chosenEvent.toString());
                     if (ev != null) {
-                        ui.ask("volunteerForEvent", "eventId", ev.getId(), "task", "General help");
+                        ui.ask(() -> app.volunteers().volunteerForEvent(ev.getId(), "General help"));
                     }
                 }
                 ui.ok("You joined the volunteer team. Your details are in your profile.");
@@ -675,7 +678,7 @@ public class ClientPortalView {
 
     private void showVolunteerHubModal() {
         while (true) {
-            Volunteer latest = ui.ask("myVolunteer");
+            Volunteer latest = ui.ask(() -> app.volunteers().myVolunteer());
             if (latest == null) {
                 return;
             }
@@ -783,10 +786,10 @@ public class ClientPortalView {
     }
 
     private void volunteerForEventForm() {
-        Volunteer me = ui.ask("myVolunteer");
-        List<VolunteerAssignment> mine = me == null ? List.of() : ui.list("assignmentsOf", "volunteerId", me.getId());
+        Volunteer me = ui.ask(() -> app.volunteers().myVolunteer());
+        List<VolunteerAssignment> mine = me == null ? List.of() : ui.list(() -> app.volunteers().assignmentsOf(me.getId()));
         List<Event> open = new ArrayList<>();
-        for (Event e : ui.<Event>list("openEvents")) {
+        for (Event e : ui.list(() -> app.events().openEvents())) {
             boolean already = false;
             for (VolunteerAssignment a : mine) {
                 if (a.eventId() == e.getId()) {
@@ -807,7 +810,8 @@ public class ClientPortalView {
             if (selected == null) {
                 return false;
             }
-            VolunteerAssignment va = ui.ask("volunteerForEvent", "eventId", selected.getId(), "task", AdminView.taskOrDefault(f.get("task")));
+            VolunteerAssignment va = ui.ask(() -> app.volunteers().volunteerForEvent(
+                selected.getId(), AdminView.taskOrDefault(f.get("task"))));
             if (va != null) {
                 ui.ok("You are volunteering at " + selected.getTitle() + ".");
             }
@@ -818,17 +822,12 @@ public class ClientPortalView {
     }
 
     private void editVolunteerForm(Volunteer me) {
-        List<Skill> skills = ui.list("skills");
-        List<EventType> types = ui.list("eventTypes");
+        List<Skill> skills = ui.list(() -> app.volunteers().skills());
+        List<EventType> types = ui.list(() -> app.events().eventTypes());
 
         ui.form("Edit volunteer profile", "Save changes", f -> {
-            boolean available = Boolean.TRUE.equals(f.get("available"));
-            Volunteer updated = ui.ask("updateMyVolunteer",
-                "name", f.get("name"),
-                "phone", f.get("phone"),
-                "skills", Ui.pickAll(skills, f.get("skills")),
-                "preferences", Ui.pickAll(types, f.get("preferences")),
-                "available", available);
+            Volunteer updated = ui.ask(() -> app.volunteers().updateMyVolunteer(Input.str(f, "name"), Input.str(f, "phone"),
+                Input.bool(f, "available"), Ui.pickAll(skills, f.get("skills")), Ui.pickAll(types, f.get("preferences"))));
             if (updated != null) {
                 ui.ok("Updated your volunteer profile.");
             }
@@ -842,7 +841,7 @@ public class ClientPortalView {
     }
 
     private void showCertificate(Volunteer me) {
-        Certificate c = ui.ask("certificate", "volunteerId", me.getId());
+        Certificate c = ui.ask(() -> app.volunteers().certificate(me.getId()));
         if (c != null) {
             ui.preview("Certificate · " + me.getName(), Ui.certificateText(c, me.getName()));
         }
@@ -864,13 +863,13 @@ public class ClientPortalView {
         current = this::showProfile;
         updateNavState(true);
 
-        List<Message> inbox = ui.list("inbox");
+        List<Message> inbox = ui.list(() -> app.account().inbox());
         updateInboxBadge(inbox);
 
-        List<Donation> myDonations = ui.list("myDonations");
-        List<EventRegistration> myRegs = ui.list("myRegistrations");
-        List<Event> allEvents = ui.list("listEvents");
-        Volunteer me = ui.ask("myVolunteer");
+        List<Donation> myDonations = ui.list(() -> app.donations().myDonations());
+        List<EventRegistration> myRegs = ui.list(() -> app.events().myRegistrations());
+        List<Event> allEvents = ui.list(() -> app.events().listEvents());
+        Volunteer me = ui.ask(() -> app.volunteers().myVolunteer());
 
         double totalGiven = myDonations.stream()
             .filter(d -> d.getStatus() == DonationStatus.PAID)
@@ -943,7 +942,7 @@ public class ClientPortalView {
     }
 
     private VBox buildDonationsSection(List<Donation> myDonations) {
-        List<Event> events = ui.list("listEvents");
+        List<Event> events = ui.list(() -> app.events().listEvents());
         donationTable = Ui.table(AdminView.newestFirst(myDonations), "No donations yet. Use \"Donate\" to give online.",
             col("Date", 110, d -> d.getDate().toString()),
             col("Donation", 330, Ui::describe),
@@ -976,7 +975,7 @@ public class ClientPortalView {
                 EventRegistration r = ticketTable.getSelectionModel().getSelectedItem();
                 if (r != null && ui.confirmDanger("Cancel registration",
                         "Cancel your ticket for " + eventLabelFor(allEvents, r.eventId()) + "? Your seat will go to someone else.", "Cancel ticket")
-                    && ui.run("cancelRegistration", "registrationId", r.id())) {
+                    && ui.run(() -> app.events().cancelRegistration(r.id()))) {
                     ui.ok("Your registration was cancelled.");
                 }
             }));
@@ -1021,7 +1020,7 @@ public class ClientPortalView {
         summaryStrip.getStyleClass().add("volunteer-summary-strip");
 
         TableView<VolunteerAssignment> assignments = Ui.readOnlyTable(
-            ui.list("assignmentsOf", "volunteerId", me.getId()),
+            ui.list(() -> app.volunteers().assignmentsOf(me.getId())),
             "Not volunteering at any event yet",
             col("Event", 340, a -> eventLabelFor(allEvents, a.eventId())),
             col("State", 100, a -> eventStateFor(allEvents, a.eventId())),
@@ -1049,18 +1048,18 @@ public class ClientPortalView {
             ui.info("Select a donation first.");
             return;
         }
-        ReceiptBuilder.open(ui, selected, true, true);
+        ReceiptBuilder.open(ui, app.donations(), selected, true, true);
     }
 
     private void statement() {
-        Donor me = ui.ask("myDonor");
+        Donor me = ui.ask(() -> app.donations().myDonor());
         if (me == null) {
             return;
         }
         StringBuilder statement = new StringBuilder();
         int thisYear = LocalDate.now().getYear();
         boolean chosen = ui.form("Yearly statement", "Show statement", f -> {
-            String text = ui.ask("yearlyStatement", "donorId", me.getId(), "year", f.get("year"));
+            String text = ui.ask(() -> app.donations().yearlyStatement(me.getId(), Input.integer(f, "year")));
             if (text == null) {
                 return false;
             }

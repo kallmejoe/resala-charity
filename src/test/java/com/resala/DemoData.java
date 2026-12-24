@@ -16,6 +16,7 @@ import com.resala.core.Db;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationFacade;
 import com.resala.donation.DonationRequest;
+import com.resala.donation.DonationType;
 import com.resala.donation.DonationService;
 import com.resala.donation.Donor;
 import com.resala.event.AttendeeNotificationObserver;
@@ -196,7 +197,7 @@ public class DemoData {
         // members give online
         if (random.nextInt(3) == 0) {
             Donor donor = memberDonors.get(random.nextInt(memberDonors.size()));
-            Donation d = donationFacade.donate("ONLINE",
+            Donation d = donationFacade.donate(DonationType.ONLINE,
                 new DonationRequest(donor.getId(), 50 + random.nextInt(40) * 50, 0, null, null, null, 0));
             if (random.nextInt(12) == 0) {
                 donationFacade.cancel(d.getId());
@@ -208,19 +209,19 @@ public class DemoData {
         if (day % 16 == 5) {
             String[] banks = {"National Bank of Egypt", "Banque Misr", "CIB"};
             Donor donor = companies.get(random.nextInt(companies.size()));
-            donationFacade.donate("CHECK", new DonationRequest(donor.getId(), 5000 + random.nextInt(30) * 1000, 0,
+            donationFacade.donate(DonationType.CHECK, new DonationRequest(donor.getId(), 5000 + random.nextInt(30) * 1000, 0,
                 "CHK-" + (10000 + random.nextInt(90000)), banks[random.nextInt(banks.length)], null, 0));
         }
         if (day % 20 == 9) {
             String[] goods = {"Food boxes", "Winter blankets", "School bags", "Medicine kits", "Clothes bags"};
             Donor donor = companies.get(random.nextInt(companies.size()));
             int quantity = 20 + random.nextInt(60);
-            donationFacade.donate("IN_KIND", new DonationRequest(donor.getId(), quantity * 150, 0, null, null,
+            donationFacade.donate(DonationType.IN_KIND, new DonationRequest(donor.getId(), quantity * 150, 0, null, null,
                 goods[random.nextInt(goods.length)], quantity));
         }
         // the fake bank refuses more than 100,000, so this payment fails
         if (day == 3) {
-            Donation big = donationFacade.donate("ONLINE",
+            Donation big = donationFacade.donate(DonationType.ONLINE,
                 new DonationRequest(memberDonors.get(0).getId(), 120000, 0, null, null, null, 0));
             donationFacade.pay(big.getId(), "CARD", "4111 1111 1111 1111");
         }

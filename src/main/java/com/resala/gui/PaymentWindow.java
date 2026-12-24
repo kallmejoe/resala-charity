@@ -1,5 +1,6 @@
 package com.resala.gui;
 
+import com.resala.controller.DonationActions;
 import com.resala.donation.Donation;
 import com.resala.gui.components.ModalOverlay;
 import com.resala.payment.Payment;
@@ -23,6 +24,7 @@ import java.util.function.Consumer;
 public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
 
     private final Ui ui;
+    private final DonationActions donations;
     private final Donation donation;
     private final List<PaymentMethod> methods;
     private final ToggleGroup choice = new ToggleGroup();
@@ -33,14 +35,15 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
     private final Label error = new Label();
     private Consumer<Payment> closeCallback;
 
-    public PaymentWindow(Ui ui, Donation donation, List<PaymentMethod> methods) {
+    public PaymentWindow(Ui ui, DonationActions donations, Donation donation, List<PaymentMethod> methods) {
         this.ui = ui;
+        this.donations = donations;
         this.donation = donation;
         this.methods = methods;
     }
 
-    public static Payment open(Ui ui, Donation donation, List<PaymentMethod> methods) {
-        return ui.showModal(new PaymentWindow(ui, donation, methods));
+    public static Payment open(Ui ui, DonationActions donations, Donation donation, List<PaymentMethod> methods) {
+        return ui.showModal(new PaymentWindow(ui, donations, donation, methods));
     }
 
     @Override
@@ -183,7 +186,7 @@ public class PaymentWindow implements ModalOverlay.ModalCard<Payment> {
         if (method == null) {
             return;
         }
-        Payment payment = ui.askQuietly("pay", "donationId", donation.getId(), "method", method.getName(), "details", details.getText());
+        Payment payment = ui.askQuietly(() -> donations.pay(donation.getId(), method.getName(), details.getText().trim()));
         if (payment == null) {
             error.setText(ui.lastError());
             error.setVisible(true);

@@ -28,4 +28,18 @@ public class SessionManager {
     public boolean isAuthenticated() {
         return currentUser != null;
     }
+
+    // the protection proxies call these before the real controllers
+    public void requireLogin() {
+        if (!isAuthenticated()) {
+            throw new IllegalStateException("Please log in first.");
+        }
+    }
+
+    public void requireAdmin() {
+        requireLogin();
+        if (!isAdmin()) {
+            throw new IllegalStateException("Only an admin can do this.");
+        }
+    }
 }

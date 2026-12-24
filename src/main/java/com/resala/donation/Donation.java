@@ -22,7 +22,7 @@ public abstract class Donation {
 
     public abstract String describe();
 
-    public abstract String getType();
+    public abstract DonationType getType();
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }

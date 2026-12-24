@@ -16,10 +16,10 @@ public class DonationService {
 
     private final Connection conn;
     private final Notifier notifier;
-    private final Map<String, DonationCreator> creators = Map.of(
-        "ONLINE", new OnlineDonationCreator(),
-        "CHECK", new CheckDonationCreator(),
-        "IN_KIND", new InKindDonationCreator());
+    private final Map<DonationType, DonationCreator> creators = Map.of(
+        DonationType.ONLINE, new OnlineDonationCreator(),
+        DonationType.CHECK, new CheckDonationCreator(),
+        DonationType.IN_KIND, new InKindDonationCreator());
 
     public DonationService(Connection conn, Notifier notifier) {
         this.conn = conn;
@@ -67,12 +67,11 @@ public class DonationService {
         return existing != null ? existing : addDonor(new Donor(0, userId, name, email, null));
     }
 
-    // type is ONLINE, CHECK or IN_KIND
-    public Donation recordDonation(String type, DonationRequest data) {
-        DonationCreator creator = creators.get(type == null ? "" : type.toUpperCase());
-        if (creator == null) {
-            throw new IllegalArgumentException("Unknown donation type: " + type);
+    public Donation recordDonation(DonationType type, DonationRequest data) {
+        if (type == null) {
+            throw new IllegalArgumentException("Choose a donation type.");
         }
+        DonationCreator creator = creators.get(type);
         getDonor(data.donorId());
         if (data.campaignEventId() > 0
                 && Db.count(conn, "SELECT COUNT(*) FROM events WHERE id = ?", data.campaignEventId()) == 0) {
@@ -170,7 +169,7 @@ public class DonationService {
                 INSERT INTO donations (donor_id, donation_type, amount_minor, donation_date, status, campaign_event_id,
                                        transaction_ref, check_number, bank_name, item_description, quantity)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            d.getDonorId(), d.getType(), Money.toMinor(d.getAmount()), d.getDate(), d.getStatus().name(),
+            d.getDonorId(), d.getType().name(), Money.toMinor(d.getAmount()), d.getDate(), d.getStatus().name(),
             d.getCampaignEventId() > 0 ? d.getCampaignEventId() : null, transactionRef, checkNumber, bankName, item, quantity);
         d.setId(id);
     }
@@ -184,11 +183,11 @@ public class DonationService {
         double amount = Money.fromMinor(rs.getLong("amount_minor"));
         LocalDate date = LocalDate.parse(rs.getString("donation_date"));
         long campaign = rs.getLong("campaign_event_id");
-        String type = rs.getString("donation_type");
+        DonationType type = DonationType.valueOf(rs.getString("donation_type"));
         Donation d;
-        if (type.equals("CHECK")) {
+        if (type == DonationType.CHECK) {
             d = new CheckDonation(donorId, amount, date, campaign, rs.getString("check_number"), rs.getString("bank_name"));
-        } else if (type.equals("IN_KIND")) {
+        } else if (type == DonationType.IN_KIND) {
             d = new InKindDonation(donorId, amount, date, campaign, rs.getString("item_description"), rs.getInt("quantity"));
         } else {
             d = new OnlineDonation(donorId, amount, date, campaign, rs.getString("transaction_ref"));

@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -73,58 +72,49 @@ class VolunteerServiceTest {
 
     @Test
     void registerAccountWithRealEmailAndFallbackToLocal() {
-        AppController controller = new AppController(TestDb.fresh());
+        AppController app = new AppController(TestDb.fresh());
 
-        User withEmail = (User) controller.handle("register", Map.of(
-            "username", "salma",
-            "email", "salma@example.com",
-            "password", "secret123"
-        ));
+        User withEmail = app.account().register("salma", "salma@example.com", "secret123");
         assertEquals("salma", withEmail.getUsername());
         assertEquals("salma@example.com", withEmail.getEmail());
 
-        User withoutEmail = TestApp.call(controller, "register", "username", "tarek", "email", "   ", "password", "secret123");
+        User withoutEmail = app.account().register("tarek", "   ", "secret123");
         assertEquals("tarek@resala.local", withoutEmail.getEmail());
     }
 
     @Test
     void volunteerSelfServiceProfileUpdateAndEventSelfAssignment() {
-        AppController controller = new AppController(TestDb.fresh());
+        AppController app = new AppController(TestDb.fresh());
 
-        TestApp.login(controller, "admin", "admin");
-        EventType outreachType = TestApp.<List<EventType>>call(controller, "eventTypes").stream().filter(t -> t.name().equals("Outreach")).findFirst().orElseThrow();
-        EventType workshopType = TestApp.<List<EventType>>call(controller, "eventTypes").stream().filter(t -> t.name().equals("Workshop")).findFirst().orElseThrow();
-        Skill packingSkill = TestApp.<List<Skill>>call(controller, "skills").stream().filter(s -> s.name().equals("Packing")).findFirst().orElseThrow();
-        Skill teachingSkill = TestApp.<List<Skill>>call(controller, "skills").stream().filter(s -> s.name().equals("Teaching")).findFirst().orElseThrow();
+        TestApp.login(app, "admin", "admin");
+        EventType outreachType = app.events().eventTypes().stream().filter(t -> t.name().equals("Outreach")).findFirst().orElseThrow();
+        EventType workshopType = app.events().eventTypes().stream().filter(t -> t.name().equals("Workshop")).findFirst().orElseThrow();
+        Skill packingSkill = app.volunteers().skills().stream().filter(s -> s.name().equals("Packing")).findFirst().orElseThrow();
+        Skill teachingSkill = app.volunteers().skills().stream().filter(s -> s.name().equals("Teaching")).findFirst().orElseThrow();
 
-        Event openEvt = TestApp.call(controller, "createEvent", "title", "Food Drive", "date", LocalDate.now().plusDays(3),
-            "location", "Cairo", "capacity", 20, "typeId", outreachType.id());
-        TestApp.call(controller, "openEvent", "id", openEvt.getId());
-        Event plannedEvt = TestApp.call(controller, "createEvent", "title", "Future Drive", "date", LocalDate.now().plusDays(10),
-            "location", "Giza", "capacity", 20, "typeId", outreachType.id());
-        TestApp.logout(controller);
+        Event openEvt = app.events().createEvent(
+            new EventRequest("Food Drive", LocalDate.now().plusDays(3), "Cairo", 20, outreachType.id()));
+        app.events().openEvent(openEvt.getId());
+        Event plannedEvt = app.events().createEvent(
+            new EventRequest("Future Drive", LocalDate.now().plusDays(10), "Giza", 20, outreachType.id()));
+        TestApp.logout(app);
 
-        TestApp.call(controller, "register", "username", "nadia", "email", "nadia@example.com", "password", "pw123");
-        User nadia = TestApp.call(controller, "login", "username", "nadia", "password", "pw123");
+        app.account().register("nadia", "nadia@example.com", "pw123");
+        User nadia = TestApp.login(app, "nadia", "pw123");
 
-        assertThrows(IllegalStateException.class, () -> TestApp.call(controller, "updateMyVolunteer", "name", "Nadia",
-            "phone", "01012345678", "skills", List.of(packingSkill), "preferences", List.of(outreachType)));
+        assertThrows(IllegalStateException.class, () -> app.volunteers().updateMyVolunteer("Nadia",
+            "01012345678", true, List.of(packingSkill), List.of(outreachType)));
         assertThrows(IllegalStateException.class,
-            () -> TestApp.call(controller, "volunteerForEvent", "eventId", openEvt.getId(), "task", "Helping"));
+            () -> app.volunteers().volunteerForEvent(openEvt.getId(), "Helping"));
 
-        Volunteer created = TestApp.call(controller, "becomeVolunteer", "name", "Nadia Ali", "phone", "01000000001",
-            "skills", List.of(packingSkill), "preferences", List.of(workshopType));
+        Volunteer created = app.volunteers().becomeVolunteer("Nadia Ali", "01000000001",
+            List.of(packingSkill), List.of(workshopType));
         assertTrue(created.isAvailable());
         long userId = nadia.getId();
         assertEquals(userId, created.getUserId());
 
-        Volunteer updated = (Volunteer) controller.handle("updateMyVolunteer", Map.of(
-            "name", "Nadia M. Ali",
-            "phone", "01099999999",
-            "skills", List.of(packingSkill, teachingSkill),
-            "preferences", List.of(outreachType),
-            "available", true
-        ));
+        Volunteer updated = app.volunteers().updateMyVolunteer("Nadia M. Ali", "01099999999", true,
+            List.of(packingSkill, teachingSkill), List.of(outreachType));
         assertEquals(created.getId(), updated.getId());
         assertEquals(userId, updated.getUserId());
         assertEquals("Nadia M. Ali", updated.getName());
@@ -135,18 +125,15 @@ class VolunteerServiceTest {
         assertTrue(updated.isAvailable());
 
         assertThrows(IllegalStateException.class,
-            () -> controller.handle("volunteerForEvent", Map.of("eventId", plannedEvt.getId(), "task", "Packing")));
+            () -> app.volunteers().volunteerForEvent(plannedEvt.getId(), "Packing"));
 
-        VolunteerAssignment assignment = (VolunteerAssignment) controller.handle("volunteerForEvent", Map.of(
-            "eventId", openEvt.getId(),
-            "task", "Sorting boxes"
-        ));
+        VolunteerAssignment assignment = app.volunteers().volunteerForEvent(openEvt.getId(), "Sorting boxes");
         assertEquals(created.getId(), assignment.volunteerId());
         assertEquals(openEvt.getId(), assignment.eventId());
         assertEquals("Sorting boxes", assignment.task());
 
-        Volunteer unavailable = TestApp.call(controller, "updateMyVolunteer", "name", "Nadia M. Ali", "phone", "01099999999",
-            "skills", List.of(packingSkill), "available", false);
+        Volunteer unavailable = app.volunteers().updateMyVolunteer("Nadia M. Ali", "01099999999", false,
+            List.of(packingSkill), List.of());
         assertFalse(unavailable.isAvailable());
         assertEquals(userId, unavailable.getUserId());
     }

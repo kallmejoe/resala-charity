@@ -3,11 +3,11 @@
 Resala is a desktop app (Java 17, JavaFX, SQLite) for a charity: donations,
 payments, events, volunteers, aid to families and reports. The screens never
 touch the database. Every user action goes
-View $\rightarrow$ Router $\rightarrow$ Proxy $\rightarrow$ Controller
+View $\rightarrow$ Proxy $\rightarrow$ Controller
 $\rightarrow$ Service $\rightarrow$ SQLite, and the window redraws when data
-changes. The router is \code{AppController} and the proxy is \code{ControllerProxy}.
+changes. \code{AppController} creates the controllers and gives the views their proxies.
 
-\diagram[1.0]{mvc}{Class diagram: MVC (views, router, proxy, observer and some of the controllers).}
+\diagram[1.0]{mvc}{Class diagram: MVC (views, \code{AppController}, observer, and two of the seven controllers with their proxies).}
 
 \subsection{How MVC is set up}
 
@@ -20,11 +20,11 @@ Part & Classes & Job \\
 \midrule
 View & \code{MainWindow}, \code{AdminView}, \code{ClientPortalView},
        \code{PaymentWindow}, \code{ReceiptBuilder}
-     & Draw the pages and turn each click into a named action \\
+     & Draw the pages and turn each click into a call to a controller \\
 Controller & \code{AppController} and 7 feature controllers
        (\code{EventController}, \code{DonationController}, \dots)
-     & \code{AppController} sends each action to the controller that owns it; that
-       controller calls its service \\
+     & \code{AppController} creates them once; each controller has one method
+       per action and calls its service \\
 Model & The services (\code{DonationService}, \code{EventService}, \dots)
      & Business rules and saving to SQLite \\
 Refresh & \code{ModelSubject}, and \code{ModelObserver} implemented by \code{MainWindow}
@@ -37,11 +37,10 @@ Refresh & \code{ModelSubject}, and \code{ModelObserver} implemented by \code{Mai
 One action, start to end:
 
 \begin{enumerate}
-  \item The member presses \textbf{Register} on an event. The view calls
-        \code{ui.ask("registerForEvent", "eventId", 7)}.
-  \item \code{Ui} passes it to the controller: \code{controller.handle(action, map(keyValues))}.
-  \item \code{AppController} finds the controller for that action, and its
-        \code{ControllerProxy} checks that the user is logged in.
+  \item Pressing \textbf{Register} on an event
+        calls \code{app.events().registerForEvent(7)}.
+  \item \code{app.events()} is an \code{EventControllerProxy}. It checks that the
+        user is logged in, then calls the real \code{EventController}.
   \item \code{EventController} calls \code{EventService.register}, which checks the
         event's state and saves the ticket.
   \item \code{EventController} calls \code{model.notifyObservers()}, and
@@ -49,34 +48,27 @@ One action, start to end:
 \end{enumerate}
 
 \begin{javacode}
-// mvc: the gui sends every action to a controller
-public interface Controller {
-    Object handle(String action, Map<String, Object> input);
-}
+// mvc: creates the app once and gives the views their controllers
+public class AppController {
+    private final EventActions events;      // ... and six more
 
-// the router: sends each action to the controller that owns it
-public class AppController implements Controller {
-    private final Map<String, Controller> routes = new HashMap<>();
-
-    public Object handle(String action, Map<String, Object> input) {
-        Controller controller = routes.get(action);
-        // unknown action: throw
-        return controller.handle(action, input);
+    public AppController(Connection conn) {
+        events = new EventControllerProxy(
+            new EventController(eventService, notifier, session, model), session);
     }
+
+    public EventActions events() { return events; }
 }
 
 // mvc controller: events, their life cycle and registrations
-public class EventController implements Controller {
-    public Object handle(String action, Map<String, Object> in) {
-        switch (action) {
-            case "registerForEvent":
-                EventRegistration registration = events.register(
-                    Input.lng(in, "eventId"), session.getCurrentUser().getId());
-                model.notifyObservers();
-                return registration;
-            // ... one case per action
-        }
+public class EventController implements EventActions {
+    public EventRegistration registerForEvent(long eventId) {
+        EventRegistration registration =
+            events.register(eventId, session.getCurrentUser().getId());
+        model.notifyObservers();
+        return registration;
     }
+    // ... one method per action
 }
 
 // observer pattern: the gui gets told when the data changes
@@ -96,7 +88,7 @@ public interface ModelObserver {
 \normalfont\bfseries Package & \bfseries What it holds & \bfseries Pattern \\
 \midrule
 gui          & Windows, pages and popups                                    & MVC (view) \\
-controller   & \code{AppController}, the feature controllers, \code{ControllerProxy} & MVC (controller), Proxy \\
+controller   & \code{AppController}, the 7 controllers and their proxies & MVC (controller), Proxy \\
 core         & \code{DatabaseManager}, \code{Db} (SQL helper), \code{ConfigManager}, \code{Money} & Singleton \\
 auth         & Users, login, sessions, password hashing                      & -- \\
 admin        & Lookup tables, activity log, user roles                       & -- \\
@@ -107,7 +99,7 @@ volunteer    & Volunteers, assignments, hours, certificates                  & -
 command      & Actions an admin can undo                                     & Command \\
 beneficiary  & Families, and sharing aid between them                        & Strategy \\
 notification & Inbox, email, SMS and social messages                         & Strategy \\
-report       & Donation, volunteer and impact reports                        & Template Method \\
+report       & Donation, volunteer and impact reports                        & Template Method, Proxy \\
 \bottomrule
 \end{tabularx}
 \caption{Packages of \code{com.resala} and the pattern each one holds.}

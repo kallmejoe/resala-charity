@@ -21,7 +21,7 @@ public class InKindDonation extends Donation {
     }
 
     @Override
-    public String getType() { return "IN_KIND"; }
+    public DonationType getType() { return DonationType.IN_KIND; }
 
     public String getItemDescription() { return itemDescription; }
     public int getQuantity() { return quantity; }

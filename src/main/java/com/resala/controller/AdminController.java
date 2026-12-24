@@ -1,5 +1,6 @@
 package com.resala.controller;
 
+import com.resala.admin.ActivityLog;
 import com.resala.admin.AdminService;
 import com.resala.auth.AuthService;
 import com.resala.auth.Role;
@@ -10,16 +11,11 @@ import com.resala.notification.Notifier;
 import com.resala.notification.SmsStrategy;
 import com.resala.notification.SocialStrategy;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 // mvc controller: users, lookup tables, the activity log and messages
-public class AdminController implements Controller {
-
-    public static final List<String> ACTIONS = List.of("users", "manageUser", "lookups", "addLookup", "updateLookup",
-        "deleteLookup", "activityLog", "sendMessage", "setChannel", "channel", "emailConfigured", "lastEmailStatus");
-    public static final List<String> ADMIN_ONLY = List.of("users", "manageUser", "lookups", "addLookup", "updateLookup",
-        "deleteLookup", "activityLog", "sendMessage", "setChannel");
+public class AdminController implements AdminActions {
 
     private final AdminService admin;
     private final AuthService auth;
@@ -36,50 +32,56 @@ public class AdminController implements Controller {
     }
 
     @Override
-    public Object handle(String action, Map<String, Object> in) {
-        switch (action) {
-            case "users":
-                return admin.listUsers();
-            case "manageUser":
-                admin.manageUser(changedUser(in));
-                model.notifyObservers();
-                return null;
-            case "lookups":
-                return admin.listLookups(Input.str(in, "table"));
-            case "addLookup":
-                admin.addLookup(Input.str(in, "table"), Input.str(in, "name"));
-                model.notifyObservers();
-                return null;
-            case "updateLookup":
-                admin.updateLookup(Input.str(in, "table"), Input.lng(in, "id"), Input.str(in, "name"));
-                model.notifyObservers();
-                return null;
-            case "deleteLookup":
-                admin.deleteLookup(Input.str(in, "table"), Input.lng(in, "id"));
-                model.notifyObservers();
-                return null;
-            case "activityLog":
-                return admin.viewActivityLog();
-            case "sendMessage":
-                sendMessage(Input.lng(in, "userId"), Input.str(in, "text"));
-                model.notifyObservers();
-                return null;
-            case "setChannel":
-                setChannel(Input.str(in, "channel"));
-                model.notifyObservers();
-                return null;
-            case "channel":
-                return notifier.getStrategy().getName();
-            case "emailConfigured":
-                return emailStrategy.isConfigured() || EmailStrategy.hasConfiguredApiKey();
-            case "lastEmailStatus":
-                return emailStrategy.getLastDeliveryStatus();
-            default:
-                throw new IllegalArgumentException("Unknown action: " + action);
-        }
+    public List<User> users() {
+        return admin.listUsers();
     }
 
-    private void sendMessage(long userId, String text) {
+    @Override
+    public void changeRole(User user, Role role) {
+        User changed = copy(user);
+        changed.setRole(role);
+        admin.manageUser(changed);
+        model.notifyObservers();
+    }
+
+    @Override
+    public void setActive(User user, boolean active) {
+        User changed = copy(user);
+        changed.setActive(active);
+        admin.manageUser(changed);
+        model.notifyObservers();
+    }
+
+    @Override
+    public List<Object> lookups(String table) {
+        return new ArrayList<>(admin.listLookups(table));
+    }
+
+    @Override
+    public void addLookup(String table, String name) {
+        admin.addLookup(table, name);
+        model.notifyObservers();
+    }
+
+    @Override
+    public void updateLookup(String table, long id, String name) {
+        admin.updateLookup(table, id, name);
+        model.notifyObservers();
+    }
+
+    @Override
+    public void deleteLookup(String table, long id) {
+        admin.deleteLookup(table, id);
+        model.notifyObservers();
+    }
+
+    @Override
+    public List<ActivityLog> activityLog() {
+        return admin.viewActivityLog();
+    }
+
+    @Override
+    public void sendMessage(long userId, String text) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Write a message first.");
         }
@@ -87,10 +89,12 @@ public class AdminController implements Controller {
             throw new IllegalArgumentException("User #" + userId + " not found.");
         }
         notifier.send(userId, text.trim());
+        model.notifyObservers();
     }
 
     // strategy pattern: the admin picks how messages are sent
-    private void setChannel(String name) {
+    @Override
+    public void setChannel(String name) {
         String channel = name == null ? "" : name.toUpperCase();
         NotificationStrategy strategy;
         if (channel.equals("SMS")) {
@@ -101,19 +105,27 @@ public class AdminController implements Controller {
             strategy = emailStrategy;
         }
         notifier.setStrategy(strategy);
+        model.notifyObservers();
+    }
+
+    @Override
+    public String channel() {
+        return notifier.getStrategy().getName();
+    }
+
+    @Override
+    public boolean emailConfigured() {
+        return emailStrategy.isConfigured() || EmailStrategy.hasConfiguredApiKey();
+    }
+
+    @Override
+    public String lastEmailStatus() {
+        return emailStrategy.getLastDeliveryStatus();
     }
 
     // use a copy so the table only changes if saving works
-    private static User changedUser(Map<String, Object> in) {
-        User row = (User) in.get("user");
-        User u = new User(row.getId(), row.getUsername(), row.getEmail(), row.getPasswordHash(),
-            row.getRole(), row.isActive(), row.getCreatedAt());
-        if (in.containsKey("role")) {
-            u.setRole(Role.valueOf(Input.str(in, "role")));
-        }
-        if (in.containsKey("active")) {
-            u.setActive(Input.bool(in, "active"));
-        }
-        return u;
+    private static User copy(User u) {
+        return new User(u.getId(), u.getUsername(), u.getEmail(), u.getPasswordHash(),
+            u.getRole(), u.isActive(), u.getCreatedAt());
     }
 }

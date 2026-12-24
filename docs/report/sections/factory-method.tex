@@ -39,10 +39,10 @@ public class CheckDonationCreator extends DonationCreator {
 }
 
 // DonationService picks the creator by type
-private final Map<String, DonationCreator> creators = Map.of(
-    "ONLINE", new OnlineDonationCreator(),
-    "CHECK", new CheckDonationCreator(),
-    "IN_KIND", new InKindDonationCreator());
+private final Map<DonationType, DonationCreator> creators = Map.of(
+    DonationType.ONLINE, new OnlineDonationCreator(),
+    DonationType.CHECK, new CheckDonationCreator(),
+    DonationType.IN_KIND, new InKindDonationCreator());
 
 Donation donation = creators.get(type).record(data);
 \end{javacode}

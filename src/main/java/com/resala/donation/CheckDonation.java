@@ -20,7 +20,7 @@ public class CheckDonation extends Donation {
     }
 
     @Override
-    public String getType() { return "CHECK"; }
+    public DonationType getType() { return DonationType.CHECK; }
 
     public String getCheckNumber() { return checkNumber; }
     public String getBankName() { return bankName; }

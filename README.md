@@ -58,7 +58,7 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 
 | Pattern | Where (`com.resala...`) |
 |---|---|
-| MVC | `gui` (views), `controller` (`AppController` sends each action to a feature controller), services (model) |
+| MVC | `gui` (views), `controller` (`AppController` creates 7 controllers, with one method per action), services (model) |
 | Facade | `donation.DonationFacade` (donations, payments and receipts) |
 | Singleton | `core.DatabaseManager` |
 | Strategy | `notification`, `payment.PaymentMethod`, `beneficiary.SharePolicy` |
@@ -69,7 +69,8 @@ Editable file: [`class-diagram-v2.drawio`](docs/phase2/class-diagram-v2.drawio) 
 | Adapter | `payment.FakePaymentGatewayAdapter` |
 | Command | `command.CommandManager` (undo on the Volunteers and Beneficiaries pages) |
 | Template Method | `report.ReportGenerator` |
-| Proxy | `controller.ControllerProxy` (checks login and admin before each controller) |
+| Proxy (protection) | `controller.DonationControllerProxy` and the other 6 `...ControllerProxy` classes (check login, admin and "only your own") |
+| Proxy (virtual) | `report.ReportProxy` (loads a report only when it is opened) |
 
 ## Report
 

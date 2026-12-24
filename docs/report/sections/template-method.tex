@@ -50,6 +50,6 @@ public class DonationReport extends ReportGenerator {
     }
 }
 
-// ReportController: picks the report by type, then runs the same steps
-return reportFor("DONATIONS").generate();   // new DonationReport(donations)
+// ReportController: every report runs the same steps
+new ReportProxy("Donation report", new DonationReport(donations));
 \end{javacode}

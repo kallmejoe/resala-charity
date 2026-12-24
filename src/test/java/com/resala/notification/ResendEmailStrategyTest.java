@@ -133,18 +133,18 @@ class ResendEmailStrategyTest {
     void theControllerShowsTheEmailSetupAndTheLastStatus() {
         AppController app = TestApp.fresh();
         TestApp.login(app, "admin", "admin");
-        boolean configured = TestApp.call(app, "emailConfigured");
-        assertNull(TestApp.call(app, "lastEmailStatus"));
+        boolean configured = app.admin().emailConfigured();
+        assertNull(app.admin().lastEmailStatus());
 
         long userId = 0;
-        for (User u : TestApp.<List<User>>call(app, "users")) {
+        for (User u : app.admin().users()) {
             if (u.getUsername().equals("user")) {
                 userId = u.getId();
             }
         }
-        TestApp.call(app, "sendMessage", "userId", userId, "text", "Hello");
+        app.admin().sendMessage(userId, "Hello");
 
-        Object status = TestApp.call(app, "lastEmailStatus");
+        Object status = app.admin().lastEmailStatus();
         assertNotNull(status);
         if (!configured) {
             assertEquals(EmailStrategy.STATUS_SKIPPED_NO_API_KEY, status);

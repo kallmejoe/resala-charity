@@ -17,7 +17,7 @@ public class OnlineDonation extends Donation {
     }
 
     @Override
-    public String getType() { return "ONLINE"; }
+    public DonationType getType() { return DonationType.ONLINE; }
 
     public String getTransactionRef() { return transactionRef; }
 }
