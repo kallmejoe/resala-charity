@@ -1,32 +1,18 @@
+\needspace{0.45\textheight}
 \section{Singleton}
+\label{sec:singleton}
 
-\code{DatabaseManager} makes sure the whole app uses one SQLite connection. The
-constructor is private, so the only way in is \code{getInstance()}. The object is
-created once, when the class loads, and every call returns that same one.
+SQLite is one file, so we open one connection and share it. The constructor is private,
+which leaves \code{getInstance()} as the only way to get the object.
 
-\diagram{singleton}{Class diagram: CORE $\cdot$ SINGLETON.}
-
-\skeleton{private static field + private constructor + static \code{getInstance()}.}
+\diagram{singleton}{DatabaseManager}
 
 \begin{javacode}
-// singleton pattern: one database connection for the whole app
 public class DatabaseManager {
-    private static final DatabaseManager INSTANCE = new DatabaseManager();
-    private final Connection connection;
+    ~private static final DatabaseManager INSTANCE = new DatabaseManager();~
 
-    private DatabaseManager() {
-        String url = ConfigManager.getInstance().get("db.url");
-        connection = DriverManager.getConnection(url);   // try/catch left out
-        createSchema(connection);
-    }
+    private DatabaseManager() { ... }   // nobody else can create one
 
-    public static DatabaseManager getInstance() {
-        return INSTANCE;
-    }
-
-    public Connection getConnection() { return connection; }
+    public static DatabaseManager getInstance() { return INSTANCE; }
 }
-
-// Main.java
-AppController app = new AppController(DatabaseManager.getInstance().getConnection());
 \end{javacode}

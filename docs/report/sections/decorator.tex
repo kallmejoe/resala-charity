@@ -1,45 +1,19 @@
+\patternstart
 \section{Decorator}
+\label{sec:decorator}
 
-A receipt can have an optional tax part and an optional thank-you part. Each extra
-part is a decorator that wraps another receipt and adds its own text, so any mix
-works without a class for every combination.
+The donor chooses if the receipt has a tax section and if it has a thank-you note. We wrap
+the basic receipt once for each part they ticked. Without this we would need a separate
+class for a receipt with both.
 
-\diagram[0.95]{decorator}{Class diagram: DONATIONS $\cdot$ DECORATOR.}
-
-\skeleton{an abstract component, one plain concrete component, an abstract
-decorator that holds a component, and concrete decorators that add to
-\code{getText()}.}
+\diagram[0.95]{decorator}{Receipts and their decorators}
 
 \begin{javacode}
-// decorator pattern: all receipts implement this
-public abstract class Receipt {
-    public abstract String getText();
-}
-
-// decorator pattern: the plain receipt
-public class BasicReceipt extends Receipt {
-    public String getText() {
-        return "RESALA CHARITY - RECEIPT\n" + "Donor: " + donorName + ...;
-    }
-}
-
-// decorator pattern: wraps a receipt and adds to it
-public abstract class ReceiptDecorator extends Receipt {
-    protected Receipt wrapped;
-    protected ReceiptDecorator(Receipt wrapped) { this.wrapped = wrapped; }
-    public String getText() { return wrapped.getText(); }
-}
-
-public class TaxReceiptDecorator extends ReceiptDecorator {
-    public TaxReceiptDecorator(Receipt wrapped) { super(wrapped); }
-    public String getText() {
-        return super.getText() + "\n--- Tax section ---\n...";
-    }
-}
-
-// DonationFacade.receipt: wrap only what was asked for
 Receipt receipt = new BasicReceipt(donation, donorName);
-if (tax)    receipt = new TaxReceiptDecorator(receipt);
-if (thanks) receipt = new ThankYouReceiptDecorator(receipt);
-return receipt;
+if (tax) {
+    ~receipt = new TaxReceiptDecorator(receipt);~
+}
+if (thanks) {
+    ~receipt = new ThankYouReceiptDecorator(receipt);~
+}
 \end{javacode}

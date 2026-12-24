@@ -1,55 +1,19 @@
+\patternstart
 \section{Template Method}
+\label{sec:template-method}
 
-The donation, volunteer and impact reports all have the same layout: header,
-title, body, optional totals, footer. \code{ReportGenerator.generate()} fixes that
-order and is \code{final}. Each report only fills in its own title, body and totals.
+\code{generate()} is final, so a report cannot change the order of its parts. A subclass has
+to write the title and the body. Totals are optional, and the volunteer report turns them off.
 
-\diagram{template}{Class diagram: REPORTS $\cdot$ TEMPLATE METHOD.}
-
-\skeleton{an abstract class with a final template method that calls abstract steps
-(must override), hook steps with a default (may override), and one subclass per
-report.}
+\diagram{template}{The report generator and the three reports}
 
 \begin{javacode}
-// template method pattern: all reports have the same steps
-public abstract class ReportGenerator {
-    public final String generate() {
-        StringBuilder report = new StringBuilder();
-        report.append(header()).append('\n');
-        report.append(title()).append('\n');
-        report.append(body()).append('\n');
-        if (includeTotals()) {
-            report.append(totals()).append('\n');
-        }
-        report.append(footer());
-        return report.toString();
-    }
-
-    protected abstract String title();
-    protected abstract String body();
-
-    protected String header() { return "RESALA CHARITY  |  generated " + LocalDate.now(); }
-    protected String footer() { return "-- end of report --"; }
-    protected boolean includeTotals() { return true; }   // hook
-    protected String totals() { return ""; }
+~public final String generate() {~   // the order never changes
+    // appended one after the other:
+    header();
+    title();                         // each report writes its own
+    body();                          // each report writes its own
+    if (includeTotals()) totals();   // optional
+    footer();
 }
-
-public class DonationReport extends ReportGenerator {
-    protected String title() { return "DONATION REPORT"; }
-
-    protected String body() {
-        StringBuilder s = new StringBuilder();
-        for (Donation d : donations.allDonations()) {
-            s.append(d.getDate()).append("  ").append(d).append('\n');
-        }
-        return s.toString();
-    }
-
-    protected String totals() {
-        return String.format("Total raised (paid money donations): %,.2f EGP", donations.totalRaised());
-    }
-}
-
-// ReportController: every report runs the same steps
-new ReportProxy("Donation report", new DonationReport(donations));
 \end{javacode}

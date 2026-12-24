@@ -1,0 +1,48 @@
+\needspace{0.75\textheight}
+\section{Project structure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  layer/.style={draw=codeframe, fill=codebg, rounded corners=2pt, minimum height=2.3em,
+    text width=0.62\textwidth, align=center, font=\small},
+  call/.style={-{Stealth}, thick}]
+  \node[layer] (view) {\textbf{View}};
+  \node[layer, below=1.1em of view] (proxy) {\textbf{Proxies} \quad check who is logged in};
+  \node[layer, below=1.1em of proxy] (ctrl) {\textbf{Controllers}};
+  \node[layer, below=1.1em of ctrl] (service) {\textbf{Services} \quad the business rules};
+  \node[layer, below=1.1em of service] (db) {\textbf{Database}};
+  \draw[call] (view) -- (proxy);
+  \draw[call] (proxy) -- (ctrl);
+  \draw[call] (ctrl) -- (service);
+  \draw[call] (service) -- (db);
+  \draw[call, dashed] (ctrl.east) -- ++(2.2em,0) |- node[pos=0.25, right, font=\small, align=left] {data\\changed} (view.east);
+\end{tikzpicture}
+\caption{A call goes down through these layers}
+\end{figure}
+
+The proxies sit between the windows and the controllers, so a member who somehow reaches
+an admin action is still stopped there.
+
+Each part of the charity has its own module:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X l}
+\toprule
+Module & Contains & Patterns \\
+\midrule
+Donations & donors, donations and receipts & Factory Method, Decorator, Facade \\
+Payments & card, cash and wallet payments & Strategy, Adapter \\
+Events & events and tickets & State, Observer \\
+Volunteers & volunteers and their hours & Command \\
+Beneficiaries & families and the aid they get & Strategy, Command \\
+Notifications & the inbox and outgoing messages & Strategy \\
+Reports & the three admin reports & Template Method, Proxy \\
+Accounts and admin & login, roles, activity log & Proxy \\
+Core & database connection, settings & Singleton \\
+\bottomrule
+\end{tabularx}
+\caption{Modules and the patterns inside them}
+\end{table}

@@ -1,0 +1,27 @@
+\needspace{30\baselineskip}
+\section{Patterns and use cases}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X r}
+\toprule
+Pattern & Use case in Resala & Section \\
+\midrule
+MVC & Windows never touch the rules or the database & \ref{sec:mvc} \\
+Singleton & One database connection for the whole app & \ref{sec:singleton} \\
+Facade & One class for donating, paying and receipts & \ref{sec:facade} \\
+Strategy & Payment methods, ways to share aid, message channels & \ref{sec:strategy} \\
+Observer & Tell attendees and the activity log when an event changes & \ref{sec:observer} \\
+State & What you can do with an event depends on its stage & \ref{sec:state} \\
+Factory Method & Create an online, check or goods donation & \ref{sec:factory-method} \\
+Decorator & Optional parts of a receipt & \ref{sec:decorator} \\
+Adapter & Talk to a payment company with different methods & \ref{sec:adapter} \\
+Command & Undo giving aid or assigning a volunteer & \ref{sec:command} \\
+Template Method & Same layout for every report & \ref{sec:template-method} \\
+Protection Proxy & Stop people from doing what they are not allowed to & \ref{sec:proxy} \\
+Virtual Proxy & Load a report only when someone opens it & \ref{sec:proxy} \\
+\bottomrule
+\end{tabularx}
+\caption{Where we used each pattern}
+\end{table}
