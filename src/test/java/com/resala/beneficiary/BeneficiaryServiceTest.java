@@ -73,6 +73,17 @@ class BeneficiaryServiceTest {
     }
 
     @Test
+    void summaryCountsAnItemOnceWhateverItsCase() {
+        Beneficiary a = add("A", 2, 1, 1);
+        Beneficiary b = add("B", 2, 1, 1);
+        service.recordDistribution(a.getId(), "Food", 2);
+        service.recordDistribution(b.getId(), "food", 3);
+        String summary = service.impactSummary();
+        assertTrue(summary.contains("Food: 5 unit(s)"), summary);
+        assertFalse(summary.contains("food:"), summary);
+    }
+
+    @Test
     void recordDistributionRefusesTheSameItemWithin30Days() {
         Beneficiary a = add("A", 2, 1, 10);
         CommandManager commands = new CommandManager();

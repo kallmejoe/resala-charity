@@ -176,12 +176,7 @@ public class AdminView {
 
         HBox donorSelectionActions = Toolbar.whenSelected(donorTable,
             Toolbar.icon(Ui.ICON_EDIT, "Edit", e -> selected(donorTable).ifPresentOrElse(this::donorForm, this::selectFirst)),
-            Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(d -> {
-                String text = ui.ask("yearlyStatement", "donorId", d.getId(), "year", LocalDate.now().getYear());
-                if (text != null) {
-                    ui.preview("Yearly statement · " + d.getName(), text);
-                }
-            }, this::selectFirst)),
+            Toolbar.ghost("Yearly statement", e -> selected(donorTable).ifPresentOrElse(this::statementForm, this::selectFirst)),
             Toolbar.iconDanger(Ui.ICON_TRASH, "Delete", e -> selected(donorTable).ifPresentOrElse(d -> {
                 if (ui.confirmDanger("Delete donor", "Delete " + d.getName() + "? This cannot be undone.", "Delete")
                         && ui.run("deleteDonor", "id", d.getId())) {
@@ -256,6 +251,22 @@ public class AdminView {
                 "Gateway fees", Ui.money(totalFees),
                 "Payments", String.valueOf(payments.size())),
             Ui.fill(paymentTable));
+    }
+
+    private void statementForm(Donor d) {
+        StringBuilder statement = new StringBuilder();
+        int thisYear = LocalDate.now().getYear();
+        boolean chosen = ui.form("Yearly statement", "Show statement", f -> {
+            String text = ui.ask("yearlyStatement", "donorId", d.getId(), "year", f.get("year"));
+            if (text == null) {
+                return false;
+            }
+            statement.append(text);
+            return true;
+        }, field("year", "Year", Type.WHOLE, true, String.valueOf(thisYear), 2000, thisYear));
+        if (chosen) {
+            ui.preview("Yearly statement · " + d.getName(), statement.toString());
+        }
     }
 
     private void donorForm(Donor existing) {

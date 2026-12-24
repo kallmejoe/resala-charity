@@ -1054,11 +1054,21 @@ public class ClientPortalView {
 
     private void statement() {
         Donor me = ui.ask("myDonor");
-        if (me != null) {
-            String text = ui.ask("yearlyStatement", "donorId", me.getId(), "year", LocalDate.now().getYear());
-            if (text != null) {
-                ui.preview("Yearly statement · " + LocalDate.now().getYear(), text);
+        if (me == null) {
+            return;
+        }
+        StringBuilder statement = new StringBuilder();
+        int thisYear = LocalDate.now().getYear();
+        boolean chosen = ui.form("Yearly statement", "Show statement", f -> {
+            String text = ui.ask("yearlyStatement", "donorId", me.getId(), "year", f.get("year"));
+            if (text == null) {
+                return false;
             }
+            statement.append(text);
+            return true;
+        }, field("year", "Year", Type.WHOLE, true, String.valueOf(thisYear), 2000, thisYear));
+        if (chosen) {
+            ui.preview("Yearly statement · " + me.getName(), statement.toString());
         }
     }
 
