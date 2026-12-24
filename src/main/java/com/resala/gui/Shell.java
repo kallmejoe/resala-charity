@@ -162,6 +162,10 @@ public class Shell {
             active.getStyleClass().add("active");
         }
         setHeaderActions();
+        // a different page starts at the top
+        if (!heading.equals(title.getText())) {
+            scroll.setVvalue(0);
+        }
         title.setText(heading);
         subtitle.setText(sub);
         content.getChildren().setAll(nodes);
