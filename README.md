@@ -19,6 +19,17 @@ mvn javafx:run
 The database is created at `data/resala-phase2.db` on the first run. Delete that file to start fresh.
 If you have an old one, delete it: passwords are hashed now, so old accounts cannot log in.
 
+### Demo data
+
+To fill an empty database with about 13 months of demo data, close the app and run:
+
+```bash
+mvn test-compile exec:java@demo-data
+```
+
+It adds nothing if the database already has data. Members log in with their name and the password `demo1234`,
+for example `sharqawy.wael`.
+
 ## Test
 
 ```bash

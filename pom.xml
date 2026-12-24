@@ -74,6 +74,16 @@
                 <configuration>
                     <mainClass>com.resala.Launcher</mainClass>
                 </configuration>
+                <executions>
+                    <!-- demo data: mvn test-compile exec:java@demo-data -->
+                    <execution>
+                        <id>demo-data</id>
+                        <configuration>
+                            <mainClass>com.resala.DemoData</mainClass>
+                            <classpathScope>test</classpathScope>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <!-- testing -->
