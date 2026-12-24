@@ -4,6 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage[scaled=0.87]{beramono}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
@@ -17,6 +18,8 @@
 \usepackage{caption}
 \usepackage[section]{placeins}
 \usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
 \usepackage{needspace}
 \usepackage{microtype}
 \usepackage[colorlinks=true, linkcolor=primary, urlcolor=primary]{hyperref}
@@ -31,6 +34,9 @@
 \newpage
 
 \input{sections/overview}
+\input{sections/structure}
+\input{sections/patterns}
+\input{sections/abstractions}
 \input{sections/singleton}
 \input{sections/facade}
 \input{sections/strategy}
@@ -42,5 +48,6 @@
 \input{sections/command}
 \input{sections/template-method}
 \input{sections/proxy}
+\input{sections/screenshots}
 
 \end{document}

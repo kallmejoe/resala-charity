@@ -1,55 +1,30 @@
+\patternstart
 \section{State}
+\label{sec:state}
 
-An event moves Planned $\rightarrow$ Open $\rightarrow$ Ongoing $\rightarrow$
-Completed. Each state is its own class that decides which actions are allowed, so
-\code{Event} has no \code{if (status == ...)} checks: it just forwards the call to
-its current state.
+An event starts as planned, then it is opened, started and completed. Every state is a
+class with the same methods, and the event passes each call to its current state. A state
+that does not allow the action throws an error.
 
-\diagram{state}{Class diagram: EVENTS $\cdot$ STATE.}
-
-\skeleton{a state interface with one method per action, one class per state, and
-a context (\code{Event}) that holds the current state and forwards to it.}
+\diagram{state}{The event and its four states}
 
 \begin{javacode}
-// state pattern: each state allows or refuses these actions
-public interface EventState {
-    void open();
-    void start();
-    void complete();
-    void register();
-    String getName();
-}
+// Event: asks its current state
+public void start() { ~state.start();~ }
 
-// state pattern: the current state decides what we can do
-public class Event {
-    private final EventState plannedState = new PlannedState(this);
-    private final EventState openState = new OpenState(this);
-    private final EventState ongoingState = new OngoingState(this);
-    private final EventState completedState = new CompletedState(this);
-    private EventState state;
+// OpenState: starting is allowed, and moves the event to the next state
+public void start() { ~event.setState(event.getOngoingState());~ }
 
-    public void open()     { state.open(); }
-    public void start()    { state.start(); }
-    public void complete() { state.complete(); }
-    public void register() { state.register(); }
-    public void setState(EventState s) { this.state = s; }
-}
-
-public class OpenState implements EventState {
-    public void open()     { throw new IllegalStateException("The event is already open."); }
-    public void start()    { event.setState(event.getOngoingState()); }
-    public void complete() { throw new IllegalStateException("Start the event before completing it."); }
-    public void register() { }   // allowed only in this state
-    public String getName() { return Event.OPEN; }
-}
+// PlannedState: starting is refused
+public void start() { throw new IllegalStateException(...); }
 \end{javacode}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{l c c c c}
 \toprule
-\textbf{State} & \textbf{open} & \textbf{start} & \textbf{complete} & \textbf{register} \\
+State & open & start & complete & register \\
 \midrule
 Planned   & $\rightarrow$ Open & refused & refused & refused \\
 Open      & refused & $\rightarrow$ Ongoing & refused & allowed \\
@@ -57,5 +32,5 @@ Ongoing   & refused & refused & $\rightarrow$ Completed & refused \\
 Completed & refused & refused & refused & refused \\
 \bottomrule
 \end{tabular}
-\caption{What each event state allows.}
+\caption{What you can do in each state}
 \end{table}

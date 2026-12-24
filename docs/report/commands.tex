@@ -3,8 +3,14 @@
 \newcommand{\reportsubtitle}{Design Patterns Report}
 \newcommand{\reportcourse}{Software Design Patterns -- Phase 2}
 \newcommand{\reportteam}{%
-  Sharqawy Wael \\ Youssef Tarek \\ Islam Nashaat \\
-  Mohammed Osama \\ Ziyad Elnemr \\ link2004tw}
+  \begin{tabular}{c}
+    Sharqawy Wael \\
+    Youssef Tarek \\
+    Fady Joseph \\
+    Zyad El-Nemr \\
+    Islam Nashaat \\
+    Mohammed Osama
+  \end{tabular}}
 
 % ---------- colors ----------
 \definecolor{primary}{RGB}{0, 0, 0}
@@ -38,31 +44,32 @@
 \captionsetup{font=small, labelfont=bf}
 
 % ---------- code ----------
+% ~...~ in a snippet makes that part bold: the line that is the pattern
 \lstdefinestyle{java}{
   language=Java,
   basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{codekeyword}\bfseries,
-  commentstyle=\color{codecomment}\itshape,
+  keywordstyle=\color{codekeyword},
+  commentstyle=\color{codecomment},
   stringstyle=\color{codestring},
-  backgroundcolor=\color{codebg},
-  frame=single,
+  moredelim=**[is][\bfseries]{~}{~},
+  frame=leftline,
+  framerule=1.5pt,
   rulecolor=\color{codeframe},
-  framesep=4pt,
-  xleftmargin=6pt,
-  xrightmargin=6pt,
+  framesep=8pt,
+  xleftmargin=12pt,
   breaklines=true,
   breakatwhitespace=true,
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
   tabsize=4,
-  aboveskip=0.6em,
-  belowskip=0.6em
+  aboveskip=0.8em,
+  belowskip=0.8em
 }
 \lstset{style=java}
 
-% a code block: starts on a new page if fewer than 12 lines are left
-\lstnewenvironment{javacode}{\needspace{12\baselineskip}\lstset{style=java}}{}
+% a code block: short, and never split over two pages. [#1] = the space it needs, in text lines
+\lstnewenvironment{javacode}[1][8]{\needspace{#1\baselineskip}\lstset{style=java}}{}
 
 % inline code
 \newcommand{\code}[1]{\texttt{#1}}
@@ -70,7 +77,7 @@
 % figures/class-diagram.pdf is docs/phase2/class-diagram-v2.drawio exported as a PDF.
 % each area is the part of it that one figure shows: left bottom right top
 \newcommand{\area}[2]{\expandafter\def\csname area-#1\endcsname{#2}}
-\area{mvc}{3515 1737 4405 2688}
+\area{mvc}{3377 2342 4399 2850}
 \area{facade}{1390 556 2667 939}
 \area{singleton}{3526 0 3998 202}
 \area{strategy-payment}{5 323 670 935}
@@ -89,13 +96,24 @@
 % one area of the class diagram
 % [#1] = width (default 0.85), #2 = area name, #3 = caption
 \newcommand{\diagram}[3][0.85]{%
-  \begin{figure}[htbp]
+  \begin{figure}[H]
     \centering
     \edef\showarea{\noexpand\includegraphics[viewport=\csname area-#2\endcsname, clip,
-      width=#1\noexpand\textwidth, height=0.42\noexpand\textheight, keepaspectratio]}%
+      width=#1\noexpand\textwidth, height=0.5\noexpand\textheight, keepaspectratio]}%
     \showarea{figures/class-diagram.pdf}
     \caption{#3}
   \end{figure}}
 
-% the "Skeleton:" line in every pattern section
-\newcommand{\skeleton}[1]{\textbf{Skeleton:} #1}
+
+% keeps a pattern's text, diagram and code on one page
+\newcommand{\patternstart}{\needspace{0.62\textheight}}
+
+% \screenshot[width]{file in figures/gui}{caption}
+\newcommand{\guiimage}[2]{{\setlength{\fboxsep}{0pt}%
+  \fcolorbox{black!25}{white}{\includegraphics[width=#1]{figures/gui/#2.png}}}}
+\newcommand{\screenshot}[3][0.76]{%
+  \begin{figure}[H]
+    \centering
+    \guiimage{#1\textwidth}{#2}
+    \caption{#3}
+  \end{figure}}

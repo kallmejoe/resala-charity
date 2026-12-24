@@ -1,64 +1,23 @@
+\patternstart
 \section{Command}
+\label{sec:command}
 
-Two admin actions are wrapped as command objects: assign a volunteer and give aid.
-\code{CommandManager} runs each one and keeps it on a stack, so the admin can undo
-the last action. The Volunteers and Beneficiaries pages each have their own
-\code{CommandManager}, and both are cleared at login and logout.
+An admin can undo giving aid and assigning a volunteer. Each of these is an object that
+knows how to run and how to reverse itself. The manager keeps them on a stack, and we empty
+the stack at login and logout so nobody undoes the work of another admin.
 
-\diagram{command}{Class diagram: COMMAND.}
+\diagram{command}{Commands and the manager that runs them}
 
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Command} & \textbf{Receiver} & \textbf{\code{undo()} does} \\
-\midrule
-\code{AssignVolunteerCommand} & \code{VolunteerService}   & Removes the volunteer from the event \\
-\code{GiveAidCommand}         & \code{BeneficiaryService} & Deletes the aid record \\
-\bottomrule
-\end{tabularx}
-\caption{The two commands and what their undo does.}
-\end{table}
-
-\skeleton{a command interface (\code{execute}, \code{undo}), concrete commands
-that hold a receiver, and an invoker that runs them and keeps the history.}
-
-\begin{javacode}
-// command pattern: an action we can undo
-public interface Command {
-    void execute();
-    void undo();
-    String describe();   // the text on the undo button
+\begin{javacode}[11]
+// CommandManager
+public void run(Command cmd) {
+    cmd.execute();
+    ~history.push(cmd);~
 }
 
-// gives aid to a family, undo deletes it
-public class GiveAidCommand implements Command {
-    private final BeneficiaryService receiver;
-    private Aid aid;
-
-    public void execute() { aid = receiver.giveAid(beneficiaryId, item, quantity); }
-    public void undo()    { receiver.deleteAid(aid.id()); }
+public String undo() {
+    Command last = history.pop();   // empty: throw "Nothing to undo."
+    ~last.undo();~
+    return last.describe();
 }
-
-// the invoker: runs commands and keeps them so we can undo the last one
-public class CommandManager {
-    private final Stack<Command> history = new Stack<>();
-
-    public void run(Command cmd) {
-        cmd.execute();
-        history.push(cmd);
-    }
-
-    public String undo() {
-        if (history.isEmpty()) throw new IllegalStateException("Nothing to undo.");
-        Command last = history.pop();
-        last.undo();
-        return last.describe();
-    }
-}
-
-// BeneficiaryController (the client)
-GiveAidCommand cmd = new GiveAidCommand(beneficiaries, beneficiaryId, item, quantity);
-commands.run(cmd);
 \end{javacode}

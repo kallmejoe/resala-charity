@@ -1,78 +1,41 @@
+\patternstart
 \section{Proxy}
+\label{sec:proxy}
 
-A proxy has the same interface as the real object and stands in front of it.
-Resala uses two kinds: a protection proxy and a virtual proxy.
+Both of our proxies implement the same interface as the object they stand in for, so the
+caller cannot tell the difference.
 
-\skeleton{a subject interface, the real subject that does the work, and a proxy
-that implements the same interface and holds the real subject.}
+\subsection{Protection proxy}
 
-\subsection{Protection proxy: the controllers}
+There is one in front of each of the seven controllers. Deleting a donor is only for admins,
+and a member can pay only for a donation that belongs to them. The proxy checks this before
+it calls the real controller.
 
-Some actions need a login, some are only for an admin, and a member can only use
-their own donations, tickets and volunteer profile. Each of the seven controllers has
-a proxy that checks this first, and only then calls the real controller. The views
-only get the proxies, so they cannot skip the check.
+\diagram{proxy}{The donations controller and its proxy. The other six look the same.}
 
-\diagram{proxy}{Class diagram: MVC $\cdot$ PROTECTION PROXY (donations; the other six are the same).}
-
-\begin{javacode}
-// the subject: the real controller and its proxy both have these methods
-public interface DonationActions {
-    Payment pay(long donationId, String method, String details);
-    void deleteDonor(long id);
-    // ...
-}
-
-// protection proxy: checks who is logged in, then calls the real controller
-public class DonationControllerProxy implements DonationActions {
-    private final DonationActions real;
-    private final SessionManager session;
-
-    public Payment pay(long donationId, String method, String details) {
-        requireOwnDonation(donationId);   // an admin can use any
-        return real.pay(donationId, method, details);
-    }
-
-    public void deleteDonor(long id) {
-        session.requireAdmin();           // throws "Only an admin can do this."
-        real.deleteDonor(id);
-    }
+\begin{javacode}[4]
+// DonationControllerProxy: check first, then call the real controller
+public void deleteDonor(long id) {
+    ~session.requireAdmin();~   // not an admin: throws
+    real.deleteDonor(id);
 }
 \end{javacode}
 
-\subsection{Virtual proxy: the reports}
+\needspace{0.5\textheight}
+\subsection{Virtual proxy}
 
-The dashboard shows three reports. A tile only needs the title, but a full report
-loads all its data from the database. \code{ReportProxy} knows the title and creates
-the \code{FullReport} only when someone opens it.
+A report reads all its data from the database when it is created. The dashboard shows three
+report tiles, and we did not want to load three reports just to show their titles. Each
+tile gets a proxy that has the title, and the report is created on the first click.
 
-\diagram{virtual}{Class diagram: REPORTS $\cdot$ VIRTUAL PROXY.}
+\diagram{virtual}{The report and its proxy}
 
 \begin{javacode}
-public interface Report {
-    String getTitle();
-    String getText();
-}
-
-// the heavy one: it loads all its data when it is created
-public class FullReport implements Report {
-    public FullReport(String title, ReportGenerator generator) {
-        this.title = title;
-        this.text = generator.generate();
+// ReportProxy: creates the full report the first time someone reads it
+public String getText() {
+    if (real == null) {
+        ~real = new FullReport(title, generator);~   // loads all the data
     }
-}
-
-// virtual proxy: creates the full report the first time someone reads it
-public class ReportProxy implements Report {
-    private FullReport real;
-
-    public String getTitle() { return title; }   // loads nothing
-
-    public String getText() {
-        if (real == null) {
-            real = new FullReport(title, generator);
-        }
-        return real.getText();
-    }
+    return real.getText();
 }
 \end{javacode}

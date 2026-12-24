@@ -1,0 +1,13 @@
+\needspace{12\baselineskip}
+\section{Main abstractions}
+
+Most of the patterns work because the calling code only knows an interface or an abstract
+class. The payment service holds a \code{PaymentMethod}. It asks for the fee and never
+checks whether the donor is paying by card or by wallet. \code{Donation} is abstract in the
+same way, so the donations page can list checks and goods together.
+
+\code{EventState} hides which stage an event is in, and \code{Report} hides whether the
+report has been loaded yet.
+
+If we wanted to add a new payment method, we would write one class and add it to the
+payment service. The code that charges the money would not change.
