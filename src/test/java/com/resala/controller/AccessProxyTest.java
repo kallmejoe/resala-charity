@@ -54,6 +54,17 @@ class AccessProxyTest {
     }
 
     @Test
+    void anUnknownDonationTypeIsRefused() {
+        AppController app = TestApp.fresh();
+        login(app, "user", "user");
+        Donor me = call(app, "myDonor");
+        IllegalArgumentException wrong = assertThrows(IllegalArgumentException.class,
+            () -> call(app, "donate", "type", "CHEK", "donorId", me.getId(), "amount", 50));
+        assertEquals("Unknown donation type: CHEK", wrong.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> call(app, "donate", "donorId", me.getId(), "amount", 50));
+    }
+
+    @Test
     void giveAidBlocksTheSameItemEvenWithSpacesAround() {
         Connection conn = TestDb.fresh();
         AppController app = new AppController(conn);

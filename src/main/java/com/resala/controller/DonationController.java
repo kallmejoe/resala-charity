@@ -4,6 +4,7 @@ import com.resala.auth.SessionManager;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationFacade;
 import com.resala.donation.DonationRequest;
+import com.resala.donation.DonationType;
 import com.resala.donation.Donor;
 import com.resala.payment.Payment;
 
@@ -39,7 +40,7 @@ public class DonationController implements Controller {
             case "donate":
                 DonationRequest data = donationRequest(in);
                 requireOwnDonor(data.donorId());
-                Donation donation = donations.donate(Input.str(in, "type"), data);
+                Donation donation = donations.donate(donationType(in), data);
                 model.notifyObservers();
                 return donation;
             case "pay":
@@ -96,6 +97,16 @@ public class DonationController implements Controller {
         if (!session.isAdmin() && myDonor().getId() != donorId) {
             throw new IllegalStateException("You can only use your own donor profile.");
         }
+    }
+
+    private static DonationType donationType(Map<String, Object> in) {
+        String name = Input.str(in, "type");
+        for (DonationType type : DonationType.values()) {
+            if (type.name().equalsIgnoreCase(name)) {
+                return type;
+            }
+        }
+        throw new IllegalArgumentException("Unknown donation type: " + name);
     }
 
     private static DonationRequest donationRequest(Map<String, Object> in) {

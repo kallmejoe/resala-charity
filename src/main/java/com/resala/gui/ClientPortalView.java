@@ -5,6 +5,7 @@ import com.resala.admin.Skill;
 import com.resala.auth.User;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationStatus;
+import com.resala.donation.DonationType;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
@@ -508,7 +509,7 @@ public class ClientPortalView {
             if (me == null) {
                 return false;
             }
-            made[0] = ui.ask("donate", "type", "ONLINE", "donorId", me.getId(), "amount", f.get("amount"),
+            made[0] = ui.ask("donate", "type", DonationType.ONLINE, "donorId", me.getId(), "amount", f.get("amount"),
                 "campaignEventId", AdminView.campaignId(campaignChoices, f.get("campaign")));
             return made[0] != null;
         },

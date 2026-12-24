@@ -40,17 +40,17 @@ class DonationPatternsTest {
 
     @Test
     void factoryMethodCreatesTheRightKindOfDonation() {
-        assertInstanceOf(OnlineDonation.class, donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0)));
-        assertInstanceOf(CheckDonation.class, donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0)));
-        assertInstanceOf(InKindDonation.class, donations.recordDonation("IN_KIND", new DonationRequest(donor.getId(), 200, 0, null, null, "Blankets", 10)));
+        assertInstanceOf(OnlineDonation.class, donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), 500, 0, null, null, null, 0)));
+        assertInstanceOf(CheckDonation.class, donations.recordDonation(DonationType.CHECK, new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0)));
+        assertInstanceOf(InKindDonation.class, donations.recordDonation(DonationType.IN_KIND, new DonationRequest(donor.getId(), 200, 0, null, null, "Blankets", 10)));
         assertThrows(IllegalArgumentException.class, () -> new CheckDonationCreator().record(new DonationRequest(donor.getId(), 300, 0, "", "NBE", null, 0)));
         assertThrows(IllegalArgumentException.class, () -> new OnlineDonationCreator().record(new DonationRequest(donor.getId(), 0, 0, null, null, null, 0)));
     }
 
     @Test
     void onlineWaitsForPaymentOtherKindsArePaidAndThanked() {
-        Donation online = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
-        Donation check = donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0));
+        Donation online = donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
+        Donation check = donations.recordDonation(DonationType.CHECK, new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0));
         assertEquals(DonationStatus.PENDING, online.getStatus());
         assertEquals(DonationStatus.PAID, check.getStatus());
         assertEquals(1, notifier.inbox(userId).size());
@@ -62,7 +62,7 @@ class DonationPatternsTest {
 
     @Test
     void theFacadePaysAndThanksInOneCall() {
-        Donation online = facade.donate("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
+        Donation online = facade.donate(DonationType.ONLINE, new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         assertThrows(IllegalArgumentException.class, () -> facade.pay(online.getId(), "CARD", "1234"));
         Payment payment = facade.pay(online.getId(), "CARD", "4111 1111 1111 1111");
         assertEquals(PaymentStatus.PAID, payment.getStatus());
@@ -73,7 +73,7 @@ class DonationPatternsTest {
 
     @Test
     void decoratorsAddTheirSectionsInAnyCombination() {
-        Donation d = donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0));
+        Donation d = donations.recordDonation(DonationType.CHECK, new DonationRequest(donor.getId(), 300, 0, "CHK-1", "NBE", null, 0));
         String plain = facade.receipt(d.getId(), false, false).getText();
         String both = facade.receipt(d.getId(), true, true).getText();
         assertTrue(plain.contains("RECEIPT") && !plain.contains("Tax section"));
@@ -85,10 +85,10 @@ class DonationPatternsTest {
     @Test
     void donationsOfOneDonorAndYearlyStatementTotalsPaidMoneyOnly() {
         Donor other = donations.addDonor(new Donor(0, 0, "Other", null, null));
-        donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 1300, 0, "A", "NBE", null, 0));
-        donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 999, 0, null, null, null, 0));
-        donations.recordDonation("IN_KIND", new DonationRequest(donor.getId(), 50, 0, null, null, "Rice", 5));
-        donations.recordDonation("CHECK", new DonationRequest(other.getId(), 700, 0, "B", "CIB", null, 0));
+        donations.recordDonation(DonationType.CHECK, new DonationRequest(donor.getId(), 1300, 0, "A", "NBE", null, 0));
+        donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), 999, 0, null, null, null, 0));
+        donations.recordDonation(DonationType.IN_KIND, new DonationRequest(donor.getId(), 50, 0, null, null, "Rice", 5));
+        donations.recordDonation(DonationType.CHECK, new DonationRequest(other.getId(), 700, 0, "B", "CIB", null, 0));
 
         List<Donation> mine = donations.donationsOf(donor.getId());
         assertEquals(3, mine.size());
@@ -105,7 +105,7 @@ class DonationPatternsTest {
     void amountMustBeARealNumber() {
         for (double amount : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
             assertThrows(IllegalArgumentException.class,
-                () -> donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), amount, 0, null, null, null, 0)));
+                () -> donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), amount, 0, null, null, null, 0)));
         }
         assertTrue(donations.allDonations().isEmpty());
     }
@@ -113,9 +113,9 @@ class DonationPatternsTest {
     @Test
     void yearlyStatementShowsOnlyTheChosenYear() {
         int thisYear = LocalDate.now().getYear();
-        Donation old = donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 400, 0, "OLD", "NBE", null, 0));
+        Donation old = donations.recordDonation(DonationType.CHECK, new DonationRequest(donor.getId(), 400, 0, "OLD", "NBE", null, 0));
         Db.update(conn, "UPDATE donations SET donation_date = ? WHERE id = ?", (thisYear - 1) + "-06-01", old.getId());
-        donations.recordDonation("CHECK", new DonationRequest(donor.getId(), 300, 0, "NEW", "NBE", null, 0));
+        donations.recordDonation(DonationType.CHECK, new DonationRequest(donor.getId(), 300, 0, "NEW", "NBE", null, 0));
 
         String lastYear = donations.yearlyStatement(donor.getId(), thisYear - 1);
         assertTrue(lastYear.contains("Check #OLD") && !lastYear.contains("Check #NEW"), lastYear);
@@ -124,14 +124,14 @@ class DonationPatternsTest {
 
     @Test
     void receiptOnlyWhenPaidAndCampaignMustExist() {
-        Donation pending = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
+        Donation pending = donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         assertThrows(IllegalStateException.class, () -> facade.receipt(pending.getId(), true, true));
         assertThrows(IllegalArgumentException.class,
-            () -> donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 50, 999, null, null, null, 0)));
+            () -> donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), 50, 999, null, null, null, 0)));
     }
     @Test
     void markingAnAlreadyPaidDonationAgainIsRefusedAndThanksOnlyOnce() {
-        Donation online = donations.recordDonation("ONLINE", new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
+        Donation online = donations.recordDonation(DonationType.ONLINE, new DonationRequest(donor.getId(), 500, 0, null, null, null, 0));
         donations.markPaid(online.getId());
         assertEquals(1, notifier.inbox(userId).size());
 

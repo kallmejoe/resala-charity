@@ -11,6 +11,7 @@ import com.resala.beneficiary.Aid;
 import com.resala.beneficiary.SharePolicy;
 import com.resala.donation.Donation;
 import com.resala.donation.DonationStatus;
+import com.resala.donation.DonationType;
 import com.resala.donation.Donor;
 import com.resala.event.Event;
 import com.resala.event.EventRegistration;
@@ -297,7 +298,7 @@ public class AdminView {
         Map<String, Event> campaignChoices = Ui.choices(Ui.campaigns(events), Ui::eventLabel);
         ui.form("Record a check", "Record check", f -> {
             Donor donor = donorChoices.get(String.valueOf(f.get("donor")));
-            Donation d = ui.ask("donate", "type", "CHECK", "donorId", donor.getId(), "amount", f.get("amount"),
+            Donation d = ui.ask("donate", "type", DonationType.CHECK, "donorId", donor.getId(), "amount", f.get("amount"),
                 "checkNumber", f.get("checkNumber"), "bankName", f.get("bankName"),
                 "campaignEventId", campaignId(campaignChoices, f.get("campaign")));
             if (d != null) {
@@ -321,7 +322,7 @@ public class AdminView {
         Map<String, Event> campaignChoices = Ui.choices(Ui.campaigns(events), Ui::eventLabel);
         ui.form("Record goods", "Record goods", f -> {
             Donor donor = donorChoices.get(String.valueOf(f.get("donor")));
-            Donation d = ui.ask("donate", "type", "IN_KIND", "donorId", donor.getId(), "amount", f.get("amount"),
+            Donation d = ui.ask("donate", "type", DonationType.IN_KIND, "donorId", donor.getId(), "amount", f.get("amount"),
                 "item", f.get("item"), "quantity", f.get("quantity"),
                 "campaignEventId", campaignId(campaignChoices, f.get("campaign")));
             if (d != null) {
